@@ -1,0 +1,41 @@
+# LaBook
+
+![LaBook tour: all eight guided tours in one clip](assets/tours/trailer.gif)
+
+A local, browser-based lab notebook — for any science. Your data stays on your own
+machine: no cloud, no sign-up. A few optional features do use the internet (AI
+assistant, UniProt lookup); see [Privacy](explanation/privacy.md).
+
+Track experiments, protocols, materials, and inventory in one place, whether
+you're doing cryo-EM, chemistry, physics, or field biology.
+
+## What's inside
+
+- **Experiments** — projects, entries, activities with per-discipline smart fields, activity templates, PDF export
+- **Literature** — track papers per project, link them to experiments and activities
+- **Protocols** — structured Materials list per protocol, Markdown steps, PDF/Markdown export, versioning & verification
+- **Materials & Inventory** — shared lab inventory, order lists, gap analysis, camera barcode scanning (GS1-128 and EAN/UPC aware)
+- **Calendar** — plan future experiments, convert them into real entries
+- **Dashboard** — one-glance overview per project: today's plans, expiring samples, missing materials, recent compute jobs, search
+- **Computational Record** — script/log/output upload, data/scripts/results locations, on any computational activity
+- **Samples** — track physical samples (proteins, grids, plasmids, ...) separately from the digital record, with printable labels
+- **Storage & Files** — see exactly where everything is saved on disk, and how much space it takes up, per project
+- **Lab Calculators** — protein amount ↔ molarity, molarity/mass/volume, dilutions — built into the protocol editor
+- **Several people, one computer** — each person has their own notebook and an optional PIN; the PIN keeps casual snoopers out but is not encryption, see [Accounts](installation.md#accounts)
+- **Disciplines** — choose a science-neutral or structural-biology field-of-work pack at setup
+- **Lab Memory & Provenance** — search entries, samples, grids and RELION jobs in one place; build a Methods draft and a provenance record from a RELION project
+- **Mobile access** — scan a QR code in the sidebar to open LaBook on your phone over the same WiFi, with a responsive layout and full-screen barcode scanning
+
+## Quick start
+
+```bash
+cd LaBook   # the folder you cloned
+bash start.sh
+```
+
+Then open [http://localhost:5173](http://localhost:5173). On Windows, or if you prefer an installer, see [Getting Started](installation.md). See [Getting Started](installation.md)
+for first-time setup.
+
+## License
+
+LaBook is Apache-2.0 licensed — see [LICENSE](https://github.com/LUKASinScience/LaBook/blob/main/LICENSE).

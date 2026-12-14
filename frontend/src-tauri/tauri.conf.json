@@ -1,0 +1,20 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "LaBook",
+  "version": "0.6.3",
+  "identifier": "com.labook.app",
+  "build": { "frontendDist": "../dist", "beforeBuildCommand": "npm run build" },
+  "app": { "windows": [], "security": { "csp": null } },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Lukas W. Bauer",
+    "copyright": "Copyright 2026 Lukas W. Bauer",
+    "category": "Productivity",
+    "license": "Apache-2.0",
+    "shortDescription": "Local lab notebook",
+    "longDescription": "A local lab notebook for experiments, protocols, samples and inventory. Your data stays on your machine.",
+    "resources": { "binaries/labook-backend": "binaries/labook-backend", "../dist": "dist" },
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+  }
+}

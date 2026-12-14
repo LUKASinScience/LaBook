@@ -1,0 +1,115 @@
+"""Chromatography API: upload -> analysis -> reference protocol -> comparison; upload hardening."""
+# Script by Lukas W. Bauer and Claude (Anthropic), 2026. No success guaranteed.
+import math, os, tempfile
+_tmp = tempfile.mkdtemp()
+os.environ["LABOOK_HOME"] = _tmp + "/home"
+from fastapi.testclient import TestClient
+import main
+
+c = TestClient(main.app, base_url="http://127.0.0.1", client=("127.0.0.1", 5000))
+
+
+def csv(ve=15.0, h=100.0):
+    rows = ["Volume;UV 280", "ml;mAU"]
+    for i in range(300):
+        ml = i * 0.1
+        uv = h * math.exp(-0.5 * ((ml - ve) / 0.5) ** 2) + 10 * math.exp(-0.5 * ((ml - 8) / 0.4) ** 2)
+        rows.append("%.1f;%.3f" % (ml, uv))
+    return "\n".join(rows).encode()
+
+
+def up(pid, data, fname="run.csv", **form):
+    return c.post(f"/api/projects/{pid}/chrom/runs", files={"file": (fname, data)}, data=form)
+
+
+def test_flow():
+    data = os.path.join(_tmp, "data"); os.makedirs(data)
+    assert c.post("/api/auth/register", json={"name": "u", "pin": "", "data_dir": data}).status_code == 200
+    pid = c.post("/api/users/u/projects", json={"name": "P"}).json()["id"]
+
+    r = up(pid, csv(), name="Ref run", vo_ml="8", vt_ml="24", protein_seq="MKTAYIAKQRQISFVKSHFSRQ")
+    assert r.status_code == 200, r.text
+    run = r.json()
+    assert len(run["analysis"]["peaks"]) >= 2 and "UV 280" in run["run"]["channels"]
+    assert len(run["run"]["channels"]["UV 280"]["y"]) <= 3000
+
+    p = c.post(f"/api/projects/{pid}/chrom/protocols", json={"name": "SEC ref", "from_run_id": run["id"]})
+    assert p.status_code == 200 and p.json()["fingerprint"]["target"]["mw_da"] > 1000
+
+    same = up(pid, csv(), protocol_id=str(p.json()["id"]), vo_ml="8", vt_ml="24").json()
+    assert same["comparison"]["verdict"] == "pass", same["comparison"]
+    shifted = up(pid, csv(ve=17.5), protocol_id=str(p.json()["id"]), vo_ml="8", vt_ml="24").json()
+    assert shifted["comparison"]["verdict"] in ("warn", "fail") and shifted["comparison"]["alerts"]
+
+    assert len(c.get(f"/api/projects/{pid}/chrom/runs").json()) == 3
+    assert c.post(f"/api/chrom/runs/{run['id']}/reanalyze",
+                  json={"channel": "UV 280", "vo_ml": 8, "vt_ml": 24}).status_code == 200
+    assert c.post("/api/chrom/protein", json={"sequence": "MKT"}).status_code == 200
+    assert c.post("/api/chrom/protein", json={"sequence": "12 !"}).status_code == 400
+    assert c.delete(f"/api/chrom/runs/{run['id']}").status_code == 200
+
+
+def test_column_type_zoom_and_columns():
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    cols = c.get("/api/chrom/columns").json()
+    assert "SEC" in cols["techniques"] and len(cols["columns"]) >= 60 and any(x["confidence"] == "unverified" for x in cols["columns"])
+    sec = next(x for x in cols["columns"] if x["technique"] == "SEC")
+    r = up(pid, csv(), technique="SEC", column_id=sec["id"], column_cv_ml="24", vo_ml="8", vt_ml="24").json()
+    assert r["settings"]["technique"] == "SEC" and r["analysis"]["method"] == "sec" and r["analysis"]["method_report"]
+    z = c.get(f"/api/chrom/runs/{r['id']}", params={"x0": 10, "x1": 20}).json()["run"]["channels"]["UV 280"]
+    assert z["x_ml"] and min(z["x_ml"]) >= 10 and max(z["x_ml"]) <= 20
+    # change the column type afterwards and re-analyse, with a target sequence for the yield/expected values
+    r2 = c.post(f"/api/chrom/runs/{r['id']}/reanalyze", json={"channel": "UV 280", "technique": "IMAC", "path_cm": 0.2,
+                "protein_seq": "MKTAYIAKQRQISFVKSHFSRQ"}).json()
+    assert r2["analysis"]["method"] == "affinity" and r2["protein_seq"].startswith("MKT")
+    assert c.post(f"/api/chrom/runs/{r['id']}/reanalyze", json={"channel": "UV 280", "protein_seq": "12 !"}).status_code == 400
+
+
+def csv_frac():
+    lines = ["Run F", "UV 1_280\t\tCond\t\tFraction", "ml\tmAU\tml\tmS/cm\tml\t"]
+    for i in range(300):
+        ml = i * 0.1
+        uv = 100 * math.exp(-0.5 * ((ml - 15) / 0.8) ** 2)
+        fr = str(i // 10) if i % 10 == 0 else ""
+        lines.append("\t".join(["%.1f" % ml, "%.3f" % uv, "%.1f" % ml, "15.0", "%.1f" % ml, fr]))
+    return "\n".join(lines).encode()
+
+
+def test_sequence_charge_and_pools():
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    seq = "MKTAYIAKQRQISFVKSHFSRQLEERLGLIEVQAPILSRVGDGTQDNLSGAEKAVQVKVKALPDAQFEVV"
+    r = up(pid, csv_frac(), technique="IEX_AN", buffer_ph="8.0", protein_seq=seq, path_cm="0.2").json()
+    assert r["target"]["pi"] > 0 and len(r["target"]["charge_curve"]) == 9 and r["target"]["charge_at_ph"] is not None
+    rep = r["analysis"]["method_report"]
+    assert rep["predicted_binding"] in ("binds", "does not bind") and rep["target_pi"] == r["target"]["pi"]
+    assert len(r["run"]["fractions"]) >= 25
+    pv = c.post(f"/api/chrom/runs/{r['id']}/pool-preview", json={"fractions": [14, 15, 16]}).json()
+    assert abs(pv["volume_ml"] - 3.0) < 1e-6 and pv["coverage_pct"] > 40 and pv["mass_mg"] > 0
+    saved = c.put(f"/api/chrom/runs/{r['id']}/pools", json={"pools": [{"name": "Main", "fractions": [14, 15, 16]}]}).json()
+    assert saved[0]["stats"]["coverage_pct"] == pv["coverage_pct"]
+    assert c.put(f"/api/chrom/runs/{r['id']}/pools", json={"pools": [{"name": "x", "fractions": [999]}]}).status_code == 400
+    again = c.post(f"/api/chrom/runs/{r['id']}/reanalyze", json={"channel": "UV 1_280", "technique": "IEX_CAT", "buffer_ph": 5.0, "protein_seq": seq}).json()
+    assert again["pools"][0]["name"] == "Main" and again["analysis"]["method_report"]["predicted_binding"] is not None
+    assert c.get(f"/api/chrom/runs/{r['id']}").json()["pools"][0]["stats"]["volume_ml"] > 0
+
+
+def test_sample_res_if_available():
+    path = os.environ.get("LABCHROM_SAMPLE")
+    if not path: return
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    r = up(pid, open(path, "rb").read(), fname="s.res", technique="IEX_CAT")
+    assert r.status_code == 200, r.text
+    assert r.json()["analysis"]["method"] == "iex" and r.json()["analysis"]["method_report"]["segments"]
+
+
+def test_rejects_bad_input():
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    assert up(pid, b"not a chromatogram at all").status_code == 422
+    assert up(pid, b"garbage", fname="x.res").status_code == 422
+    assert up(pid, csv(), protein_seq="12 !").status_code == 400
+    assert up(pid, csv(), protocol_id="9999").status_code == 404
+    assert up(pid, csv(), fname="../../evil.csv").status_code == 200  # name is stripped, not written to disk
+
+
+if __name__ == "__main__":
+    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_rejects_bad_input(); print("ok")

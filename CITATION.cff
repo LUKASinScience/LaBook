@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: >-
+  If LaBook helped organize your lab's research, please cite it as below.
+  Developed by Lukas W. Bauer, with AI-assisted development by Claude (Anthropic).
+title: LaBook
+version: "0.6.3"
+authors:
+  - family-names: Bauer
+    given-names: Lukas W.
+license: Apache-2.0
+repository-code: "https://github.com/LUKASinScience/LaBook"
+type: software

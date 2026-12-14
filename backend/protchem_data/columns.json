@@ -1,0 +1,451 @@
+{
+ "techniques": {
+  "IMAC": "Immobilized Metal Affinity Chromatography (His-tag)",
+  "AC_GST": "Affinity - Glutathione (GST-tag)",
+  "AC_STREP": "Affinity - Strep-Tactin (Strep-tag II)",
+  "AC_MBP": "Affinity - Amylose (MBP-tag)",
+  "AC_PROTEIN_A": "Affinity - Protein A (Fc/IgG)",
+  "AC_PROTEIN_G": "Affinity - Protein G (Fc/IgG)",
+  "IEX_AN": "Anion exchange",
+  "IEX_CAT": "Cation exchange",
+  "HIC": "Hydrophobic Interaction Chromatography",
+  "SEC": "Size Exclusion Chromatography",
+  "DESALT": "Desalting / buffer exchange"
+ },
+ "columns": [
+  {
+   "id": "cytiva-histrap-ff-crude",
+   "vendor": "Cytiva",
+   "name": "HisTrap FF crude",
+   "technique": "IMAC",
+   "tag": "his6",
+   "resin": "Ni Sepharose 6 Fast Flow, pre-charged Ni2+, 90 um beads",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar)",
+   "phRange": "3-12 (short-term 2-14)",
+   "bindingCapacity": "~40 mg (His)6-tagged protein / mL medium",
+   "notes": "Built-in top/bottom frits allow loading unclarified, sonicated lysate directly - no centrifugation or filtration needed.",
+   "source": "Cytiva HisTrap FF crude Instructions for Use, 11-0012-38"
+  },
+  {
+   "id": "cytiva-histrap-hp",
+   "vendor": "Cytiva",
+   "name": "HisTrap HP",
+   "technique": "IMAC",
+   "tag": "his6",
+   "resin": "Ni Sepharose High Performance, pre-charged Ni2+, 34 um beads",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "3-12",
+   "bindingCapacity": "Higher resolution than FF; requires clarified sample",
+   "notes": "Use on clarified lysate/supernatant only - smaller beads clog easily on unclarified feed.",
+   "source": "Cytiva HisTrap HP Instructions for Use, digi-12993"
+  },
+  {
+   "id": "cytiva-hitrap-imac",
+   "vendor": "Cytiva",
+   "name": "HiTrap IMAC FF / HP",
+   "technique": "IMAC",
+   "tag": "his6",
+   "resin": "IMAC Sepharose, uncharged - load with Ni2+, Co2+, Zn2+ or Cu2+ of choice",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "3-12",
+   "notes": "Use when a metal other than Ni2+ (e.g. Co2+ for lower background) is preferred.",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "qiagen-ni-nta-superflow",
+   "vendor": "Qiagen",
+   "name": "Ni-NTA Superflow Cartridge",
+   "technique": "IMAC",
+   "tag": "his6",
+   "resin": "Ni-NTA Superflow, pre-charged Ni2+, 6% cross-linked agarose",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "-"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "-"
+    }
+   ],
+   "maxPressure": "0.5 MPa (5 bar)",
+   "phRange": "not specified by vendor as a resin-wide spec; NPI buffer system runs at pH 8.0",
+   "bindingCapacity": "~20 mg (1 mL) / ~100 mg (5 mL) His-tagged protein",
+   "notes": "Uses the NPI buffer system (NPI-10 lysis/binding, NPI-20 wash, NPI-250 elution).",
+   "source": "Qiagen Ni-NTA Superflow Cartridge Handbook / Specifications"
+  },
+  {
+   "id": "takara-talon-superflow",
+   "vendor": "Takara (Clontech)",
+   "name": "TALON Metal Affinity Resin (gravity column)",
+   "technique": "IMAC",
+   "tag": "his6",
+   "resin": "Co2+-charged TALON Superflow resin - more selective, lower background than Ni-NTA",
+   "formats": [
+    {
+     "volume": "1-2 mL bed (gravity column)",
+     "flowRateRec": "gravity flow",
+     "flowRateMax": "-"
+    },
+    {
+     "volume": "5-10 mL bulk resin (batch/gravity)",
+     "flowRateRec": "gravity flow",
+     "flowRateMax": "-"
+    }
+   ],
+   "maxPressure": "Gravity/batch format - not pressure-rated for pumped systems",
+   "phRange": "typically used at pH 7.0-8.0",
+   "notes": "Co2+ binds His-tags more selectively (fewer contaminating native-His proteins) but with somewhat lower capacity than Ni2+. Keep imidazole <= 250 mM to avoid cobalt leaching.",
+   "source": "Takara TALON Metal Affinity Resin User Manual / FAQs"
+  },
+  {
+   "id": "cytiva-gstrap-ff",
+   "vendor": "Cytiva",
+   "name": "GSTrap FF",
+   "technique": "AC_GST",
+   "tag": "gst",
+   "resin": "Glutathione Sepharose 4 Fast Flow",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "0.3 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "1.5 mL/min",
+     "flowRateMax": "15 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "3-12",
+   "bindingCapacity": "1-10 mg (1 mL) / 5-50 mg (5 mL) recombinant GST",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-streptrap-xt",
+   "vendor": "Cytiva (Strep-Tactin(R)XT chemistry licensed from IBA)",
+   "name": "StrepTrap XT",
+   "technique": "AC_STREP",
+   "tag": "strep2",
+   "resin": "Strep-Tactin XT Sepharose",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "6-10",
+   "bindingCapacity": "10 mg (1 mL) / 50 mg (5 mL) Strep-tag II protein",
+   "notes": "Strep-Tactin XT allows reversible elution with biotin itself (Buffer BXT), unlike classic Strep-Tactin which requires desthiobiotin.",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "iba-streptactin-xt-superflow",
+   "vendor": "IBA Lifesciences",
+   "name": "Strep-Tactin XT Superflow (gravity column)",
+   "technique": "AC_STREP",
+   "tag": "strep2",
+   "resin": "Strep-Tactin XT Superflow resin",
+   "formats": [
+    {
+     "volume": "5-10 mL bed (gravity column)",
+     "flowRateRec": "gravity flow",
+     "flowRateMax": "-"
+    }
+   ],
+   "maxPressure": "Gravity format - not pressure-rated for pumped systems",
+   "phRange": "buffer W run at pH 8.0",
+   "notes": "Elutes with Buffer BXT (Buffer W + ~50 mM biotin).",
+   "source": "IBA Lifesciences Strep-Tactin XT Purification manual, 2-1003-100"
+  },
+  {
+   "id": "cytiva-mbptrap-hp",
+   "vendor": "Cytiva",
+   "name": "MBPTrap HP",
+   "technique": "AC_MBP",
+   "tag": "mbp",
+   "resin": "Dextrin Sepharose High Performance",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "> 7",
+   "bindingCapacity": "1-10 mg (1 mL) / 5-50 mg (5 mL) MBP-tagged protein",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-hitrap-protein-a-hp",
+   "vendor": "Cytiva",
+   "name": "HiTrap Protein A HP",
+   "technique": "AC_PROTEIN_A",
+   "tag": "fc",
+   "resin": "Protein A Sepharose High Performance",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "0.5 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "2.5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "3-10",
+   "bindingCapacity": "1-25 mg (1 mL) / 5-125 mg (5 mL) human IgG",
+   "notes": "Elute at low pH (~pH 2.7-3.0, 0.1 M glycine); neutralize fractions immediately with 1 M Tris pH 9.",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-hitrap-protein-g-hp",
+   "vendor": "Cytiva",
+   "name": "HiTrap Protein G HP",
+   "technique": "AC_PROTEIN_G",
+   "tag": "fc",
+   "resin": "Protein G Sepharose High Performance",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "3-9",
+   "bindingCapacity": "1-25 mg (1 mL) / 5-125 mg (5 mL) human IgG",
+   "notes": "Broader species/subclass coverage than Protein A (e.g. rat, some IgG1 subclasses); elute at low pH.",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-hitrap-q-ff",
+   "vendor": "Cytiva",
+   "name": "HiTrap Q FF",
+   "technique": "IEX_AN",
+   "resin": "Q Sepharose Fast Flow, strong anion exchanger",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "2-12",
+   "notes": "Elute with a rising NaCl gradient (typically 0 -> 1 M NaCl over 10-20 CV).",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-hitrap-sp-ff",
+   "vendor": "Cytiva",
+   "name": "HiTrap SP FF",
+   "technique": "IEX_CAT",
+   "resin": "SP Sepharose Fast Flow, strong cation exchanger",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "4-13",
+   "notes": "Elute with a rising NaCl gradient (typically 0 -> 1 M NaCl over 10-20 CV).",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-hitrap-phenyl-ff",
+   "vendor": "Cytiva",
+   "name": "HiTrap Phenyl FF (low sub)",
+   "technique": "HIC",
+   "resin": "Phenyl Sepharose 6 Fast Flow",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "3-13",
+   "notes": "Load in ~1-1.5 M ammonium sulfate; elute with a falling salt gradient. Strongest common ligand - start here, switch to Butyl/Octyl if binding is too strong.",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-hitrap-butyl-ff",
+   "vendor": "Cytiva",
+   "name": "HiTrap Butyl FF",
+   "technique": "HIC",
+   "resin": "Butyl Sepharose 4 Fast Flow",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "3-13",
+   "notes": "Intermediate hydrophobicity ligand - common default when Phenyl binds too strongly.",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-hitrap-octyl-ff",
+   "vendor": "Cytiva",
+   "name": "HiTrap Octyl FF",
+   "technique": "HIC",
+   "resin": "Octyl Sepharose 4 Fast Flow",
+   "formats": [
+    {
+     "volume": "1 mL",
+     "flowRateRec": "1 mL/min",
+     "flowRateMax": "4 mL/min"
+    },
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "20 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "3-13",
+   "notes": "Weakest common ligand - use for very hydrophobic proteins that bind irreversibly on Phenyl/Butyl.",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  },
+  {
+   "id": "cytiva-superdex-75-increase-10-300",
+   "vendor": "Cytiva",
+   "name": "Superdex 75 Increase 10/300 GL",
+   "technique": "SEC",
+   "resin": "Superdex 75 Increase, fractionation range Mr 3000-70 000",
+   "formats": [
+    {
+     "volume": "~24 mL bed (10 x 300 mm)",
+     "flowRateRec": "0.8 mL/min",
+     "flowRateMax": "1.6 mL/min"
+    }
+   ],
+   "maxPressure": "3.0 MPa (bed-packing/operating limit)",
+   "phRange": "3-12",
+   "notes": "Sample volume 25-500 uL. Run isocratically; also used to check oligomeric state / aggregation.",
+   "source": "Cytiva Superdex 75 Increase 10/300 GL datasheet, digi-18066"
+  },
+  {
+   "id": "cytiva-superdex-200-increase-10-300",
+   "vendor": "Cytiva",
+   "name": "Superdex 200 Increase 10/300 GL",
+   "technique": "SEC",
+   "resin": "Superdex 200 Increase, fractionation range Mr 10 000-600 000",
+   "formats": [
+    {
+     "volume": "~24 mL bed (10 x 300 mm)",
+     "flowRateRec": "0.75 mL/min",
+     "flowRateMax": "1.8 mL/min"
+    }
+   ],
+   "maxPressure": "3.0 MPa (bed-packing/operating limit)",
+   "phRange": "3-12",
+   "notes": "Sample volume 25-500 uL. Preferred for larger proteins and antibodies.",
+   "source": "Cytiva Superdex 200 Increase 10/300 GL datasheet, digi-16443"
+  },
+  {
+   "id": "cytiva-hitrap-desalting",
+   "vendor": "Cytiva",
+   "name": "HiTrap Desalting",
+   "technique": "DESALT",
+   "resin": "Sephadex G-25 Superfine",
+   "formats": [
+    {
+     "volume": "5 mL",
+     "flowRateRec": "5 mL/min",
+     "flowRateMax": "15 mL/min"
+    }
+   ],
+   "maxPressure": "0.3 MPa (3 bar), typical for the 1/5 mL HiTrap housing",
+   "phRange": "2-13",
+   "notes": "Fast buffer exchange / imidazole or salt removal (Mr exclusion limit > 5000); sample volume 0.25-1.5 mL.",
+   "source": "Cytiva Prepacked chromatography columns for AKTA systems, selection guide digi-17578"
+  }
+ ]
+}

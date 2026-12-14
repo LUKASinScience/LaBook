@@ -1,0 +1,20 @@
+/* Match the LaBook app's own palette (see frontend/src/index.css --blue, Sidebar.jsx) */
+:root {
+  --md-primary-fg-color: #1d4ed8;
+  --md-primary-fg-color--light: #3b62e0;
+  --md-primary-fg-color--dark: #1638a8;
+  --md-accent-fg-color: #1d4ed8;
+}
+
+.md-header, .md-tabs {
+  background-color: #111827;
+}
+
+.md-nav__title, .md-header__topic {
+  font-weight: 600;
+}
+
+/* The header is always dark navy, so its text must be light in the light scheme too */
+.md-header, .md-header a, .md-header__title, .md-header__button, .md-tabs, .md-tabs__link {
+  color: #fff;
+}

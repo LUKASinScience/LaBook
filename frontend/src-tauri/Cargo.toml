@@ -1,0 +1,21 @@
+[package]
+name = "labook"
+version = "0.6.3"
+description = "A local lab notebook for experiments, protocols, samples and inventory. Your data stays on your machine."
+authors = ["Lukas W. Bauer"]
+license = "Apache-2.0"
+repository = "https://github.com/LUKASinScience/LaBook"
+edition = "2021"
+rust-version = "1.77.2"
+
+[lib]
+name = "labook_lib"
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+getrandom = "0.3"  # random token shared with the backend (already in the dependency tree via tauri)
+# no "compression": it embeds the Brotli dictionary (a fixed English word list that includes personal names) in the binary
+tauri = { version = "2", default-features = false, features = ["wry", "common-controls-v6", "dynamic-acl", "x11", "dbus"] }

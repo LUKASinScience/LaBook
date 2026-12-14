@@ -1,0 +1,207 @@
+{
+ "terminalWindow": 40,
+ "tags": [
+  {
+   "id": "his6",
+   "name": "His-tag (6-10x His)",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "H{6,10}",
+   "method": "Immobilized Metal Affinity Chromatography (IMAC)",
+   "resin": "Ni-NTA/Ni-Sepharose (or Co2+/TALON for lower background)",
+   "elution": "20-40 mM imidazole binding/wash, step or gradient elution to 500 mM (Cytiva Ni Sepharose) - vendors differ, see the Buffer Recipes tab",
+   "confidence": "high",
+   "columnRef": [
+    "cytiva-histrap-ff-crude",
+    "cytiva-histrap-hp",
+    "qiagen-ni-nta-superflow",
+    "takara-talon-superflow"
+   ],
+   "recipeRef": [
+    "his-imac-cytiva",
+    "his-imac-qiagen",
+    "his-imac-takara"
+   ]
+  },
+  {
+   "id": "flag",
+   "name": "FLAG-tag",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "DYKDDDDK",
+   "method": "Anti-FLAG affinity chromatography",
+   "resin": "Anti-FLAG M2 agarose",
+   "elution": "Competition with free FLAG peptide, or low pH",
+   "confidence": "high"
+  },
+  {
+   "id": "strep2",
+   "name": "Strep-tag II",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "WSHPQFEK",
+   "method": "Strep-Tactin affinity chromatography",
+   "resin": "Strep-Tactin(XT) sepharose/resin",
+   "elution": "Strep-Tactin XT: 50 mM biotin (Buffer BXT, reversible); classic Strep-Tactin: desthiobiotin (biotin binds irreversibly)",
+   "confidence": "high",
+   "columnRef": [
+    "cytiva-streptrap-xt",
+    "iba-streptactin-xt-superflow"
+   ],
+   "recipeRef": [
+    "strep-iba"
+   ]
+  },
+  {
+   "id": "myc",
+   "name": "c-Myc-tag",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "EQKLISEEDL",
+   "method": "Anti-c-Myc affinity chromatography",
+   "resin": "Anti-c-Myc agarose",
+   "elution": "Low pH or peptide competition",
+   "confidence": "high"
+  },
+  {
+   "id": "ha",
+   "name": "HA-tag",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "YPYDVPDYA",
+   "method": "Anti-HA affinity chromatography",
+   "resin": "Anti-HA agarose",
+   "elution": "Low pH or HA peptide competition",
+   "confidence": "high"
+  },
+  {
+   "id": "v5",
+   "name": "V5-tag",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "GKPIPNPLLGLDST",
+   "method": "Anti-V5 affinity chromatography",
+   "resin": "Anti-V5 agarose",
+   "elution": "Low pH or peptide competition",
+   "confidence": "high"
+  },
+  {
+   "id": "stag",
+   "name": "S-tag",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "KETAAAKFERQHMDS",
+   "method": "S-protein affinity chromatography",
+   "resin": "S-protein agarose",
+   "elution": "Low pH (e.g. 0.2 M citrate pH 2)",
+   "confidence": "high"
+  },
+  {
+   "id": "t7tag",
+   "name": "T7-tag",
+   "terminus": "N",
+   "scope": "terminal",
+   "pattern": "MASMTGGQQMG",
+   "method": "Anti-T7-tag affinity chromatography",
+   "resin": "T7-Tag antibody agarose",
+   "elution": "Low pH",
+   "confidence": "high"
+  },
+  {
+   "id": "cbp",
+   "name": "CBP (calmodulin-binding peptide)",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "KRRWKKNFIAVSAANRFKKISSSGAL",
+   "method": "Calmodulin affinity chromatography",
+   "resin": "Calmodulin sepharose (Ca2+-dependent)",
+   "elution": "EGTA/EDTA (Ca2+ chelation)",
+   "confidence": "high"
+  },
+  {
+   "id": "avitag",
+   "name": "Avi-tag (biotin acceptor peptide)",
+   "terminus": "either",
+   "scope": "terminal",
+   "pattern": "GLNDIFEAQKIEWHE",
+   "method": "Streptavidin affinity chromatography (after in vivo/in vitro biotinylation by BirA)",
+   "resin": "Streptavidin / monomeric avidin resin",
+   "elution": "Biotin competition (monomeric avidin) or irreversible on streptavidin",
+   "confidence": "high"
+  },
+  {
+   "id": "gst",
+   "name": "GST-tag (glutathione S-transferase)",
+   "terminus": "either",
+   "scope": "whole",
+   "pattern": "MSPILGYWKIKGLVQPTRLLLEY",
+   "length": 218,
+   "method": "Glutathione affinity chromatography",
+   "resin": "Glutathione Sepharose",
+   "elution": "Free, reduced glutathione (10 mM in 50 mM Tris-HCl pH 8.0)",
+   "confidence": "high",
+   "columnRef": [
+    "cytiva-gstrap-ff"
+   ],
+   "recipeRef": [
+    "gst-generic"
+   ]
+  },
+  {
+   "id": "mbp",
+   "name": "MBP-tag (maltose-binding protein)",
+   "terminus": "either",
+   "scope": "whole",
+   "pattern": "KIEEGKLVIWINGDKGYNG",
+   "length": 370,
+   "method": "Amylose affinity chromatography",
+   "resin": "Amylose resin",
+   "elution": "Maltose (10 mM)",
+   "confidence": "high",
+   "columnRef": [
+    "cytiva-mbptrap-hp"
+   ]
+  },
+  {
+   "id": "sumo",
+   "name": "SUMO-tag",
+   "terminus": "N",
+   "scope": "whole",
+   "pattern": "SDSEVNQEAKPEVKPEVKP",
+   "length": 100,
+   "method": "IMAC (SUMO tags are usually combined with a His-tag)",
+   "resin": "Ni-NTA (via the combined His-tag)",
+   "elution": "Imidazole gradient",
+   "confidence": "high",
+   "isCleavableFusion": true
+  },
+  {
+   "id": "trx",
+   "name": "Thioredoxin-tag (TrxA)",
+   "terminus": "N",
+   "scope": "whole",
+   "pattern": "[SM]DKIIHLTDDSFDTDVLKA",
+   "length": 109,
+   "method": "IMAC (Trx-tags in pET-32 are usually combined with a His-tag)",
+   "resin": "Ni-NTA (via the combined His-tag)",
+   "elution": "Imidazole gradient",
+   "confidence": "high"
+  },
+  {
+   "id": "fc",
+   "name": "Fc-tag (IgG1 Fc fusion)",
+   "terminus": "either",
+   "scope": "whole",
+   "pattern": "DKTHTCPPCP",
+   "length": 230,
+   "method": "Protein A/G affinity chromatography",
+   "resin": "Protein A or Protein G Sepharose",
+   "elution": "Low pH (0.1 M glycine pH 2.7-3.0), neutralize fractions immediately with 1 M Tris pH 9",
+   "confidence": "high",
+   "columnRef": [
+    "cytiva-hitrap-protein-a-hp",
+    "cytiva-hitrap-protein-g-hp"
+   ]
+  }
+ ]
+}

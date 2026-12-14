@@ -1,0 +1,2754 @@
+[
+ {
+  "id": "cytiva-superdex-75-increase",
+  "name": "Superdex 75 Increase",
+  "vendor": "Cytiva",
+  "family": "Superdex",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 9,
+  "formats": [
+   {
+    "label": "10/300 GL",
+    "volume_ml": 24,
+    "dimensions": "10 x 300 mm",
+    "flow_rec_ml_min": 0.8,
+    "flow_max_ml_min": 1.5,
+    "max_pressure_mpa": 3.0
+   },
+   {
+    "label": "5/150 GL",
+    "volume_ml": 3,
+    "dimensions": "5 x 150 mm",
+    "flow_rec_ml_min": 0.45,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 3.0
+   },
+   {
+    "label": "3.2/300",
+    "volume_ml": 2.4,
+    "dimensions": "3.2 x 300 mm",
+    "flow_rec_ml_min": 0.075,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 2.0
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "3-70",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-superdex-200-increase",
+  "name": "Superdex 200 Increase",
+  "vendor": "Cytiva",
+  "family": "Superdex",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 8.6,
+  "formats": [
+   {
+    "label": "10/300 GL",
+    "volume_ml": 24,
+    "dimensions": "10 x 300 mm",
+    "flow_rec_ml_min": 0.75,
+    "flow_max_ml_min": 1.5,
+    "max_pressure_mpa": 3.0
+   },
+   {
+    "label": "5/150 GL",
+    "volume_ml": 3,
+    "dimensions": "5 x 150 mm",
+    "flow_rec_ml_min": 0.45,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 3.0
+   },
+   {
+    "label": "3.2/300",
+    "volume_ml": 2.4,
+    "dimensions": "3.2 x 300 mm",
+    "flow_rec_ml_min": 0.075,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 2.0
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "10-600",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [
+   "https://pdf.dutscher.com/doc/28-9909-44/28-9909-44_FTen.pdf"
+  ],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-superdex-30-increase",
+  "name": "Superdex 30 Increase",
+  "vendor": "Cytiva",
+  "family": "Superdex",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 9,
+  "formats": [
+   {
+    "label": "10/300 GL",
+    "volume_ml": 24,
+    "dimensions": "10 x 300 mm",
+    "flow_rec_ml_min": 0.8,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 3.0
+   },
+   {
+    "label": "3.2/300",
+    "volume_ml": 2.4,
+    "dimensions": "3.2 x 300 mm",
+    "flow_rec_ml_min": 0.075,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 2.0
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "0.1-7",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-superdex-75-10-300-gl",
+  "name": "Superdex 75 10/300 GL",
+  "vendor": "Cytiva",
+  "family": "Superdex",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 13,
+  "formats": [
+   {
+    "label": "10/300 GL",
+    "volume_ml": 24,
+    "dimensions": "10 x 300 mm",
+    "flow_rec_ml_min": 0.5,
+    "flow_max_ml_min": 1.0,
+    "max_pressure_mpa": 1.8
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "3-70",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hiload-16-600-superdex-75-pg",
+  "name": "HiLoad 16/600 Superdex 75 pg",
+  "vendor": "Cytiva",
+  "family": "HiLoad",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "16/600",
+    "volume_ml": 120,
+    "dimensions": "1.6 x 60 cm",
+    "flow_rec_ml_min": 1.0,
+    "flow_max_ml_min": 1.5,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "3-70",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-hiload-26-600-superdex-75-pg",
+  "name": "HiLoad 26/600 Superdex 75 pg",
+  "vendor": "Cytiva",
+  "family": "HiLoad",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "26/600",
+    "volume_ml": 320,
+    "dimensions": "2.6 x 60 cm",
+    "flow_rec_ml_min": 2.6,
+    "flow_max_ml_min": 3.2,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "3-70",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-superdex-200-10-300-gl",
+  "name": "Superdex 200 10/300 GL",
+  "vendor": "Cytiva",
+  "family": "Superdex",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 13,
+  "formats": [
+   {
+    "label": "10/300 GL",
+    "volume_ml": 24,
+    "dimensions": "10 x 300 mm",
+    "flow_rec_ml_min": 0.5,
+    "flow_max_ml_min": 1.0,
+    "max_pressure_mpa": 1.8
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "10-600",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hiload-16-600-superdex-200-pg",
+  "name": "HiLoad 16/600 Superdex 200 pg",
+  "vendor": "Cytiva",
+  "family": "HiLoad",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "16/600",
+    "volume_ml": 120,
+    "dimensions": "1.6 x 60 cm",
+    "flow_rec_ml_min": 1.0,
+    "flow_max_ml_min": 1.5,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "10-600",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-hiload-26-600-superdex-200-pg",
+  "name": "HiLoad 26/600 Superdex 200 pg",
+  "vendor": "Cytiva",
+  "family": "HiLoad",
+  "technique": "SEC",
+  "resin": "cross-linked agarose-dextran",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "26/600",
+    "volume_ml": 320,
+    "dimensions": "2.6 x 60 cm",
+    "flow_rec_ml_min": 2.6,
+    "flow_max_ml_min": 3.2,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "10-600",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-superose-6-increase",
+  "name": "Superose 6 Increase",
+  "vendor": "Cytiva",
+  "family": "Superose",
+  "technique": "SEC",
+  "resin": "highly cross-linked agarose",
+  "bead_size_um": 8.6,
+  "formats": [
+   {
+    "label": "10/300 GL",
+    "volume_ml": 24,
+    "dimensions": "10 x 300 mm",
+    "flow_rec_ml_min": 0.5,
+    "flow_max_ml_min": 1.5,
+    "max_pressure_mpa": 3.0
+   },
+   {
+    "label": "3.2/300",
+    "volume_ml": 2.4,
+    "dimensions": "3.2 x 300 mm",
+    "flow_rec_ml_min": 0.04,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 2.0
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "5-5000",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-superose-12-10-300-gl",
+  "name": "Superose 12 10/300 GL",
+  "vendor": "Cytiva",
+  "family": "Superose",
+  "technique": "SEC",
+  "resin": "cross-linked agarose",
+  "bead_size_um": 11,
+  "formats": [
+   {
+    "label": "10/300 GL",
+    "volume_ml": 24,
+    "dimensions": "10 x 300 mm",
+    "flow_rec_ml_min": 0.5,
+    "flow_max_ml_min": 1.0,
+    "max_pressure_mpa": 1.5
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "1-300",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hiprep-sephacryl-s-100-hr",
+  "name": "HiPrep Sephacryl S-100 HR",
+  "vendor": "Cytiva",
+  "family": "HiPrep",
+  "technique": "SEC",
+  "resin": "allyl dextran/bisacrylamide",
+  "bead_size_um": 50,
+  "formats": [
+   {
+    "label": "16/60",
+    "volume_ml": 120,
+    "dimensions": "1.6 x 60 cm",
+    "flow_rec_ml_min": 0.5,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   },
+   {
+    "label": "26/60",
+    "volume_ml": 320,
+    "dimensions": "2.6 x 60 cm",
+    "flow_rec_ml_min": 1.3,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "3-11",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "1-100",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-hiprep-sephacryl-s-200-hr",
+  "name": "HiPrep Sephacryl S-200 HR",
+  "vendor": "Cytiva",
+  "family": "HiPrep",
+  "technique": "SEC",
+  "resin": "allyl dextran/bisacrylamide",
+  "bead_size_um": 50,
+  "formats": [
+   {
+    "label": "16/60",
+    "volume_ml": 120,
+    "dimensions": "1.6 x 60 cm",
+    "flow_rec_ml_min": 0.5,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   },
+   {
+    "label": "26/60",
+    "volume_ml": 320,
+    "dimensions": "2.6 x 60 cm",
+    "flow_rec_ml_min": 1.3,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "3-11",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "5-250",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-hiprep-sephacryl-s-300-hr",
+  "name": "HiPrep Sephacryl S-300 HR",
+  "vendor": "Cytiva",
+  "family": "HiPrep",
+  "technique": "SEC",
+  "resin": "allyl dextran/bisacrylamide",
+  "bead_size_um": 50,
+  "formats": [
+   {
+    "label": "16/60",
+    "volume_ml": 120,
+    "dimensions": "1.6 x 60 cm",
+    "flow_rec_ml_min": 0.5,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   },
+   {
+    "label": "26/60",
+    "volume_ml": 320,
+    "dimensions": "2.6 x 60 cm",
+    "flow_rec_ml_min": 1.3,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "3-11",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "10-1500",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-hiprep-sephacryl-s-400-hr",
+  "name": "HiPrep Sephacryl S-400 HR",
+  "vendor": "Cytiva",
+  "family": "HiPrep",
+  "technique": "SEC",
+  "resin": "allyl dextran/bisacrylamide",
+  "bead_size_um": 50,
+  "formats": [
+   {
+    "label": "16/60",
+    "volume_ml": 120,
+    "dimensions": "1.6 x 60 cm",
+    "flow_rec_ml_min": 0.5,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   },
+   {
+    "label": "26/60",
+    "volume_ml": 320,
+    "dimensions": "2.6 x 60 cm",
+    "flow_rec_ml_min": 1.3,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "3-11",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": "20-8000",
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "fractionation_range_kda",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-hitrap-desalting",
+  "name": "HiTrap Desalting",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "DESALT",
+  "resin": "Sephadex G-25 Superfine",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 15,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "2-13",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified",
+  "verified_fields": [
+   "ph_range_working",
+   "flow"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-hiprep-26-10-desalting",
+  "name": "HiPrep 26/10 Desalting",
+  "vendor": "Cytiva",
+  "family": "HiPrep",
+  "technique": "DESALT",
+  "resin": "Sephadex G-25 Fine",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "26/10",
+    "volume_ml": 53,
+    "dimensions": "2.6 x 10 cm",
+    "flow_rec_ml_min": 10,
+    "flow_max_ml_min": 40,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "2-13",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified",
+  "verified_fields": [
+   "ph_range_working",
+   "flow"
+  ],
+  "source": "Cytiva, Size Exclusion Chromatography: Principles and Methods (11639_10061), Tables 4.1-4.9, 5.2-5.3"
+ },
+ {
+  "id": "cytiva-pd-10-desalting",
+  "name": "PD-10 Desalting Columns",
+  "vendor": "Cytiva",
+  "family": "PD",
+  "technique": "DESALT",
+  "resin": "Sephadex G-25 Medium",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "PD-10 (gravity)",
+    "volume_ml": 8.3,
+    "dimensions": null,
+    "flow_rec_ml_min": null,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-13",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-pd-miditrap-g-25",
+  "name": "PD MidiTrap G-25",
+  "vendor": "Cytiva",
+  "family": "PD",
+  "technique": "DESALT",
+  "resin": "Sephadex G-25 Medium",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "MidiTrap",
+    "volume_ml": null,
+    "dimensions": null,
+    "flow_rec_ml_min": null,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-13",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-pd-minitrap-g-25",
+  "name": "PD MiniTrap G-25",
+  "vendor": "Cytiva",
+  "family": "PD",
+  "technique": "DESALT",
+  "resin": "Sephadex G-25 Medium",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "MiniTrap",
+    "volume_ml": null,
+    "dimensions": null,
+    "flow_rec_ml_min": null,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-13",
+  "binding_capacity": "n/a",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-q-ff",
+  "name": "HiTrap Q FF",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "IEX_AN",
+  "resin": "cross-linked agarose, 90 um FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiTrap 5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiPrep 16/10 20 mL",
+    "volume_ml": 20,
+    "dimensions": "1.6 x 10 cm",
+    "flow_rec_ml_min": 10,
+    "flow_max_ml_min": 10,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong anion",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.4, 3.6, 3.8 and Q/SP/DEAE Sepharose tables"
+ },
+ {
+  "id": "cytiva-hitrap-sp-ff",
+  "name": "HiTrap SP FF",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "IEX_CAT",
+  "resin": "cross-linked agarose, 90 um FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiTrap 5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiPrep 16/10 20 mL",
+    "volume_ml": 20,
+    "dimensions": "1.6 x 10 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "4-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong cation",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-hitrap-deae-ff",
+  "name": "HiTrap DEAE FF",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "IEX_AN",
+  "resin": "cross-linked agarose, 90 um FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiTrap 5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiPrep 16/10 20 mL",
+    "volume_ml": 20,
+    "dimensions": "1.6 x 10 cm",
+    "flow_rec_ml_min": 10,
+    "flow_max_ml_min": 10,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "2-9",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "weak anion",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.4, 3.6, 3.8 and Q/SP/DEAE Sepharose tables"
+ },
+ {
+  "id": "cytiva-hitrap-cm-ff",
+  "name": "HiTrap CM FF",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "IEX_CAT",
+  "resin": "cross-linked agarose, 90 um FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiTrap 5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiPrep 16/10 20 mL",
+    "volume_ml": 20,
+    "dimensions": "1.6 x 10 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "6-10",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "weak cation",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-hitrap-q-hp",
+  "name": "HiTrap Q HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "IEX_AN",
+  "resin": "cross-linked agarose, 34 um HP",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiTrap 5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiPrep 16/10 20 mL",
+    "volume_ml": 20,
+    "dimensions": null,
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong anion",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.4, 3.6, 3.8 and Q/SP/DEAE Sepharose tables"
+ },
+ {
+  "id": "cytiva-hitrap-sp-hp",
+  "name": "HiTrap SP HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "IEX_CAT",
+  "resin": "cross-linked agarose, 34 um HP",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiTrap 5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiPrep 16/10 20 mL",
+    "volume_ml": 20,
+    "dimensions": null,
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "4-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong cation",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.4, 3.6, 3.8 and Q/SP/DEAE Sepharose tables"
+ },
+ {
+  "id": "cytiva-capto-q",
+  "name": "Capto Q",
+  "vendor": "Cytiva",
+  "family": "Capto",
+  "technique": "IEX_AN",
+  "resin": "high-flow agarose",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.5
+   },
+   {
+    "label": "HiScreen",
+    "volume_ml": 4.7,
+    "dimensions": "0.77 x 10 cm",
+    "flow_rec_ml_min": 1.2,
+    "flow_max_ml_min": 2.3,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong anion",
+  "source_urls": [],
+  "confidence": "unverified",
+  "verified_fields": [
+   "ph_range_working",
+   "flow"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-capto-s",
+  "name": "Capto S",
+  "vendor": "Cytiva",
+  "family": "Capto",
+  "technique": "IEX_CAT",
+  "resin": "high-flow agarose",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.5
+   },
+   {
+    "label": "HiScreen",
+    "volume_ml": 4.7,
+    "dimensions": "0.77 x 10 cm",
+    "flow_rec_ml_min": 1.2,
+    "flow_max_ml_min": 2.3,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "4-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong cation",
+  "source_urls": [],
+  "confidence": "unverified",
+  "verified_fields": [
+   "ph_range_working",
+   "flow"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-capto-deae",
+  "name": "Capto DEAE",
+  "vendor": "Cytiva",
+  "family": "Capto",
+  "technique": "IEX_AN",
+  "resin": "high-flow agarose",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.5
+   },
+   {
+    "label": "HiScreen",
+    "volume_ml": 4.7,
+    "dimensions": "0.77 x 10 cm",
+    "flow_rec_ml_min": 1.2,
+    "flow_max_ml_min": 2.3,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "weak anion",
+  "source_urls": [],
+  "confidence": "unverified",
+  "verified_fields": [
+   "ph_range_working",
+   "flow"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-capto-q-impres",
+  "name": "Capto Q ImpRes",
+  "vendor": "Cytiva",
+  "family": "Capto",
+  "technique": "IEX_AN",
+  "resin": "high-flow agarose",
+  "bead_size_um": 40,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": null,
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": null
+   },
+   {
+    "label": "HiScreen",
+    "volume_ml": 4.7,
+    "dimensions": "0.77 x 10 cm",
+    "flow_rec_ml_min": 1.2,
+    "flow_max_ml_min": 2.3,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong anion",
+  "source_urls": [],
+  "confidence": "unverified",
+  "verified_fields": [
+   "ph_range_working",
+   "flow"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-capto-sp-impres",
+  "name": "Capto SP ImpRes",
+  "vendor": "Cytiva",
+  "family": "Capto",
+  "technique": "IEX_CAT",
+  "resin": "high-flow agarose",
+  "bead_size_um": 40,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": null,
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": null
+   },
+   {
+    "label": "HiScreen",
+    "volume_ml": 4.7,
+    "dimensions": "0.77 x 10 cm",
+    "flow_rec_ml_min": 1.2,
+    "flow_max_ml_min": 2.3,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "4-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong cation",
+  "source_urls": [],
+  "confidence": "unverified",
+  "verified_fields": [
+   "ph_range_working",
+   "flow"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-mono-q",
+  "name": "Mono Q",
+  "vendor": "Cytiva",
+  "family": "Mono",
+  "technique": "IEX_AN",
+  "resin": "monodisperse polystyrene/DVB",
+  "bead_size_um": 10,
+  "formats": [
+   {
+    "label": "5/50 GL",
+    "volume_ml": 1,
+    "dimensions": null,
+    "flow_rec_ml_min": 3.0,
+    "flow_max_ml_min": 3.0,
+    "max_pressure_mpa": 4.0
+   },
+   {
+    "label": "4.6/100 PE",
+    "volume_ml": 1.7,
+    "dimensions": null,
+    "flow_rec_ml_min": 3.0,
+    "flow_max_ml_min": 3.0,
+    "max_pressure_mpa": 4.0
+   },
+   {
+    "label": "10/100 GL",
+    "volume_ml": 8,
+    "dimensions": null,
+    "flow_rec_ml_min": 6.0,
+    "flow_max_ml_min": 10.0,
+    "max_pressure_mpa": 4.0
+   },
+   {
+    "label": "HR 16/10",
+    "volume_ml": 20,
+    "dimensions": null,
+    "flow_rec_ml_min": 10.0,
+    "flow_max_ml_min": 10.0,
+    "max_pressure_mpa": 3.0
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong anion",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.4, 3.6, 3.8 and Q/SP/DEAE Sepharose tables"
+ },
+ {
+  "id": "cytiva-mono-s",
+  "name": "Mono S",
+  "vendor": "Cytiva",
+  "family": "Mono",
+  "technique": "IEX_CAT",
+  "resin": "monodisperse polystyrene/DVB",
+  "bead_size_um": 10,
+  "formats": [
+   {
+    "label": "5/50 GL",
+    "volume_ml": 1,
+    "dimensions": null,
+    "flow_rec_ml_min": 3.0,
+    "flow_max_ml_min": 3.0,
+    "max_pressure_mpa": 4.0
+   },
+   {
+    "label": "4.6/100 PE",
+    "volume_ml": 1.7,
+    "dimensions": null,
+    "flow_rec_ml_min": 3.0,
+    "flow_max_ml_min": 3.0,
+    "max_pressure_mpa": 4.0
+   },
+   {
+    "label": "10/100 GL",
+    "volume_ml": 8,
+    "dimensions": null,
+    "flow_rec_ml_min": 6.0,
+    "flow_max_ml_min": 10.0,
+    "max_pressure_mpa": 4.0
+   },
+   {
+    "label": "HR 16/10",
+    "volume_ml": 20,
+    "dimensions": null,
+    "flow_rec_ml_min": 10.0,
+    "flow_max_ml_min": 10.0,
+    "max_pressure_mpa": 3.0
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong cation",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.4, 3.6, 3.8 and Q/SP/DEAE Sepharose tables"
+ },
+ {
+  "id": "cytiva-mono-p",
+  "name": "Mono P",
+  "vendor": "Cytiva",
+  "family": "Mono",
+  "technique": "IEX_AN",
+  "resin": "monodisperse polymer; chromatofocusing",
+  "bead_size_um": 10,
+  "formats": [
+   {
+    "label": "5/50 GL",
+    "volume_ml": 1,
+    "dimensions": "5 x 50 mm",
+    "flow_rec_ml_min": null,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "4-9",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "weak anion",
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-source-15q",
+  "name": "Source 15Q",
+  "vendor": "Cytiva",
+  "family": "Source",
+  "technique": "IEX_AN",
+  "resin": "rigid polystyrene/DVB",
+  "bead_size_um": 15,
+  "formats": [
+   {
+    "label": "PE 4.6/100",
+    "volume_ml": 1.7,
+    "dimensions": null,
+    "flow_rec_ml_min": 2.5,
+    "flow_max_ml_min": 5.0,
+    "max_pressure_mpa": 4.0
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong anion",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working",
+   "bead_size_um"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.4, 3.6, 3.8 and Q/SP/DEAE Sepharose tables"
+ },
+ {
+  "id": "cytiva-source-15s",
+  "name": "Source 15S",
+  "vendor": "Cytiva",
+  "family": "Source",
+  "technique": "IEX_CAT",
+  "resin": "rigid polystyrene/DVB",
+  "bead_size_um": 15,
+  "formats": [
+   {
+    "label": "PE 4.6/100",
+    "volume_ml": 1.7,
+    "dimensions": "4.6 x 100 mm",
+    "flow_rec_ml_min": null,
+    "flow_max_ml_min": 5,
+    "max_pressure_mpa": 4.0
+   }
+  ],
+  "ph_range_working": "2-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong cation",
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-source-30q",
+  "name": "Source 30Q",
+  "vendor": "Cytiva",
+  "family": "Source",
+  "technique": "IEX_AN",
+  "resin": "rigid polystyrene/DVB",
+  "bead_size_um": 30,
+  "formats": [
+   {
+    "label": "packed (varies)",
+    "volume_ml": null,
+    "dimensions": null,
+    "flow_rec_ml_min": null,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": "strong anion",
+  "source_urls": [],
+  "confidence": "unverified",
+  "verified_fields": [
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Ion Exchange Chromatography: Principles and Methods (13101_10061), Tables 3.3-3.22"
+ },
+ {
+  "id": "cytiva-hitrap-phenyl-ff-high-sub",
+  "name": "HiTrap Phenyl FF (high sub)",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "HIC",
+  "resin": "cross-linked agarose",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-hitrap-phenyl-ff-low-sub",
+  "name": "HiTrap Phenyl FF (low sub)",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "HIC",
+  "resin": "cross-linked agarose",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-hitrap-phenyl-hp",
+  "name": "HiTrap Phenyl HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "HIC",
+  "resin": "cross-linked agarose",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-hitrap-butyl-ff",
+  "name": "HiTrap Butyl FF",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "HIC",
+  "resin": "cross-linked agarose",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-hitrap-butyl-hp",
+  "name": "HiTrap Butyl HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "HIC",
+  "resin": "cross-linked agarose",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [
+   "https://www.fishersci.com/shop/products/hitrap-butyl-hp-columns/45001470"
+  ],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-hitrap-butyl-s-ff",
+  "name": "HiTrap Butyl-S FF",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "HIC",
+  "resin": "cross-linked agarose",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-hitrap-octyl-ff",
+  "name": "HiTrap Octyl FF",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "HIC",
+  "resin": "cross-linked agarose",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-capto-phenyl-impres",
+  "name": "Capto Phenyl ImpRes",
+  "vendor": "Cytiva",
+  "family": "Capto",
+  "technique": "HIC",
+  "resin": "high-flow agarose",
+  "bead_size_um": 40,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": null,
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiScreen",
+    "volume_ml": 4.7,
+    "dimensions": "0.77 x 10 cm",
+    "flow_rec_ml_min": 1.2,
+    "flow_max_ml_min": 1.7,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-capto-butyl-impres",
+  "name": "Capto Butyl ImpRes",
+  "vendor": "Cytiva",
+  "family": "Capto",
+  "technique": "HIC",
+  "resin": "high-flow agarose",
+  "bead_size_um": 40,
+  "formats": [
+   {
+    "label": "HiTrap 1 mL",
+    "volume_ml": 1,
+    "dimensions": null,
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "HiScreen",
+    "volume_ml": 4.7,
+    "dimensions": "0.77 x 10 cm",
+    "flow_rec_ml_min": 1.2,
+    "flow_max_ml_min": 1.7,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-13",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-source-15phe",
+  "name": "Source 15PHE",
+  "vendor": "Cytiva",
+  "family": "Source",
+  "technique": "HIC",
+  "resin": "rigid polystyrene/DVB",
+  "bead_size_um": 15,
+  "formats": [
+   {
+    "label": "PE 4.6/100",
+    "volume_ml": 1.7,
+    "dimensions": "4.6 x 100 mm",
+    "flow_rec_ml_min": null,
+    "flow_max_ml_min": 5,
+    "max_pressure_mpa": 4.0
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "handbook",
+  "verified_fields": [
+   "formats",
+   "ph_range_working"
+  ],
+  "source": "Cytiva, Hydrophobic Interaction and Reversed Phase Chromatography handbook (CY11248), Tables 3.1-3.10"
+ },
+ {
+  "id": "cytiva-histrap-hp",
+  "name": "HisTrap HP",
+  "vendor": "Cytiva",
+  "family": "HisTrap",
+  "technique": "IMAC",
+  "resin": "cross-linked agarose, Ni Sepharose High Performance",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "approx. 40 mg His-tagged protein/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-histrap-ff",
+  "name": "HisTrap FF",
+  "vendor": "Cytiva",
+  "family": "HisTrap",
+  "technique": "IMAC",
+  "resin": "cross-linked agarose, Ni Sepharose 6 FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "approx. 40 mg His-tagged protein/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-histrap-ff-crude",
+  "name": "HisTrap FF crude",
+  "vendor": "Cytiva",
+  "family": "HisTrap",
+  "technique": "IMAC",
+  "resin": "cross-linked agarose, Ni Sepharose 6 FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "approx. 40 mg His-tagged protein/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-histrap-excel",
+  "name": "HisTrap excel",
+  "vendor": "Cytiva",
+  "family": "HisTrap",
+  "technique": "IMAC",
+  "resin": "Ni Sepharose excel, EDTA-tolerant",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.5
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.5
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "approx. 10 mg His-tagged protein/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hisprep-ff-16-10",
+  "name": "HisPrep FF 16/10",
+  "vendor": "Cytiva",
+  "family": "HisPrep",
+  "technique": "IMAC",
+  "resin": "Ni Sepharose 6 FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "16/10",
+    "volume_ml": 20,
+    "dimensions": "1.6 x 10 cm",
+    "flow_rec_ml_min": 2,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": "approx. 40 mg/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-imac-ff",
+  "name": "HiTrap IMAC FF",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "IMAC",
+  "resin": "chelating agarose, self-charged with metal",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-imac-hp",
+  "name": "HiTrap IMAC HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "IMAC",
+  "resin": "chelating agarose, self-charged with metal",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-gstrap-ff",
+  "name": "GSTrap FF",
+  "vendor": "Cytiva",
+  "family": "GSTrap",
+  "technique": "AC_GST",
+  "resin": "glutathione agarose 6 FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-11",
+  "binding_capacity": "approx. 10 mg GST-tagged protein/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-gstrap-hp",
+  "name": "GSTrap HP",
+  "vendor": "Cytiva",
+  "family": "GSTrap",
+  "technique": "AC_GST",
+  "resin": "glutathione agarose HP",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-11",
+  "binding_capacity": "approx. 10 mg GST-tagged protein/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-gstprep-ff-16-10",
+  "name": "GSTPrep FF 16/10",
+  "vendor": "Cytiva",
+  "family": "GSTPrep",
+  "technique": "AC_GST",
+  "resin": "glutathione agarose 6 FF",
+  "bead_size_um": 90,
+  "formats": [
+   {
+    "label": "16/10",
+    "volume_ml": 20,
+    "dimensions": "1.6 x 10 cm",
+    "flow_rec_ml_min": 2,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": 0.15
+   }
+  ],
+  "ph_range_working": "3-11",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-mbptrap-hp",
+  "name": "MBPTrap HP",
+  "vendor": "Cytiva",
+  "family": "MBPTrap",
+  "technique": "AC_MBP",
+  "resin": "dextrin agarose HP",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "6-9",
+  "binding_capacity": "approx. 3 mg MBP-tagged protein/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-streptrap-hp",
+  "name": "StrepTrap HP",
+  "vendor": "Cytiva",
+  "family": "StrepTrap",
+  "technique": "AC_STREP",
+  "resin": "Strep-Tactin-type agarose HP",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "7-8",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-streptrap-xt",
+  "name": "StrepTrap XT",
+  "vendor": "Cytiva",
+  "family": "StrepTrap",
+  "technique": "AC_STREP",
+  "resin": "Strep-Tactin XT agarose",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "7-8",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-protein-a-hp",
+  "name": "HiTrap Protein A HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_PROTEIN_A",
+  "resin": "recombinant protein A agarose",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "2-11",
+  "binding_capacity": "approx. 20 mg human IgG/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-mabselect-sure",
+  "name": "HiTrap MabSelect SuRe",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_PROTEIN_A",
+  "resin": "alkali-stable protein A agarose",
+  "bead_size_um": 85,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-protein-g-hp",
+  "name": "HiTrap Protein G HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_PROTEIN_G",
+  "resin": "recombinant protein G agarose",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "2-9",
+  "binding_capacity": "approx. 25 mg human IgG/mL",
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-capto-l",
+  "name": "HiTrap Capto L",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_OTHER",
+  "resin": "protein L ligand on agarose (light chain)",
+  "bead_size_um": 75,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.5
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.5
+   }
+  ],
+  "ph_range_working": "2-11",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-heparin-hp",
+  "name": "HiTrap Heparin HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_HEPARIN",
+  "resin": "heparin agarose HP",
+  "bead_size_um": 34,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": "4-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-blue",
+  "name": "HiTrap Blue HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_OTHER",
+  "resin": "Cibacron Blue agarose",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": null,
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-benzamidine-ff-hs",
+  "name": "HiTrap Benzamidine FF (high sub)",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_OTHER",
+  "resin": "benzamidine agarose (serine proteases)",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": null,
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-lentil-lectin",
+  "name": "HiTrap Lentil Lectin",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_OTHER",
+  "resin": "lentil lectin agarose",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": null,
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-con-a-4b",
+  "name": "HiTrap Con A 4B",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_OTHER",
+  "resin": "concanavalin A agarose",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": null,
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-streptavidin-hp",
+  "name": "HiTrap Streptavidin HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_OTHER",
+  "resin": "streptavidin agarose",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": null,
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-nhs-activated-hp",
+  "name": "HiTrap NHS-activated HP",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "AC_OTHER",
+  "resin": "NHS-activated agarose (for ligand coupling)",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": 0.3
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": 0.3
+   }
+  ],
+  "ph_range_working": null,
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-capto-adhere",
+  "name": "HiTrap Capto adhere",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "MIXED_MODE",
+  "resin": "multimodal strong anion agarose",
+  "bead_size_um": 75,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": null
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [
+   "https://www.fishersci.com/shop/products/hitrap-capto-adhere-columns/45001439"
+  ],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-hitrap-capto-mmc",
+  "name": "HiTrap Capto MMC",
+  "vendor": "Cytiva",
+  "family": "HiTrap",
+  "technique": "MIXED_MODE",
+  "resin": "multimodal weak cation agarose",
+  "bead_size_um": 75,
+  "formats": [
+   {
+    "label": "1 mL",
+    "volume_ml": 1,
+    "dimensions": "0.7 x 2.5 cm",
+    "flow_rec_ml_min": 1,
+    "flow_max_ml_min": 4,
+    "max_pressure_mpa": null
+   },
+   {
+    "label": "5 mL",
+    "volume_ml": 5,
+    "dimensions": "1.6 x 2.5 cm",
+    "flow_rec_ml_min": 5,
+    "flow_max_ml_min": 20,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "2-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ },
+ {
+  "id": "cytiva-capto-core-700",
+  "name": "Capto Core 700",
+  "vendor": "Cytiva",
+  "family": "Capto",
+  "technique": "MIXED_MODE",
+  "resin": "flow-through core-shell bead",
+  "bead_size_um": null,
+  "formats": [
+   {
+    "label": "HiScreen 4.7 mL",
+    "volume_ml": 4.7,
+    "dimensions": "0.77 x 10 cm",
+    "flow_rec_ml_min": null,
+    "flow_max_ml_min": null,
+    "max_pressure_mpa": null
+   }
+  ],
+  "ph_range_working": "3-12",
+  "binding_capacity": null,
+  "fractionation_range_kda": null,
+  "void_volume_ml": null,
+  "total_volume_ml": null,
+  "exchanger_type": null,
+  "source_urls": [],
+  "confidence": "unverified"
+ }
+]

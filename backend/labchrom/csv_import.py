@@ -1,0 +1,124 @@
+# Script by Lukas W. Bauer and Claude (Anthropic), 2026. No success guaranteed.
+"""Importer for UNICORN-style 'Export to Excel/CSV' text (written from general knowledge, not a spec).
+
+Layout assumed: optional title rows, 1-3 header rows (curve names, units), then numeric rows with
+several (x, y) column pairs per curve. Columns are classified by header text, case-insensitive.
+"""
+import re
+
+_AXIS_UNITS = {"ml": "ml", "min": "min", "minutes": "min", "s": "s"}
+_UNIT_RE = re.compile(r"^(ml|min|minutes|s|mau|au|mv|ms/cm|ms|us/cm|%|bar|mpa|psi|ph|kpa|mm|g/l|ml/min|deg ?c|°c)$", re.I)
+
+
+def _num(s, comma_dec):
+    s = s.strip().strip('"')
+    if not s:
+        return None
+    if comma_dec:
+        s = s.replace(",", ".")
+    try:
+        v = float(s)
+    except ValueError:
+        return None
+    return v if v == v and abs(v) != float("inf") else None
+
+
+def _split(lines):
+    sample = [l for l in lines[:60] if l.strip()]
+    best = max(("\t", ";", ","), key=lambda d: sum(l.count(d) for l in sample))
+    if sum(l.count(best) for l in sample) == 0:
+        raise ValueError("no delimiter found in CSV")
+    return best, [[c.strip().strip('"') for c in l.split(best)] for l in lines]
+
+
+def _is_unit(t):
+    return bool(_UNIT_RE.match(t.strip()))
+
+
+def parse_csv(text):
+    """Parse UNICORN-like CSV/TSV text into the shared run dict. Raises ValueError if nothing usable."""
+    if not isinstance(text, str):
+        raise ValueError("text must be str")
+    lines = [l for l in text.replace("﻿", "").splitlines()]
+    delim, rows = _split(lines)
+    comma_dec = delim != ","
+    start = None
+    for i, r in enumerate(rows):
+        cells = [c for c in r if c]
+        nums = [c for c in cells if _num(c, comma_dec) is not None]
+        if len(nums) >= 2 and len(nums) * 2 >= len(cells):
+            start = i
+            break
+    if start is None:
+        raise ValueError("no numeric data rows found")
+    width = max(len(r) for r in rows[start:])
+    head = [r for r in rows[max(0, start - 3):start] if sum(1 for c in r if c) > 1 or width == 1]  # drop title rows
+    cols = []
+    for c in range(width):
+        texts = [r[c] for r in head if c < len(r) and r[c]]
+        unit = next((t for t in texts if _is_unit(t)), "")
+        label = " ".join(t for t in texts if not _is_unit(t))
+        cols.append((label, unit))
+    # classify and bind each data column to the latest preceding axis columns
+    plan, ax_ml, ax_min, last_label = [], None, None, ""
+    for c, (label, unit) in enumerate(cols):
+        u = _AXIS_UNITS.get(unit.lower())
+        if u in ("ml", "min"):  # axis column; its label names the curve
+            if u == "ml":
+                ax_ml = c
+            else:
+                ax_min = c
+            if label:
+                last_label = label
+            continue
+        name = label or last_label
+        if not name:
+            continue
+        kind = "fraction" if re.search(r"frac", name.lower()) else "event" if re.search(r"mark|inject|logbook|run log|event", name.lower()) else "curve"
+        plan.append((c, name, unit, kind, ax_ml, ax_min))
+        if label:
+            last_label = label
+    run = {"source_format": "csv",
+           "meta": {"run_name": "", "run_date": "", "instrument": "", "software": "", "method_text": ""},
+           "channels": {}, "fractions": [], "events": []}
+    first = next((c for c in rows[0] if c), "") if start > 0 and rows[0] else ""
+    if first and _num(first, comma_dec) is None and not _is_unit(first):
+        run["meta"]["run_name"] = first
+    data = rows[start:]
+
+    def cell(r, c):
+        return r[c] if c is not None and c < len(r) else ""
+
+    for c, name, unit, kind, am, an in plan:
+        if kind == "curve":
+            xs, mins, ys = [], [], []
+            for r in data:
+                y = _num(cell(r, c), comma_dec)
+                xm = _num(cell(r, am), comma_dec) if am is not None else None
+                xt = _num(cell(r, an), comma_dec) if an is not None else None
+                if y is None or (xm is None and xt is None):
+                    continue
+                xs.append(xm if xm is not None else xt)
+                mins.append(xt)
+                ys.append(y)
+            if len(ys) >= 2:
+                have_min = an is not None and all(m is not None for m in mins)
+                if name in run["channels"]:
+                    name += " (%d)" % c
+                run["channels"][name] = {"unit": unit, "x_ml": xs, "x_min": mins if have_min else None, "y": ys}
+                if am is None:
+                    run["meta"]["note"] = "time-only export: x_ml holds minutes"
+        else:
+            for r in data:
+                t = cell(r, c)
+                if not t:
+                    continue
+                ml = _num(cell(r, am), comma_dec) if am is not None else None
+                mn = _num(cell(r, an), comma_dec) if an is not None else None
+                if kind == "fraction":
+                    run["fractions"].append({"name": t, "ml": ml if ml is not None else mn, "min": mn})
+                else:
+                    run["events"].append({"min": mn, "ml": ml, "text": t})
+    if not run["channels"]:
+        raise ValueError("no curve columns recognised")
+    return run

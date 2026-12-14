@@ -1,0 +1,399 @@
+{
+ "recipes": [
+  {
+   "id": "his-imac-cytiva",
+   "name": "His-tag IMAC - Cytiva (Ni Sepharose / HisTrap)",
+   "tag": "his6",
+   "vendor": "Cytiva",
+   "columnRef": [
+    "cytiva-histrap-ff-crude",
+    "cytiva-histrap-hp",
+    "cytiva-hitrap-imac"
+   ],
+   "ph": 7.4,
+   "variants": [
+    {
+     "id": "binding-wash",
+     "name": "Binding / wash buffer",
+     "imidazoleOptions": [
+      20,
+      30,
+      40
+     ],
+     "defaultImidazole": 40,
+     "note": "20-40 mM imidazole is a good starting point for most proteins; optimize empirically. Binding and wash buffer are identical."
+    },
+    {
+     "id": "elution",
+     "name": "Elution buffer",
+     "imidazoleOptions": [
+      500
+     ],
+     "defaultImidazole": 500
+    },
+    {
+     "id": "strip",
+     "name": "Stripping buffer (removes Ni2+ for column recharge)",
+     "imidazoleOptions": [
+      0
+     ],
+     "defaultImidazole": 0,
+     "extraEdta": 0.05
+    }
+   ],
+   "baseComponents": [
+    {
+     "name": "Na2HPO4 . 2H2O (dibasic sodium phosphate dihydrate)",
+     "mw": 177.99,
+     "targetConc": 0.01
+    },
+    {
+     "name": "NaH2PO4 . H2O (monobasic sodium phosphate monohydrate)",
+     "mw": 137.99,
+     "targetConc": 0.01
+    },
+    {
+     "name": "NaCl",
+     "mw": 58.44,
+     "targetConc": 0.5,
+     "commonStock": 5
+    }
+   ],
+   "imidazoleComponent": {
+    "name": "Imidazole",
+    "mw": 68.08,
+    "commonStock": 1
+   },
+   "edtaComponent": {
+    "name": "EDTA (disodium, dihydrate)",
+    "mw": 372.24,
+    "commonStock": 0.5
+   },
+   "source": "Cytiva HisTrap FF crude Instructions for Use, 11-0012-38, Appendix A"
+  },
+  {
+   "id": "his-imac-qiagen",
+   "name": "His-tag IMAC - Qiagen (Ni-NTA, NPI system)",
+   "tag": "his6",
+   "vendor": "Qiagen",
+   "columnRef": [
+    "qiagen-ni-nta-superflow"
+   ],
+   "ph": 8,
+   "titration": "Dissolve, then titrate to pH 8.0 with NaOH.",
+   "variants": [
+    {
+     "id": "npi-10",
+     "name": "NPI-10 (lysis / binding buffer)",
+     "imidazoleOptions": [
+      10
+     ],
+     "defaultImidazole": 10
+    },
+    {
+     "id": "npi-20",
+     "name": "NPI-20 (wash buffer)",
+     "imidazoleOptions": [
+      20
+     ],
+     "defaultImidazole": 20
+    },
+    {
+     "id": "npi-250",
+     "name": "NPI-250 (elution buffer)",
+     "imidazoleOptions": [
+      250
+     ],
+     "defaultImidazole": 250
+    }
+   ],
+   "baseComponents": [
+    {
+     "name": "NaH2PO4 . H2O (monobasic sodium phosphate monohydrate)",
+     "mw": 137.99,
+     "targetConc": 0.05
+    },
+    {
+     "name": "NaCl",
+     "mw": 58.44,
+     "targetConc": 0.3,
+     "commonStock": 5
+    }
+   ],
+   "imidazoleComponent": {
+    "name": "Imidazole",
+    "mw": 68.08,
+    "commonStock": 1
+   },
+   "source": "Qiagen Ni-NTA Superflow Cartridge Handbook (NPI buffer system)"
+  },
+  {
+   "id": "his-imac-takara",
+   "name": "His-tag IMAC - Takara TALON (Co2+, low background)",
+   "tag": "his6",
+   "vendor": "Takara (Clontech)",
+   "columnRef": [
+    "takara-talon-superflow"
+   ],
+   "ph": 7,
+   "titration": "Dissolve, then titrate to pH 7.0 with NaOH/HCl.",
+   "variants": [
+    {
+     "id": "equilibration-wash",
+     "name": "Equilibration / wash buffer",
+     "imidazoleOptions": [
+      0,
+      5,
+      15
+     ],
+     "defaultImidazole": 5,
+     "note": "TALON's Co2+ chemistry binds His-tags selectively enough that many protocols wash with no imidazole at all; add 5-15 mM for a more stringent wash."
+    },
+    {
+     "id": "elution",
+     "name": "Elution buffer",
+     "imidazoleOptions": [
+      150,
+      250
+     ],
+     "defaultImidazole": 150,
+     "note": "Keep <= 250 mM - higher concentrations risk stripping Co2+ from the resin."
+    }
+   ],
+   "baseComponents": [
+    {
+     "name": "NaH2PO4 . H2O (monobasic sodium phosphate monohydrate)",
+     "mw": 137.99,
+     "targetConc": 0.05
+    },
+    {
+     "name": "NaCl",
+     "mw": 58.44,
+     "targetConc": 0.3,
+     "commonStock": 5
+    }
+   ],
+   "imidazoleComponent": {
+    "name": "Imidazole",
+    "mw": 68.08,
+    "commonStock": 1
+   },
+   "source": "Takara TALON Metal Affinity Resin User Manual / FAQs"
+  },
+  {
+   "id": "strep-iba",
+   "name": "Strep-tag II - IBA Strep-Tactin(R)XT",
+   "tag": "strep2",
+   "vendor": "IBA Lifesciences",
+   "columnRef": [
+    "cytiva-streptrap-xt",
+    "iba-streptactin-xt-superflow"
+   ],
+   "ph": 8,
+   "titration": "Dissolve Tris base, then titrate to pH 8.0 with HCl.",
+   "variants": [
+    {
+     "id": "buffer-w",
+     "name": "Buffer W (wash / equilibration)",
+     "biotin": 0
+    },
+    {
+     "id": "buffer-bxt",
+     "name": "Buffer BXT (elution)",
+     "biotin": 0.05,
+     "note": "Biotin dissolves poorly below pH 8 - add it last and keep adjusting to ~pH 8 with NaOH while it dissolves."
+    }
+   ],
+   "baseComponents": [
+    {
+     "name": "Tris base",
+     "mw": 121.14,
+     "targetConc": 0.1,
+     "commonStock": 1
+    },
+    {
+     "name": "NaCl",
+     "mw": 58.44,
+     "targetConc": 0.15,
+     "commonStock": 5
+    },
+    {
+     "name": "EDTA (disodium, dihydrate)",
+     "mw": 372.24,
+     "targetConc": 0.001,
+     "commonStock": 0.5
+    }
+   ],
+   "biotinComponent": {
+    "name": "D-Biotin",
+    "mw": 244.31
+   },
+   "source": "IBA Lifesciences Strep-Tactin XT Purification manual, 2-1003-100"
+  },
+  {
+   "id": "gst-generic",
+   "name": "GST-tag - PBS binding / glutathione elution",
+   "tag": "gst",
+   "vendor": "generic (PBS system, widely used incl. Cytiva GSTrap)",
+   "columnRef": [
+    "cytiva-gstrap-ff"
+   ],
+   "variants": [
+    {
+     "id": "binding-wash",
+     "name": "Binding / wash buffer (PBS, pH 7.3)",
+     "isElution": false
+    },
+    {
+     "id": "elution",
+     "name": "Elution buffer (Tris + reduced glutathione, pH 8.0)",
+     "isElution": true
+    }
+   ],
+   "baseComponents": [
+    {
+     "name": "NaCl",
+     "mw": 58.44,
+     "targetConc": 0.14,
+     "commonStock": 5
+    },
+    {
+     "name": "KCl",
+     "mw": 74.55,
+     "targetConc": 0.0027,
+     "commonStock": 1
+    },
+    {
+     "name": "Na2HPO4 (anhydrous)",
+     "mw": 141.96,
+     "targetConc": 0.01
+    },
+    {
+     "name": "KH2PO4",
+     "mw": 136.09,
+     "targetConc": 0.0018
+    }
+   ],
+   "elutionComponents": [
+    {
+     "name": "Tris base",
+     "mw": 121.14,
+     "targetConc": 0.05,
+     "commonStock": 1
+    },
+    {
+     "name": "Reduced glutathione (GSH)",
+     "mw": 307.32,
+     "targetConc": 0.01
+    }
+   ],
+   "titration": "PBS: pH 7.3 (adjust with HCl/NaOH if needed). Elution buffer: titrate Tris to pH 8.0 with HCl before adding glutathione.",
+   "source": "Standard 1x PBS formulation; GST elution per Cytiva GST purification handbook"
+  },
+  {
+   "id": "iex-generic-start",
+   "name": "Ion exchange - generic low-salt start buffer",
+   "vendor": "generic",
+   "columnRef": [
+    "cytiva-hitrap-q-ff",
+    "cytiva-hitrap-sp-ff"
+   ],
+   "ph": 7.5,
+   "titration": "Dissolve Tris base, then titrate to the working pH with HCl (use pI +/- 1 as a starting point, see the Purification Strategy tab).",
+   "variants": [
+    {
+     "id": "start",
+     "name": "Start buffer (0 M NaCl)",
+     "nacl": 0
+    },
+    {
+     "id": "elution-endpoint",
+     "name": "Elution endpoint buffer (1 M NaCl)",
+     "nacl": 1
+    }
+   ],
+   "baseComponents": [
+    {
+     "name": "Tris base",
+     "mw": 121.14,
+     "targetConc": 0.02,
+     "commonStock": 1
+    }
+   ],
+   "naclComponent": {
+    "name": "NaCl",
+    "mw": 58.44,
+    "commonStock": 5
+   },
+   "source": "Generic IEX buffer scheme, e.g. Cytiva Ion Exchange Chromatography: Principles and Methods"
+  },
+  {
+   "id": "hic-generic",
+   "name": "HIC - generic ammonium sulfate binding buffer",
+   "vendor": "generic",
+   "columnRef": [
+    "cytiva-hitrap-phenyl-ff",
+    "cytiva-hitrap-butyl-ff",
+    "cytiva-hitrap-octyl-ff"
+   ],
+   "ph": 7,
+   "titration": "Dissolve NaH2PO4, then titrate to pH 7.0 with NaOH.",
+   "variants": [
+    {
+     "id": "binding",
+     "name": "Binding buffer (high salt)",
+     "ammoniumSulfate": 1.5
+    },
+    {
+     "id": "elution",
+     "name": "Elution buffer (no salt)",
+     "ammoniumSulfate": 0
+    }
+   ],
+   "baseComponents": [
+    {
+     "name": "NaH2PO4 . H2O (monobasic sodium phosphate monohydrate)",
+     "mw": 137.99,
+     "targetConc": 0.05
+    }
+   ],
+   "ammoniumSulfateComponent": {
+    "name": "Ammonium sulfate ((NH4)2SO4)",
+    "mw": 132.14
+   },
+   "source": "Generic HIC buffer scheme, e.g. Cytiva Hydrophobic Interaction and Reversed Phase Chromatography Handbook"
+  },
+  {
+   "id": "sec-generic",
+   "name": "SEC / storage buffer - generic Tris-NaCl",
+   "vendor": "generic",
+   "columnRef": [
+    "cytiva-superdex-75-increase-10-300",
+    "cytiva-superdex-200-increase-10-300"
+   ],
+   "ph": 7.5,
+   "titration": "Dissolve Tris base, then titrate to pH 7.5 with HCl.",
+   "variants": [
+    {
+     "id": "running",
+     "name": "Running / storage buffer"
+    }
+   ],
+   "baseComponents": [
+    {
+     "name": "Tris base",
+     "mw": 121.14,
+     "targetConc": 0.02,
+     "commonStock": 1
+    },
+    {
+     "name": "NaCl",
+     "mw": 58.44,
+     "targetConc": 0.15,
+     "commonStock": 5
+    }
+   ],
+   "source": "Generic SEC running-buffer scheme"
+  }
+ ]
+}

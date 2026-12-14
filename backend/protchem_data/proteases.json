@@ -1,0 +1,40 @@
+{
+ "sumoNote": "SUMO tags are not cleaved based on a linear recognition motif: Ulp1/SENP proteases recognize the folded SUMO tertiary structure and cleave precisely after the conserved C-terminal Gly-Gly motif - regardless of the downstream sequence. This produces a native N-terminus with no extra residues.",
+ "proteases": [
+  {
+   "id": "tev",
+   "name": "TEV protease",
+   "pattern": "ENLYFQ[GSCAM]",
+   "recognition": "ENLYFQ↓(G/S)",
+   "notes": "Highly specific; tolerates G, S, C, A or M at P1', with G/S cleaved preferentially. Active from 4-34 °C, and still works (more slowly) at 4 °C - useful for labile target proteins. A His-tagged TEV protease can be removed easily by IMAC after cleavage."
+  },
+  {
+   "id": "thrombin",
+   "name": "Thrombin",
+   "pattern": "LVPR[GS]S",
+   "recognition": "LVPR↓GS",
+   "notes": "Cleaves between Arg and Gly. Does not require a Ca2+-containing buffer, but activity is buffer- and temperature-dependent (RT, 16-22 °C typical). Thrombin can cause secondary, non-specific cleavage on prolonged incubation - keep reaction time limited."
+  },
+  {
+   "id": "factorxa",
+   "name": "Factor Xa",
+   "pattern": "I[ED]GR",
+   "recognition": "I(E/D)GR↓",
+   "notes": "Cleaves directly after Arg. Requires Ca2+ in the buffer. Known for occasional non-specific secondary cleavage on longer incubation."
+  },
+  {
+   "id": "prescission",
+   "name": "PreScission / HRV 3C protease",
+   "pattern": "LEVLFQ[GS]P",
+   "recognition": "LEVLFQ↓GP",
+   "notes": "Highly specific, active at 4 °C, GST-tagged - can be added directly during GST affinity chromatography for on-column cleavage."
+  },
+  {
+   "id": "enterokinase",
+   "name": "Enterokinase (EK, light chain)",
+   "pattern": "DDDDK",
+   "recognition": "DDDDK↓",
+   "notes": "Cleaves after Lys. The recognition sequence can occasionally occur by chance within the target protein itself (false-positive cleavage sites possible) - check the sequence manually."
+  }
+ ]
+}
