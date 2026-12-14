@@ -6,6 +6,7 @@
 - Tours: the Wet lab tour ends with Activity templates, the Phone tour has four steps (the Inbox is part of the notebook step), and the RELION step points at the New Analysis button
 - New guide media: a 17-second teaser on the README and an all-tours clip on the guide start page, plus one clip per tour (Lab, Wet lab and Cryo-EM are new), recorded at twice the resolution
 - `scripts/record_tours.py` records the tour frames for these clips
+- Small updates and fixes
 
 ## v0.6.2
 
