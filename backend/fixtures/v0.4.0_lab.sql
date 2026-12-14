@@ -1,4 +1,3 @@
-PRAGMA foreign_keys=OFF;
 BEGIN TRANSACTION;
 CREATE TABLE inventory_items (
         id         INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,10 +24,7 @@ CREATE TABLE stock_solutions (
         created_at       TEXT NOT NULL,
         updated_at       TEXT NOT NULL
     );
-INSERT INTO stock_solutions VALUES(1,'1 M Tris','1 M','','500 ml','','Lukas',1,'','','','2026-12-14T19:06:44.832061','2026-12-14T19:06:44.832061');
-PRAGMA writable_schema=ON;
-CREATE TABLE IF NOT EXISTS sqlite_sequence(name,seq);
-DELETE FROM sqlite_sequence;
-INSERT INTO sqlite_sequence VALUES('stock_solutions',1);
-PRAGMA writable_schema=OFF;
+INSERT INTO "stock_solutions" VALUES(1,'1 M Tris','1 M','','500 ml','','Lukas',1,'','','','2026-12-14T19:06:44.832061','2026-12-14T19:06:44.832061');
+DELETE FROM "sqlite_sequence";
+INSERT INTO "sqlite_sequence" VALUES('stock_solutions',1);
 COMMIT;
