@@ -48,6 +48,23 @@ or pair a phone (your own phone, on your network).
   Anthropic works today, although the settings also list other providers.
 - Anything you export, copy or share yourself.
 
+## Overview for lab heads
+
+| Data / feature | Stays local | Leaves the computer | Where to |
+|----------------|-------------|---------------------|----------|
+| Entries, files, samples, logs, bookings, backups | yes | no | data folder only |
+| UniProt lookup (Tools tab) | rest of the app | the UniProt ID you type | `rest.uniprot.org` |
+| AI assistant (off unless you enter an API key) | nothing by default | your messages and the entries/protocols it reads | Anthropic API |
+| Shared Inventory (off by default) | everything else | inventory and stock data | another LaBook in your LAN |
+| Phone scanning (off by default) | everything else | the app served to your phone | your own phone, same network |
+| Outbound links (Cellosaurus ID, DOI, dashboard project links) | n/a | only when you click them, in your browser | cellosaurus.org, doi.org, github.io |
+
+LaBook sends no telemetry and no analytics, and the UI loads no fonts or
+scripts from third parties. Shared Inventory traffic inside the LAN is
+unencrypted HTTP. Whether the AI assistant is allowed at all in your lab
+(personal data, unpublished results) is a decision for the lab head and the
+data protection officer, not something this page can answer.
+
 ## Secrets on disk
 
 The API key and the pairing tokens for phone scanning and Shared Inventory are
