@@ -23,6 +23,7 @@ nav = [
     { "Plan Activities" = "how-to/planning-activities.md" },
     { "Scan with Your Phone" = "how-to/phone-scan.md" },
     { "Export Entries" = "how-to/export.md" },
+    { "Working with Other Tools" = "how-to/with-other-tools.md" },
   ] },
   { "Reference" = [
     { "Experiments & Activities" = "guide/experiments-activities.md" },
