@@ -57,6 +57,17 @@ Download the installer for your system from the repository's *Releases* page (on
 
 Settings and data of the desktop app live in your user folder (macOS: `~/Library/Application Support/com.labook.app`). The builds come from `.github/workflows/desktop.yml`; only macOS (Apple Silicon) has been tried on a real machine so far.
 
+**Tested on** (honest status; "untested" means nobody has tried it yet)
+
+| Platform | Desktop app | From source |
+|----------|-------------|-------------|
+| macOS, Apple Silicon | tried on a real machine | tried on a real machine |
+| macOS, Intel | untested (built by CI only) | untested |
+| Windows 10/11 | untested (built by CI only) | untested (`start.ps1` too) |
+| Linux (Ubuntu) | untested (built by CI only) | untested |
+
+The backend tests also run in CI on Ubuntu and Windows (`.github/workflows/tests.yml`); a green run there says the tests pass, not that the app was used on that system.
+
 ### From source (browser)
 
 Requirements: **Python 3.11+** and **Node.js 18+** (with npm). The first start installs the Python packages and needs internet once.
@@ -69,7 +80,7 @@ cd LaBook
 bash start.sh
 ```
 
-**Windows** (PowerShell; `start.sh` is not supported there, so start both parts by hand; not tested on Windows yet)
+**Windows** (PowerShell; `start.sh` is not supported there. `.\start.ps1` does the steps below in one go, **untested on Windows**; if it fails, start both parts by hand)
 
 ```powershell
 git clone https://github.com/LUKASinScience/LaBook.git
