@@ -364,6 +364,7 @@ export const errMsg = (e) => { try { const d = JSON.parse(e.message).detail
 export const searchMemory     = (q)           => req('GET',  `/memory/search?q=${encodeURIComponent(q)}`)
 export const reindexMemory    = (relion_dirs) => req('POST', '/memory/reindex', { relion_dirs })
 export const recordProvenance = (project_dir, hash) => req('POST', '/provenance/record', { project_dir, hash })
+export const validateRecord = (record) => req('POST', '/provenance/validate', { record })
 export const provenanceMethods = (record, target) => req('POST', '/provenance/methods', { record, target })
 
 // Chromatography

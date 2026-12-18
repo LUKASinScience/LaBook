@@ -100,5 +100,19 @@ def test_tomo_and_router():
         assert e.status_code == 422
 
 
+def test_scriptos_record_opens():
+    from fastapi import HTTPException
+    from routers.provenance import provenance_validate, provenance_methods, RecordIn, MethodsReq
+    rec = json.loads((Path(__file__).parent / "test_data" / "scriptos-run.json").read_text())  # same file as ScriptOS examples/
+    assert provenance_validate(RecordIn(record=rec)) == {"ok": True, "source": "scriptos"}
+    assert provenance_methods(MethodsReq(record=rec))["text"] == ""  # no Methods for script runs, the panel says so
+    assert "/Users/" not in json.dumps(rec)
+    rec["schema_version"] = 2
+    try:
+        provenance_validate(RecordIn(record=rec)); assert False
+    except HTTPException as e:
+        assert e.status_code == 422 and "schema_version" in e.detail[0]
+
+
 if __name__ == "__main__":
-    test_labprov(); test_tomo_and_router(); print("ok")
+    test_labprov(); test_tomo_and_router(); test_scriptos_record_opens(); print("ok")

@@ -52,6 +52,8 @@ def _sentence(a):
 
 
 def methods(rec, target=None):
+    if rec.get("source", "relion") != "relion":  # the sentences and the closing "RELION" line only fit RELION records
+        return ""
     sw = {s["id"]: s for s in rec["software"]}
     keep = upstream(rec, target) if target else None
     acts = [a for a in rec["activities"] if (keep is None or a["id"] in keep) and a.get("status") in ("succeeded", "")]

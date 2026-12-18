@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { GitBranch, Copy, Download, FolderOpen } from 'lucide-react'
-import { recordProvenance, provenanceMethods, errMsg } from '../utils/api.js'
+import { GitBranch, Copy, Download, FolderOpen, FileUp } from 'lucide-react'
+import { recordProvenance, provenanceMethods, validateRecord, errMsg } from '../utils/api.js'
 import { FolderPicker } from './AuthGate.jsx'
 
 const KEY = 'labook.provenance.dir'
@@ -35,13 +35,27 @@ export function ProvenancePanel({ toast }) {
     setBusy(false)
   }
 
+  const openFile = async (e) => {
+    const file = e.target.files?.[0]; e.target.value = ''
+    if (!file) return
+    setBusy(true); setError(''); setText(''); setTarget('')
+    try {
+      let rec
+      try { rec = JSON.parse(await file.text()) } catch { throw new Error('Not a JSON file') }
+      await validateRecord(rec)
+      setRecord(rec)
+      await methods(rec, '')
+    } catch (err) { setError(errMsg(err)); setRecord(null) }
+    setBusy(false)
+  }
+
   const copy = () => navigator.clipboard.writeText(text).then(() => toast('Copied'), () => toast('Copy failed', 'error'))
   const download = () => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([JSON.stringify(record, null, 2)], { type: 'application/json' }))
     a.download = 'provenance.json'; a.click(); URL.revokeObjectURL(a.href)
   }
-  const label = (a) => String(a.id || a.type).replace(/^job:/, '')
+  const label = (a) => String(a.id || a.type).replace(/^(job|run):/, '')
 
   return (
     <div className="ed-body">
@@ -52,6 +66,10 @@ export function ProvenancePanel({ toast }) {
           <input type="checkbox" checked={hash} onChange={e => setHash(e.target.checked)} /> Hash files (slower)
         </label>
         <button className="btn btn-primary" disabled={busy || !dir.trim()}><GitBranch size={13} /> Build record</button>
+        <label className="btn" title="Open a record file written by ScriptOS (--record) or exported here. It is only shown, nothing is stored.">
+          <FileUp size={13} /> Open record file
+          <input type="file" accept=".json,application/json" onChange={openFile} style={{ display: 'none' }} />
+        </label>
       </form>
       {picking && <FolderPicker start={dir} onClose={() => setPicking(false)} onPick={p => { setDir(p); setPicking(false) }} />}
 
@@ -77,7 +95,9 @@ export function ProvenancePanel({ toast }) {
             </div>
           </div>
 
-          <div className="card">
+          {record.source && record.source !== 'relion' ? (
+            <div className="ep-empty">Methods drafts exist for RELION records only. This record ({record.source}) lists the command, inputs and outputs above.</div>
+          ) : <div className="card">
             <div className="card-header">
               <div className="card-header-left">Methods</div>
               <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -90,7 +110,7 @@ export function ProvenancePanel({ toast }) {
               </div>
             </div>
             <div className="card-body" style={{ fontSize: 13, color: 'var(--text2)', whiteSpace: 'pre-wrap', userSelect: 'text' }}>{text}</div>
-          </div>
+          </div>}
         </>
       )}
     </div>

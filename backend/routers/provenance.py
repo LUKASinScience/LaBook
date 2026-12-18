@@ -15,6 +15,10 @@ class RecordReq(BaseModel):
     hash: bool = False
 
 
+class RecordIn(BaseModel):
+    record: dict
+
+
 class MethodsReq(BaseModel):
     record: dict
     target: str | None = None
@@ -39,3 +43,12 @@ def provenance_methods(body: MethodsReq):
     if errs:
         raise HTTPException(422, errs[:5])
     return {"text": methods(body.record, body.target)}
+
+
+@router.post("/api/provenance/validate")
+def provenance_validate(body: RecordIn):
+    """Check a record file produced elsewhere (e.g. ScriptOS --record). Nothing is stored, so opening it twice cannot duplicate anything."""
+    errs = validate(body.record)
+    if errs:
+        raise HTTPException(422, errs[:5])
+    return {"ok": True, "source": body.record.get("source")}
