@@ -164,13 +164,17 @@ def validate(rec):
     bad = [k for k in ("software", "entities", "activities", "links") if not isinstance(rec.get(k), list)]
     if bad:
         return err + ["%s must be a list" % k for k in bad]
+    for k in ("software", "entities", "activities", "links"):
+        if not all(isinstance(x, dict) for x in rec[k]):
+            return err + ["%s items must be objects" % k]
     ids = {}
     for kind in ("software", "entities", "activities"):
         for x in rec[kind]:
             i = x.get("id")
-            if not i:
+            if not isinstance(i, str) or not i:  # also keeps unhashable ids (list/dict) from crashing the lookups below
                 err.append("%s item without id" % kind)
-            elif i in ids:
+                continue
+            if i in ids:
                 err.append("duplicate id %s" % i)
             else:
                 ids[i] = kind
@@ -181,6 +185,8 @@ def validate(rec):
         if not e.get("path"):
             err.append("%s: missing path" % e.get("id"))
     for a in rec["activities"]:
+        if not isinstance(a.get("software"), str):
+            a = {**a, "software": None}
         if not a.get("type"):
             err.append("%s: missing type" % a.get("id"))
         if ids.get(a.get("software")) != "software":
@@ -188,10 +194,13 @@ def validate(rec):
         if not isinstance(a.get("params", {}), dict):
             err.append("%s: params must be an object" % a.get("id"))
     for l in rec["links"]:
-        if ids.get(l.get("activity")) != "activities":
+        if not isinstance(l.get("activity"), str) or ids.get(l["activity"]) != "activities":
             err.append("link to unknown activity %r" % l.get("activity"))
+        if not isinstance(l.get("used", []), list) or not isinstance(l.get("generated", []), list):
+            err.append("link %s: used/generated must be lists" % l.get("activity"))
+            continue
         for e in l.get("used", []) + l.get("generated", []):
-            if ids.get(e) != "entities":
+            if not isinstance(e, str) or ids.get(e) != "entities":
                 err.append("link %s refers to unknown entity %r" % (l.get("activity"), e))
     return err
 

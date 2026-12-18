@@ -114,5 +114,15 @@ def test_scriptos_record_opens():
         assert e.status_code == 422 and "schema_version" in e.detail[0]
 
 
+def test_validate_never_crashes():
+    from labprov.core import validate
+    rec = json.loads((Path(__file__).parent / "test_data" / "scriptos-run.json").read_text())
+    def bad(**kw): return validate({**rec, **kw})
+    for r in (bad(entities={}), bad(entities=[1]), bad(links=[{"used": []}]), bad(links=[{"activity": ["x"]}]),
+              bad(links=[{"activity": "a", "used": "x"}]), bad(software=[{"id": ["x"]}]), bad(software=[{"id": 5}]),
+              bad(activities=[{"id": "a", "type": "t", "software": ["s"], "params": []}])):
+        assert r and all(isinstance(m, str) for m in r)
+
+
 if __name__ == "__main__":
-    test_labprov(); test_tomo_and_router(); test_scriptos_record_opens(); print("ok")
+    test_labprov(); test_tomo_and_router(); test_scriptos_record_opens(); test_validate_never_crashes(); print("ok")
