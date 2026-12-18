@@ -10,7 +10,7 @@ LaBook works alone. The connections below are optional, run on your own machine,
 2. In LaBook open **Provenance RELION**, press **Open record file** and choose the `.runrecord.json`.
 3. LaBook checks the file and shows the jobs and files. It does not write anything into your database.
 
-What flows: only the record file you pick. Paths are relative, secrets are not stored by ScriptOS in the record.
+What flows: only the record file you pick. Check the record before sharing it: a secret passed to a tool as a command-line argument appears in it in clear text.
 
 !!! note
     Opening a record only displays it. Saving it as an entry is not built yet.
