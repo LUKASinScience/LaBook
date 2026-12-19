@@ -8,12 +8,12 @@ LaBook works alone. The connections below are optional, run on your own machine,
 
 1. Run a tool in ScriptOS with the record switched on.
 2. In LaBook open **Provenance RELION**, press **Open record file** and choose the `.runrecord.json`.
-3. LaBook checks the file and shows the jobs and files. It does not write anything into your database.
+3. LaBook checks the file and shows the jobs and files. Opening writes nothing into your database.
+4. To keep it, select a project, press **Save as entry**, read the preview and press **Confirm and save**.
 
-What flows: only the record file you pick. Check the record before sharing it: a secret passed to a tool as a command-line argument appears in it in clear text.
+The new entry is not signed. It holds one **Compute Job** activity with the job list, the command, the file names with their checksums, and the checksum (SHA-256) of the record file. The files named in the record are not read or copied. Saving the same record file again is refused; nothing is overwritten. Records built from a RELION folder can be saved after downloading them as JSON and opening that file.
 
-!!! note
-    Opening a record only displays it. Saving it as an entry is not built yet.
+What flows: only the record file you pick (at most 20 MB). Check the record before saving or sharing it: a secret passed to a tool as a command-line argument appears in it in clear text.
 
 ## RELION projects
 

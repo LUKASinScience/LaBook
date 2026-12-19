@@ -365,6 +365,10 @@ export const searchMemory     = (q)           => req('GET',  `/memory/search?q=$
 export const reindexMemory    = (relion_dirs) => req('POST', '/memory/reindex', { relion_dirs })
 export const recordProvenance = (project_dir, hash) => req('POST', '/provenance/record', { project_dir, hash })
 export const validateRecord = (record) => req('POST', '/provenance/validate', { record })
+// body is the file itself, so the backend hashes exactly its bytes
+export const saveRecordEntry = (pid, file, confirm) =>
+  fetch(`${API}/projects/${pid}/provenance/entry?confirm=${!!confirm}`, { method: 'POST', body: file })
+    .then(async r => { if (!r.ok) throw await apiError(r); return r.json() })
 export const provenanceMethods = (record, target) => req('POST', '/provenance/methods', { record, target })
 
 // Chromatography

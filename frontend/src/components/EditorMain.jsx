@@ -211,7 +211,7 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
         : tab === 'memory'
         ? <MemoryPanel entries={entries||[]} onSelectEntry={onSelectEntry} onSwitchTab={setTab} toast={toast} />
         : tab === 'provenance'
-        ? <ProvenancePanel toast={toast} />
+        ? <ProvenancePanel projectId={projectId} onSaved={onDuplicated} toast={toast} />
         : (
           <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
             <div className="ed-empty">
@@ -363,7 +363,7 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
           : tab === 'memory'
           ? <MemoryPanel entries={entries||[]} onSelectEntry={onSelectEntry} onSwitchTab={setTab} toast={toast} />
           : tab === 'provenance'
-          ? <ProvenancePanel toast={toast} />
+          ? <ProvenancePanel projectId={projectId} onSaved={onDuplicated} toast={toast} />
           : (
             <>
               <div className="ed-body">

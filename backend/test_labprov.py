@@ -1,7 +1,12 @@
 """labprov: synthetic RELION project -> record, validation, Methods text."""
+import hashlib
 import json
+import os
 import tempfile
 from pathlib import Path
+
+_tmp = tempfile.mkdtemp()
+os.environ["LABOOK_HOME"] = _tmp + "/home"  # before any LaBook import: never touch real data
 
 from labprov.core import from_relion, validate
 from labprov.methods import methods
@@ -101,17 +106,59 @@ def test_tomo_and_router():
 
 
 def test_scriptos_record_opens():
-    from fastapi import HTTPException
-    from routers.provenance import provenance_validate, provenance_methods, RecordIn, MethodsReq
+    from fastapi.testclient import TestClient
+    import main
+    from routers.provenance import provenance_methods, MethodsReq
     rec = json.loads((Path(__file__).parent / "test_data" / "scriptos-run.json").read_text())  # same file as ScriptOS examples/
-    assert provenance_validate(RecordIn(record=rec)) == {"ok": True, "source": "scriptos"}
+    c = TestClient(main.app, base_url="http://127.0.0.1", client=("127.0.0.1", 5000))
+    r = c.post("/api/provenance/validate", json={"record": rec})
+    assert r.json() == {"ok": True, "source": "scriptos"}
     assert provenance_methods(MethodsReq(record=rec))["text"] == ""  # no Methods for script runs, the panel says so
     assert "/Users/" not in json.dumps(rec)
-    rec["schema_version"] = 2
+    r = c.post("/api/provenance/validate", json={"record": {**rec, "schema_version": 2}})
+    assert r.status_code == 400 and "schema_version" in r.json()["detail"]
+
+
+def test_save_as_entry():
+    from fastapi.testclient import TestClient
+    import main
+    import routers.provenance as prov
+    raw = (Path(__file__).parent / "test_data" / "scriptos-run.json").read_bytes()
+    c = TestClient(main.app, base_url="http://127.0.0.1", client=("127.0.0.1", 5000))
+    data = os.path.join(_tmp, "data"); os.makedirs(data)
+    assert c.post("/api/auth/register", json={"name": "u", "pin": "", "data_dir": data}).status_code == 200
+    pid = c.post("/api/users/u/projects", json={"name": "P"}).json()["id"]
+    url = f"/api/projects/{pid}/provenance/entry"
+    entries = lambda: c.get(f"/api/projects/{pid}/entries").json()
+
+    p = c.post(url, content=raw).json()
+    assert p["duplicate"] is None and p["entry"]["entry_date"] == "2026-12-18" and entries() == []  # preview writes nothing
+    e = c.post(url + "?confirm=true", content=raw).json()
+    d = e["activities"][0]["details"]
+    assert not e["locked_at"] and d["Record SHA-256"] == hashlib.sha256(raw).hexdigest()
+    assert d["Command"].startswith("python3 tests/fixtures/analyze.py") and "samples.csv" in d["Notes"]
+    # same file again: refused, also after the entry was edited, and from another project
+    assert c.put(f"/api/entries/{e['id']}", json={**e, "title": "renamed", "updated_at": ""}).status_code == 200
+    assert c.post(url + "?confirm=true", content=raw).status_code == 409
+    pid2 = c.post("/api/users/u/projects", json={"name": "Q"}).json()["id"]
+    assert c.post(f"/api/projects/{pid2}/provenance/entry", content=raw).json()["duplicate"]["title"] == "renamed"
+    assert len(entries()) == 1 and entries()[0]["title"] == "renamed"
+    assert c.post("/api/projects/999/provenance/entry", content=raw).status_code == 404
+
+    rec = json.loads(raw)
+    for body, word in ((b"{broken", "JSON"), (b"[1]", "object"), ({**rec, "schema_version": 2}, "schema_version"),
+                       ({k: v for k, v in rec.items() if k != "links"}, "links"), ({**rec, "activities": [], "links": []}, "activities"),
+                       ({**rec, "created": None, "activities": [{**rec["activities"][0], "ended": None}]}, "date")):
+        r = c.post(url + "?confirm=true", content=body if isinstance(body, bytes) else json.dumps(body))
+        assert r.status_code == 400 and word in r.json()["detail"], (word, r.text)
+    old, prov.MAX_BYTES = prov.MAX_BYTES, 100
     try:
-        provenance_validate(RecordIn(record=rec)); assert False
-    except HTTPException as e:
-        assert e.status_code == 422 and "schema_version" in e.detail[0]
+        assert c.post(url, content=raw).status_code == 413
+        assert c.post("/api/provenance/validate", json={"record": rec}).status_code == 413
+        assert c.post("/api/provenance/validate", content=iter([b"x" * 60, b"x" * 60])).status_code == 413  # no Content-Length
+    finally:
+        prov.MAX_BYTES = old
+    assert len(entries()) == 1
 
 
 def test_validate_never_crashes():
@@ -125,4 +172,4 @@ def test_validate_never_crashes():
 
 
 if __name__ == "__main__":
-    test_labprov(); test_tomo_and_router(); test_scriptos_record_opens(); test_validate_never_crashes(); print("ok")
+    test_labprov(); test_tomo_and_router(); test_scriptos_record_opens(); test_save_as_entry(); test_validate_never_crashes(); print("ok")

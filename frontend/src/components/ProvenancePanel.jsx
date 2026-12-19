@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { GitBranch, Copy, Download, FolderOpen, FileUp } from 'lucide-react'
-import { recordProvenance, provenanceMethods, validateRecord, errMsg } from '../utils/api.js'
+import { recordProvenance, provenanceMethods, validateRecord, saveRecordEntry, errMsg } from '../utils/api.js'
 import { FolderPicker } from './AuthGate.jsx'
 
 const KEY = 'labook.provenance.dir'
@@ -8,7 +8,7 @@ const lastDir = () => { try { return localStorage.getItem(KEY) || '' } catch { r
 
 const inputStyle = { padding: '7px 10px', border: '1px solid var(--border2)', borderRadius: 'var(--r)', fontSize: 13, fontFamily: 'var(--font)', background: 'var(--surface)', color: 'var(--text)' }
 
-export function ProvenancePanel({ toast }) {
+export function ProvenancePanel({ projectId, onSaved, toast }) {
   const [dir, setDir] = useState(lastDir)
   const [picking, setPicking] = useState(false)
   const [hash, setHash] = useState(false)
@@ -17,6 +17,8 @@ export function ProvenancePanel({ toast }) {
   const [text, setText] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [file, setFile] = useState(null)        // the opened record file; only those can be saved
+  const [preview, setPreview] = useState(null)  // { pid, entry, duplicate }
 
   const methods = async (rec, tgt) => {
     try { setText((await provenanceMethods(rec, tgt || undefined)).text) }
@@ -25,7 +27,7 @@ export function ProvenancePanel({ toast }) {
 
   const build = async (e) => {
     e.preventDefault()
-    setBusy(true); setError(''); setText(''); setTarget('')
+    setBusy(true); setError(''); setText(''); setTarget(''); setFile(null); setPreview(null)
     try {
       try { localStorage.setItem(KEY, dir.trim()) } catch {}
       const rec = await recordProvenance(dir.trim(), hash)
@@ -38,14 +40,24 @@ export function ProvenancePanel({ toast }) {
   const openFile = async (e) => {
     const file = e.target.files?.[0]; e.target.value = ''
     if (!file) return
-    setBusy(true); setError(''); setText(''); setTarget('')
+    setBusy(true); setError(''); setText(''); setTarget(''); setFile(null); setPreview(null)
     try {
       let rec
       try { rec = JSON.parse(await file.text()) } catch { throw new Error('Not a JSON file') }
       await validateRecord(rec)
-      setRecord(rec)
+      setRecord(rec); setFile(file)
       await methods(rec, '')
     } catch (err) { setError(errMsg(err)); setRecord(null) }
+    setBusy(false)
+  }
+
+  const save = async (confirm) => {
+    setBusy(true); setError('')
+    try {
+      const res = await saveRecordEntry(projectId, file, confirm)
+      if (confirm) { setPreview(null); toast('Saved as entry (not signed)'); onSaved(res) }
+      else setPreview({ pid: projectId, ...res })
+    } catch (err) { setError(errMsg(err)); setPreview(null) }
     setBusy(false)
   }
 
@@ -66,7 +78,7 @@ export function ProvenancePanel({ toast }) {
           <input type="checkbox" checked={hash} onChange={e => setHash(e.target.checked)} /> Hash files (slower)
         </label>
         <button className="btn btn-primary" disabled={busy || !dir.trim()}><GitBranch size={13} /> Build record</button>
-        <label className="btn" title="Open a record file written by ScriptOS (--record) or exported here. It is only shown, nothing is stored.">
+        <label className="btn" title="Open a record file written by ScriptOS (--record) or exported here. It is only shown; nothing is stored until you save it as an entry.">
           <FileUp size={13} /> Open record file
           <input type="file" accept=".json,application/json" onChange={openFile} style={{ display: 'none' }} />
         </label>
@@ -79,6 +91,23 @@ export function ProvenancePanel({ toast }) {
 
       {record && (
         <>
+          {file && (preview?.pid === projectId && preview ? (
+            <div className="card" style={{ marginBottom: 14 }}>
+              <div className="card-header"><div className="card-header-left">New entry: {preview.entry.title} ({preview.entry.entry_date})</div></div>
+              <div className="card-body" style={{ fontSize: 12, color: 'var(--text2)' }}>
+                <div style={{ maxHeight: 220, overflow: 'auto', whiteSpace: 'pre-wrap', fontFamily: 'var(--mono)', marginBottom: 8 }}>
+                  {[preview.entry.software, preview.entry.activities[0].details.Command, preview.entry.activities[0].details.Notes].filter(Boolean).join('\n\n')}
+                </div>
+                {preview.duplicate && <div style={{ color: 'var(--red)', marginBottom: 8 }}>This record file is already saved as "{preview.duplicate.title}" (project {preview.duplicate.project}).</div>}
+                <div style={{ display: 'flex', gap: 8 }}>
+                  <button className="btn btn-primary btn-sm" disabled={busy || !!preview.duplicate} onClick={() => save(true)}>Confirm and save</button>
+                  <button className="btn btn-sm" onClick={() => setPreview(null)}>Cancel</button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <button className="btn" style={{ marginBottom: 14 }} disabled={busy || !projectId} onClick={() => save(false)}>Save as entry</button>
+          ))}
           <div className="card" style={{ marginBottom: 14 }}>
             <div className="card-header">
               <div className="card-header-left">Activities ({record.activities?.length || 0})</div>
