@@ -1,0 +1,20 @@
+# Manual only: needs the record features to be on the default branch of all three repos. Never run yet.
+name: integration
+on: workflow_dispatch
+jobs:
+  records:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: LaBook }
+      - uses: actions/checkout@v4
+        with: { repository: LUKASinScience/ScriptOS, path: ScriptOS }
+      - uses: actions/checkout@v4
+        with: { repository: LUKASinScience/reliontree, path: reliontree }
+      - uses: actions/checkout@v4
+        with: { repository: LUKASinScience/CryoSTAR-Base, path: CryoSTAR-Base }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r LaBook/backend/requirements.txt httpx -e ScriptOS
+      - run: SCRIPTOS_PYTHON="$(which python)" python e2e_records.py
+        working-directory: LaBook/backend

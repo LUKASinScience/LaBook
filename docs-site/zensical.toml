@@ -47,6 +47,7 @@ nav = [
     { "Data Model" = "explanation/data-model.md" },
     { "Local vs LAN Mode" = "explanation/local-vs-lan.md" },
     { "Privacy" = "explanation/privacy.md" },
+    { "Run Records" = "explanation/run-records.md" },
   ] },
   { "Troubleshooting" = "troubleshooting.md" },
   { "Changelog" = "changelog.md" },
