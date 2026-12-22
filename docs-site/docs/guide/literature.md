@@ -1,5 +1,7 @@
 # Literature
 
+![Literature list](../assets/screenshots/literature.png)
+
 Every project has a **Literature** tab for tracking papers relevant to it —
 independent of any single experiment.
 

@@ -45,7 +45,7 @@ def _sentence(a):
     bits = []
     for key, tpl in parts:
         v = p.get(key)
-        if tpl is None or v is None or v in _SKIP:
+        if tpl is None or v is None or str(v) in _SKIP:
             continue
         bits.append(tpl.format(v))
     return " ".join([head] + bits)
@@ -60,6 +60,6 @@ def methods(rec, target=None):
     order = {f: i for i, f in enumerate(_P)}
     # ponytail: keep job-number order within the chain; steps are not grouped or deduplicated
     sents = [_sentence(a) + "." for a in acts if a["type"] in _P]
-    vers = sorted({sw[a["software"]]["version"] for a in acts if sw.get(a["software"], {}).get("version")})
+    vers = sorted({str(sw[a["software"]]["version"]) for a in acts if sw.get(a["software"], {}).get("version")})
     tail = "Processing was done in RELION%s." % (" " + "/".join(vers) if vers else " (version not recorded)")
     return " ".join(sents + [tail])

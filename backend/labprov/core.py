@@ -187,7 +187,7 @@ def validate(rec):
     for a in rec["activities"]:
         if not isinstance(a.get("software"), str):
             a = {**a, "software": None}
-        if not a.get("type"):
+        if not isinstance(a.get("type"), str) or not a["type"]:
             err.append("%s: missing type" % a.get("id"))
         if ids.get(a.get("software")) != "software":
             err.append("%s: unknown software %r" % (a.get("id"), a.get("software")))
@@ -209,9 +209,9 @@ def upstream(rec, target):
     """Activity ids that (transitively) produced the inputs of `target`, inclusive."""
     prod = {}
     for l in rec["links"]:
-        for e in l["generated"]:
+        for e in l.get("generated", []):
             prod.setdefault(e, set()).add(l["activity"])
-    used = {l["activity"]: l["used"] for l in rec["links"]}
+    used = {l["activity"]: l.get("used", []) for l in rec["links"]}
     keep, todo = set(), [target]
     while todo:
         a = todo.pop()

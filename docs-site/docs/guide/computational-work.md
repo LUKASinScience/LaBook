@@ -1,5 +1,7 @@
 # Computational Work & Samples
 
+![Analysis tab](../assets/screenshots/analysis.png)
+
 ## Dashboard
 
 Opening a project lands you on the **Dashboard** — a one-glance overview

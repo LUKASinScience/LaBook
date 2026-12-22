@@ -2,12 +2,15 @@
 
 ![LaBook tour: all eight guided tours in one clip](assets/tours/trailer.gif)
 
-A local, browser-based lab notebook — for any science. Your data stays on your own
-machine: no cloud, no sign-up. A few optional features do use the internet (AI
+Lab notebook and lab management for any science, as a desktop app or in the browser.
+Your data stays on your own machine: no cloud, no sign-up. A few optional features do use the internet (AI
 assistant, UniProt lookup); see [Privacy](explanation/privacy.md).
 
 Track experiments, protocols, materials, and inventory in one place, whether
 you're doing cryo-EM, chemistry, physics, or field biology.
+
+New here? Start with [your first experiment](tutorials/first-experiment.md). For inventory, bookings and
+several people see [Lab Management](guide/lab-management.md).
 
 ## What's inside
 
@@ -25,6 +28,9 @@ you're doing cryo-EM, chemistry, physics, or field biology.
 - **Disciplines** — choose a science-neutral or structural-biology field-of-work pack at setup
 - **Lab Memory & Provenance** — search entries, samples, grids and RELION jobs in one place; build a Methods draft and a provenance record from a RELION project
 - **Mobile access** — scan a QR code in the sidebar to open LaBook on your phone over the same WiFi, with a responsive layout and full-screen barcode scanning
+
+[Download the desktop app](https://github.com/LUKASinScience/LaBook/releases/latest){ .md-button .md-button--primary }
+[Getting Started](installation.md){ .md-button }
 
 ## Quick start
 

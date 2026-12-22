@@ -1,5 +1,7 @@
 # Calendar
 
+![Calendar with a planned experiment](../assets/screenshots/calendar.png)
+
 Plan experiments before they happen. The Calendar tab (in the experiment
 editor) shows planned experiments (amber) alongside logged experiments
 (blue), and converts a plan into a real entry in one click once you run it.

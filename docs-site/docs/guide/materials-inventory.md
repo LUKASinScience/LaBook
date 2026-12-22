@@ -1,5 +1,7 @@
 # Materials & Inventory
 
+![Materials tab](../assets/screenshots/materials.png)
+
 ## Inventory
 
 A shared, lab-wide inventory (`lab.db`) — every user sees the same stock.

@@ -1,5 +1,7 @@
 # Bench Log
 
+![Work log](../assets/screenshots/log.png)
+
 The **Timestamps & Logs** tab (Lab group) keeps short timestamped notes while
 you work.
 

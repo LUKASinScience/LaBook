@@ -13,7 +13,7 @@ Requirements:
 
 Usage: python3 scripts/guide_screenshots.py
 """
-import json, os, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.request
+import json, os, re, shutil, signal, socket, subprocess, sys, tempfile, time, urllib.request
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -76,7 +76,34 @@ def seed(data_dir):
     call("POST", f"/projects/{pid}/planned", {
         "title": "Cell culture passage", "planned_date": (today + timedelta(days=3)).isoformat(),
         "notes": "Split 1:5"})
+    seed_areas(pid, today)
     return user
+
+
+def seed_areas(pid, today):
+    """Invented records so every tab has something to show."""
+    d = today.isoformat()
+    for body in ({"name": "His-GFP lysate", "sample_type": "Protein", "storage_location": "-80 rack 2"},
+                 {"name": "pET28-GFP", "sample_type": "Plasmid", "storage_location": "-20 box A"}):
+        call("POST", f"/projects/{pid}/samples", body)
+    for name, conc in (("1 M Tris pH 8.0", "1 M"), ("5 M NaCl", "5 M")):
+        call("POST", "/stocks", {"name": name, "concentration": conc, "solvent": "water",
+                                 "storage_location": "Shelf 3", "prepared_date": d})
+    call("POST", f"/projects/{pid}/cell-lines", {"name": "HEK293T", "species": "Human", "current_passage": 12})
+    call("POST", f"/projects/{pid}/grid-boxes", {"puck_name": "Puck 1", "box_name": "Box A"})
+    call("POST", f"/projects/{pid}/inbox/text", {"text": "Gel looks fine, repeat lane 3 tomorrow"})
+    call("POST", f"/projects/{pid}/bench-log", {"text": "Induced culture with IPTG", "title": "Induction"})
+    call("POST", f"/projects/{pid}/papers", {"title": "Green fluorescent protein", "authors": "R. Y. Tsien",
+                                             "journal": "Annu. Rev. Biochem.", "year": "1998"})
+    call("POST", f"/users/{USER}/protocols", {"title": "Ni-NTA purification", "activity_type": "Protein Purification"})
+
+
+# (file name, tab group, tab). "Files" is left out on purpose: it shows real folder paths.
+TAB_SHOTS = [("log", "Lab", "Timestamps & Logs"), ("inbox", "Lab", "Inbox"), ("literature", "Lab", "Literature"),
+             ("protocols", "Wet lab", "Protocols"), ("cell-lines", "Wet lab", "Cell Lines"),
+             ("grids", "Cryo-EM", "Grids"), ("materials", "Inventory", "Materials"),
+             ("samples", "Inventory", "Samples"), ("devices", "Inventory", "Devices"),
+             ("analysis", "Computational & analysis", "Analysis"), ("tools", "Computational & analysis", "Tools")]
 
 
 def shoot(page, name, action=None, wait_for=None):
@@ -137,6 +164,7 @@ export default mergeConfig(base, {{
             page = browser.new_context(viewport={"width": 1500, "height": 900}).new_page()
             # The app keeps the logged-in user in sessionStorage; set it directly instead of typing a PIN.
             page.add_init_script(f"sessionStorage.setItem('labook_user', {json.dumps(json.dumps(user))})")
+            page.add_init_script(f"localStorage.setItem('labook_tour_{USER}', '1')")
             page.goto(APP)
             page.get_by_text("Demo Project", exact=False).first.wait_for(timeout=20000)
 
@@ -150,7 +178,7 @@ export default mergeConfig(base, {{
 
             def open_calendar(pg):
                 pg.get_by_role("button", name="Calendar", exact=True).click()
-                pg.get_by_text("24", exact=True).first.click()  # the planned experiment's day
+                pg.get_by_text(str((date.today() + timedelta(days=3)).day), exact=True).last.click()  # the planned experiment's day
 
             shoot(page, "calendar", open_calendar, wait_for="Cell culture passage")
 
@@ -168,6 +196,13 @@ export default mergeConfig(base, {{
 
             shoot(page, "add-activity", open_add_activity, wait_for="Planned: not done yet")
             page.get_by_role("button", name="Cancel").click()
+
+            page.goto(APP)  # fresh page: no dialog left over
+            page.get_by_text("Demo Project", exact=False).first.wait_for(timeout=20000)
+            for name, group, tab in TAB_SHOTS:
+                page.get_by_role("tab", name=group, exact=True).click()
+                page.get_by_role("button", name=re.compile("^" + re.escape(tab))).first.click()
+                shoot(page, name)
             browser.close()
     finally:
         for proc in procs:

@@ -5,7 +5,7 @@
 <h1 align="center">LaBook</h1>
 
 <p align="center">
-  A local, browser-based lab notebook for any science.<br />
+  Lab notebook and lab management for any science, as a desktop app or in the browser.<br />
   Your data stays on your machine: no cloud, no sign-up.
 </p>
 
@@ -19,35 +19,41 @@
 </p>
 
 <p align="center">
-  <a href="docs-site/docs/index.md"><b>Read the guide</b></a> ·
-  <a href="https://lukasinscience.github.io/LaBook/">Online guide</a> ·
-  <a href="docs-site/docs/changelog.md">Changelog</a>
+  <a href="https://lukasinscience.github.io/LaBook/"><img src="https://img.shields.io/badge/%F0%9F%93%96_Open_the_guide-2563eb?style=for-the-badge" alt="Open the guide" /></a>
+  <a href="https://github.com/LUKASinScience/LaBook/releases/latest"><img src="https://img.shields.io/badge/%E2%AC%87_Download_the_app-059669?style=for-the-badge" alt="Download the app" /></a>
 </p>
+<p align="center">macOS · Windows · Linux · <a href="#installation">run from source</a> · <a href="docs-site/docs/changelog.md">changelog</a></p>
+
+| <img src="docs-site/docs/assets/screenshots/dashboard.png" alt="Dashboard" /> | <img src="docs-site/docs/assets/screenshots/experiment.png" alt="Experiment with activities" /> |
+|:---:|:---:|
+| Dashboard | Experiments |
+| <img src="docs-site/docs/assets/screenshots/calendar.png" alt="Calendar" /> | <img src="docs-site/docs/assets/screenshots/samples.png" alt="Samples" /> |
+| Calendar | Samples and storage |
 
 ---
 
-## Features
+## What you get
 
-| Area | What you get |
-|------|--------------|
-| **Lab** | Dashboard per project, experiments with entries and activities (per-discipline smart fields, templates, PDF export), Calendar (Month/Week, drag-to-reschedule, repeating plans, `.ics` feed), Timestamps & Logs, Inbox for quick capture, Literature per project, Lab Memory search, Files browser |
-| **Wet lab** | Protocols (structured Materials list, Markdown steps, PDF/Markdown export, version-drift warning), Cell Lines (lineage, seeding/splitting/freeze-thaw events, mycoplasma tracking) |
-| **Cryo-EM** | Grid storage (boxes, slots, screening status), Provenance record and Methods draft from a RELION project |
-| **Inventory** | Materials with `.csv`/`.xlsx` import, order lists, camera barcode scanning, Samples with lineage and printable labels, Devices booking with conflict detection, optional [Shared Inventory](docs-site/docs/how-to/lab-share.md) on the LAN |
-| **Computational** | Analysis (compute jobs, Cluster Log, RELION job import, chromatography for ÄKTA/UNICORN runs), Tools (protein calculators, UniProt lookup, optional AI assistant) |
-| **Several people, one computer** | Each person gets their own notebook with their own optional PIN (the PIN keeps casual snoopers out; it is not encryption); the inventory is shared |
-| **Integrity** | Entry status and SHA-256 sign-off (changes become detectable, *Verify*), `[[Entry title]]` links, one-click ZIP backup |
-| **Disciplines** | Pick Generic or Structural Biology / Cryo-EM at setup; the activity types follow your field |
-
-Details for every tab: [guide](docs-site/docs/index.md).
+- **A notebook that fits your field:** experiments and activities with smart fields, protocols, calendar, literature, PDF export
+- **Lab management:** materials and order lists, stock solutions, samples, device booking, cell lines, cryo-EM grids
+- **Computational record:** compute jobs, RELION import, chromatography, Methods draft from a RELION project
+- **For several people:** own notebook and optional PIN per person, shared inventory on the LAN
+- **Yours:** plain SQLite on your machine, one-click ZIP backup, SHA-256 sign-off
 
 ## Installation
 
-Pick one way. The **desktop app** needs no Python or Node.js; **running from source** works on all three systems.
+**Desktop app:** get the file for your system from the [latest release](https://github.com/LUKASinScience/LaBook/releases/latest) (`.dmg`, `.msi`/`.exe`, `.AppImage`/`.deb`/`.rpm`). No Python or Node.js needed. The app is **not code-signed**, so your system warns on first start.
 
-### Desktop app (macOS, Windows, Linux)
+**From source** (Python 3.11+, Node.js 18+):
 
-Download the installer for your system from the repository's *Releases* page (once a release is published). Each app bundles the Python backend and runs entirely on your machine. The installers are **not code-signed**, so each system shows a warning on first start:
+```bash
+git clone https://github.com/LUKASinScience/LaBook.git
+cd LaBook
+bash start.sh
+```
+
+<details>
+<summary><b>First start of the desktop app, and what has been tested</b></summary>
 
 | System | File | First start |
 |--------|------|-------------|
@@ -68,7 +74,10 @@ Settings and data of the desktop app live in your user folder (macOS: `~/Library
 
 The backend tests also run in CI on Ubuntu and Windows (`.github/workflows/tests.yml`); a green run there says the tests pass, not that the app was used on that system.
 
-### From source (browser)
+</details>
+
+<details>
+<summary><b>From source on Windows, and more detail</b></summary>
 
 Requirements: **Python 3.11+** and **Node.js 18+** (with npm). The first start installs the Python packages and needs internet once.
 
@@ -102,6 +111,25 @@ Open [http://localhost:5173](http://localhost:5173). The first start asks whethe
 
 Building the desktop app yourself, restoring a backup and phone scanning: see [Getting Started](docs-site/docs/installation.md), [Back Up Your Data](docs-site/docs/how-to/backup.md) and [Scan with Your Phone](docs-site/docs/how-to/phone-scan.md).
 
+</details>
+
+<details>
+<summary><b>All features by area</b></summary>
+
+| Area | What you get |
+|------|--------------|
+| **Lab** | Dashboard per project, experiments with entries and activities (per-discipline smart fields, templates, PDF export), Calendar (Month/Week, drag-to-reschedule, repeating plans, `.ics` feed), Timestamps & Logs, Inbox for quick capture, Literature per project, Lab Memory search, Files browser |
+| **Wet lab** | Protocols (structured Materials list, Markdown steps, PDF/Markdown export, version-drift warning), Cell Lines (lineage, seeding/splitting/freeze-thaw events, mycoplasma tracking) |
+| **Cryo-EM** | Grid storage (boxes, slots, screening status), Provenance record and Methods draft from a RELION project |
+| **Inventory** | Materials with `.csv`/`.xlsx` import, order lists, camera barcode scanning, Samples with lineage and printable labels, Devices booking with conflict detection, optional [Shared Inventory](docs-site/docs/how-to/lab-share.md) on the LAN |
+| **Computational** | Analysis (compute jobs, Cluster Log, RELION job import, chromatography for ÄKTA/UNICORN runs), Tools (protein calculators, UniProt lookup, optional AI assistant) |
+| **Several people, one computer** | Each person gets their own notebook with their own optional PIN (the PIN keeps casual snoopers out; it is not encryption); the inventory is shared |
+| **Integrity** | Entry status and SHA-256 sign-off (changes become detectable, *Verify*), `[[Entry title]]` links, one-click ZIP backup |
+| **Disciplines** | Pick Generic or Structural Biology / Cryo-EM at setup; the activity types follow your field |
+
+
+</details>
+
 ## Privacy
 
 LaBook is local: entries, files, samples, logs and backups stay in the data
@@ -115,30 +143,6 @@ scanning or Shared Inventory. Two features can send data over the internet:
 The PIN is a convenience lock, and databases and backups are not encrypted.
 Full details: [Privacy](docs-site/docs/explanation/privacy.md) and
 [Local vs LAN Mode](docs-site/docs/explanation/local-vs-lan.md).
-
-## Documentation
-
-The guide lives in [`docs-site/`](docs-site/docs/index.md) and is built with
-[Zensical](https://zensical.org). Online: <https://lukasinscience.github.io/LaBook/>.
-Build it locally (Python 3.10+):
-
-```bash
-cd docs-site
-python3 -m venv .venv && source .venv/bin/activate
-pip install zensical
-zensical serve
-```
-
-## Technology stack
-
-| Layer | Technology |
-|-------|-----------|
-| Backend | Python, FastAPI, uvicorn |
-| Database | SQLite |
-| PDF | ReportLab |
-| Frontend | React, Vite |
-| Desktop | Tauri |
-| Guide | [Zensical](https://zensical.org) |
 
 ## Security, contributing, license
 

@@ -1,5 +1,7 @@
 # Booking
 
+![Devices and bookings](../assets/screenshots/devices.png)
+
 The **Devices** tab (Inventory group) books shared equipment.
 
 ## Devices

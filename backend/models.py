@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+import json
+from pydantic import BaseModel, model_validator
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 class UserCreate(BaseModel):
@@ -89,6 +90,12 @@ class EntryCreate(BaseModel):
     protocol_deviations: dict = {}
     protocol_details: dict = {}
     updated_at: str = ""  # the version the client loaded; a mismatch on save means someone else saved in between
+
+    @model_validator(mode="before")
+    @classmethod
+    def _no_lone_surrogates(cls, data):
+        # half a UTF-16 pair parses from JSON but, once stored, makes the whole entry list unreadable
+        return json.loads(json.dumps(data, ensure_ascii=False).encode("utf-8", "replace"))
 
 class EntryOut(BaseModel):
     id: int

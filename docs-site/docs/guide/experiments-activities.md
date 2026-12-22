@@ -1,5 +1,7 @@
 # Experiments & Activities
 
+![An experiment with two activities](../assets/screenshots/experiment.png)
+
 ![Lab tour: dashboard, experiment, calendar, logs, inbox, literature, memory, files](../assets/tours/lab.gif)
 
 An experiment (entry) holds metadata (title, date, experiment ID, people,

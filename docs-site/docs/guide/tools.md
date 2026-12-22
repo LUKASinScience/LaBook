@@ -1,5 +1,7 @@
 # Tools
 
+![Lab calculators](../assets/screenshots/tools.png)
+
 The **Tools** tab sits next to Analysis in the **Computational & analysis**
 group — a home for standalone, project-independent utilities. Everything here works without
 picking an experiment first.

@@ -1,7 +1,7 @@
 [project]
 site_name = "LaBook Guide"
 site_url = "https://lukasinscience.github.io/LaBook/"
-site_description = "The local, browser-based lab notebook — for any science."
+site_description = "Lab notebook and lab management for any science, as a desktop app or in the browser."
 site_author = "Lukas W. Bauer"
 
 copyright = "Copyright &copy; 2026 Lukas W. Bauer"
@@ -25,23 +25,38 @@ nav = [
     { "Export Entries" = "how-to/export.md" },
     { "Working with Other Tools" = "how-to/with-other-tools.md" },
   ] },
-  { "Reference" = [
+  { "Lab" = [
+    { "Dashboard" = "guide/dashboard.md" },
     { "Experiments & Activities" = "guide/experiments-activities.md" },
-    { "Protocols" = "guide/protocols.md" },
-    { "Literature" = "guide/literature.md" },
-    { "Materials & Inventory" = "guide/materials-inventory.md" },
     { "Calendar" = "guide/calendar.md" },
-    { "Cell Lines" = "guide/cell-lines.md" },
-    { "Computational Work & Samples" = "guide/computational-work.md" },
-    { "Lab Calculators" = "guide/calculators.md" },
-    { "Tools" = "guide/tools.md" },
-    { "Chromatography" = "guide/chromatography.md" },
+    { "Timestamps & Logs" = "reference/bench-log.md" },
+    { "Inbox" = "guide/inbox.md" },
+    { "Literature" = "guide/literature.md" },
     { "Lab Memory & Provenance" = "guide/lab-memory-provenance.md" },
+    { "Files" = "guide/files.md" },
+  ] },
+  { "Wet lab" = [
+    { "Protocols" = "guide/protocols.md" },
+    { "Cell Lines" = "guide/cell-lines.md" },
+    { "Chromatography" = "guide/chromatography.md" },
+  ] },
+  { "Cryo-EM" = [
+    { "Grids" = "guide/grids.md" },
+  ] },
+  { "Inventory & lab management" = [
+    { "Overview" = "guide/lab-management.md" },
+    { "Materials & Inventory" = "guide/materials-inventory.md" },
+    { "Booking" = "reference/booking.md" },
+  ] },
+  { "Computational & analysis" = [
+    { "Computational Work & Samples" = "guide/computational-work.md" },
+    { "Tools" = "guide/tools.md" },
+    { "Lab Calculators" = "guide/calculators.md" },
+  ] },
+  { "Reference" = [
     { "Disciplines" = "guide/disciplines.md" },
     { "Keyboard Shortcuts" = "reference/keyboard-shortcuts.md" },
     { "Glossary" = "reference/glossary.md" },
-    { "Bench Log" = "reference/bench-log.md" },
-    { "Booking" = "reference/booking.md" },
   ] },
   { "Explanation" = [
     { "Data Model" = "explanation/data-model.md" },

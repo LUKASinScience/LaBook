@@ -1,5 +1,7 @@
 # Your first experiment
 
+![Adding a PCR activity](../assets/screenshots/add-activity.png)
+
 ## Goal
 
 Create a project, add an experiment with one activity, and find it again on the Dashboard.

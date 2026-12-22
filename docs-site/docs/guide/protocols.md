@@ -1,5 +1,7 @@
 # Protocols
 
+![Protocol list](../assets/screenshots/protocols.png)
+
 ![Wet lab tour: protocols, follow a protocol, activity templates](../assets/tours/wet-lab.gif)
 
 Protocols live per-user, independent of any single experiment. **+ New**

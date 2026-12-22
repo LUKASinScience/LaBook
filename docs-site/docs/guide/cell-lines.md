@@ -1,5 +1,7 @@
 # Cell Lines
 
+![Cell lines table](../assets/screenshots/cell-lines.png)
+
 ![Cell culture tour: cell lines, register a line, Cell Culture activity, plan the next passage](../assets/tours/cell-culture.gif)
 
 A dedicated tab for tracking cell culture identity, passage history, and

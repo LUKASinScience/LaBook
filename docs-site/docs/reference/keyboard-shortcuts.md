@@ -1,5 +1,7 @@
 # Keyboard Shortcuts
 
+![Jump-to palette](../assets/screenshots/command-palette.png)
+
 LaBook has few keyboard shortcuts.
 
 | Keys | Where | Action |
