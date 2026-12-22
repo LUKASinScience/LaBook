@@ -58,7 +58,10 @@ async def _limited_body(request: Request) -> bytes:
 
 def _parse(raw: bytes):
     try:
-        return json.loads(raw.decode("utf-8-sig"))
+        obj = json.loads(raw.decode("utf-8-sig"))
+        # a lone surrogate ("\ud800") parses, but once stored it makes the whole entry list unreadable
+        json.dumps(obj, ensure_ascii=False).encode()
+        return obj
     except (ValueError, RecursionError):
         raise HTTPException(400, "Not a readable JSON file (broken or not a record)")
 

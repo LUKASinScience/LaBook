@@ -160,6 +160,15 @@ def test_save_as_entry():
         prov.MAX_BYTES = old
     assert len(entries()) == 1
 
+    # a lone surrogate must be refused: once stored, the project's entry list could not be read any more
+    bad = {**rec, "entities": [{**rec["entities"][0], "path": "a\ud800"}], "links": []}
+    assert c.post(url + "?confirm=true", content=json.dumps(bad)).status_code == 400
+    assert len(entries()) == 1
+    # many files make long notes: the PDF export must split them over pages
+    big = {**rec, "links": [], "entities": [{"id": f"f{i}", "path": f"out/{i}.mrc", "sha256": "a" * 64} for i in range(200)]}
+    eid = c.post(url + "?confirm=true", content=json.dumps(big)).json()["id"]
+    assert c.get(f"/api/entries/{eid}/pdf").status_code == 200
+
 
 def test_validate_never_crashes():
     from labprov.core import validate

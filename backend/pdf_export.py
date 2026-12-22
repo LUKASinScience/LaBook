@@ -96,7 +96,7 @@ def _activity_block(act, styles, usable):
         if v and k != 'Notes' and k != 'Command':
             rows.append([_P(k, styles['act_key']), _P(str(v), styles['act_val'])])
     if rows:
-        body = Table(rows, colWidths=[60*mm, usable - 60*mm])
+        body = Table(rows, colWidths=[60*mm, usable - 60*mm], splitInRow=1)
         body.setStyle(TableStyle([
             ('BACKGROUND', (0,0), (-1,-1), bg),
             ('TOPPADDING', (0,0), (-1,-1), 3), ('BOTTOMPADDING', (0,0), (-1,-1), 3),
@@ -110,7 +110,7 @@ def _activity_block(act, styles, usable):
 
     notes = details.get('Notes')
     if notes:
-        nt = Table([[_P(notes, styles['body'])]], colWidths=[usable])
+        nt = Table([[_P(notes, styles['body'])]], colWidths=[usable], splitInRow=1)
         nt.setStyle(TableStyle([
             ('BACKGROUND', (0,0), (-1,-1), bg),
             ('LEFTPADDING', (0,0), (-1,-1), 10), ('RIGHTPADDING', (0,0), (-1,-1), 10),
@@ -152,7 +152,7 @@ def generate_pdf(entry: dict) -> bytes:
         ('Software',      entry.get('software') or '—'),
     ]
     rows = [[_P(k, styles['act_key']), _P(v, styles['act_val'])] for k, v in meta]
-    t = Table(rows, colWidths=[55*mm, usable - 55*mm])
+    t = Table(rows, colWidths=[55*mm, usable - 55*mm], splitInRow=1)
     t.setStyle(TableStyle([
         ('VALIGN', (0,0), (-1,-1), 'TOP'),
         ('TOPPADDING', (0,0), (-1,-1), 3), ('BOTTOMPADDING', (0,0), (-1,-1), 3),
@@ -163,7 +163,7 @@ def generate_pdf(entry: dict) -> bytes:
     # Notes
     if entry.get('notes'):
         story.append(_P('Notes', styles['section']))
-        nt = Table([[_P(entry['notes'], styles['body'])]], colWidths=[usable])
+        nt = Table([[_P(entry['notes'], styles['body'])]], colWidths=[usable], splitInRow=1)
         nt.setStyle(TableStyle([
             ('BACKGROUND', (0,0), (-1,-1), _hex('#eff6ff')),
             ('LEFTPADDING', (0,0), (-1,-1), 10), ('RIGHTPADDING', (0,0), (-1,-1), 10),

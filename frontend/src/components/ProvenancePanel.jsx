@@ -125,7 +125,7 @@ export function ProvenancePanel({ projectId, onSaved, toast }) {
           </div>
 
           {record.source && record.source !== 'relion' ? (
-            <div className="ep-empty">Methods drafts exist for RELION records only. This record ({record.source}) lists the command, inputs and outputs above.</div>
+            <div className="ep-empty">Methods drafts exist for RELION records only. This record ({String(record.source)}) lists the command, inputs and outputs above.</div>
           ) : <div className="card">
             <div className="card-header">
               <div className="card-header-left">Methods</div>

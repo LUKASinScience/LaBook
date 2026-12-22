@@ -17,8 +17,12 @@ What flows: only the record file you pick (at most 20 MB). Check the record befo
 
 ## RELION projects
 
-LaBook reads RELION project folders itself (**Provenance RELION**, **Lab Memory**), so you do not need any other tool for the Methods draft. [reliontree](https://github.com/LUKASinScience/reliontree) is a separate viewer for the same folders (job tree, parameter diff). The two do not exchange data; use whichever suits the question.
+LaBook reads RELION project folders itself (**Provenance RELION**, **Lab Memory**), so you do not need any other tool for the Methods draft. [reliontree](https://github.com/LUKASinScience/reliontree) is a separate viewer for the same folders (job tree, parameter diff). It can also write a run record (`reliontree tree <project> --format record -o record.json`) that LaBook opens like any other.
+
+## CryoSTAR-Base
+
+`cryostarbase --export-record <project> > record.json` writes a run record; open it the same way. See [Run records](../explanation/run-records.md).
 
 ## Not connected (yet)
 
-ChopChopMF and CryoSTAR-Base have no export into LaBook today.
+ChopChopMF has no export into LaBook today.
