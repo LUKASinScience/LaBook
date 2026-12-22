@@ -9,8 +9,6 @@
   Your data stays on your machine: no cloud, no sign-up.
 </p>
 
-<p align="center"><img src="docs-site/docs/assets/tours/teaser.gif" alt="LaBook in 17 seconds: experiments, protocols, cell culture, inventory, analysis and phone scanning" width="720" /></p>
-
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" /></a>
   <img alt="Version 0.6.3" src="https://img.shields.io/badge/version-0.6.3-informational.svg" />
@@ -23,6 +21,8 @@
   <a href="https://github.com/LUKASinScience/LaBook/releases/latest"><img src="https://img.shields.io/badge/%E2%AC%87_Download_the_app-059669?style=for-the-badge" alt="Download the app" /></a>
 </p>
 <p align="center">macOS · Windows · Linux · <a href="#installation">run from source</a> · <a href="docs-site/docs/changelog.md">changelog</a></p>
+
+<p align="center"><img src="docs-site/docs/assets/tours/teaser.gif" alt="LaBook in 17 seconds: experiments, protocols, cell culture, inventory, analysis and phone scanning" width="720" /></p>
 
 | <img src="docs-site/docs/assets/screenshots/dashboard.png" alt="Dashboard" /> | <img src="docs-site/docs/assets/screenshots/experiment.png" alt="Experiment with activities" /> |
 |:---:|:---:|
