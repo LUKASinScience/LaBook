@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="License: Apache 2.0" src="https://img.shields.io/badge/license-Apache%202.0-blue.svg" /></a>
-  <img alt="Version 0.6.3" src="https://img.shields.io/badge/version-0.6.3-informational.svg" />
+  <img alt="Version 0.7.0" src="https://img.shields.io/badge/version-0.7.0-informational.svg" />
   <a href="https://github.com/LUKASinScience/LaBook/actions/workflows/tests.yml"><img alt="Tests" src="https://github.com/LUKASinScience/LaBook/actions/workflows/tests.yml/badge.svg" /></a>
   <a href="https://lukasinscience.github.io/LaBook/"><img alt="Docs" src="https://img.shields.io/badge/docs-Zensical-blue.svg" /></a>
 </p>

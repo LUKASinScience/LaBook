@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.7.0
+
+- Provenance tab: open run record files from ScriptOS, reliontree and CryoSTAR-Base and save one as an entry
+- Fixes: long notes in the PDF export, broken characters in entries, wrong value types in records
+- Guide: screenshots, chapters follow the areas of the app, new pages for Dashboard, Inbox, Files, Grids and lab management
+
 ## v0.6.3
 
 - The sidebar and the login screen show the name "LaBook" next to the icon, so it stays readable at any size
