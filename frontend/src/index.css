@@ -349,7 +349,7 @@ a { color: var(--blue); text-decoration: none; }
 
 /* Chromatography tool: keep inputs inside their grid cells */
 .chrom-form .form-grid > .form-group { min-width: 0; }
-.chrom-form input, .chrom-form select, .chrom-form textarea { width: 100%; box-sizing: border-box; }
+.chrom-form input:not([type=checkbox]):not([type=radio]), .chrom-form select, .chrom-form textarea { width: 100%; box-sizing: border-box; }
 
 /* a11y: visible keyboard focus on every control; honour reduced-motion */
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }

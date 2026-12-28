@@ -411,7 +411,7 @@ export function ProtocolsPanel({ user, protocols, entries, onSelectEntry, onProt
               <div key={i} style={{ border:'1px solid var(--border)', borderRadius:8, padding:10,
                 display:'flex', flexDirection:'column', gap:8 }}>
                 <input value={m.name} onChange={e => updateMaterial(i, 'name', e.target.value)}
-                  placeholder="Material name — start typing to pick from Inventory" style={{ width:'100%' }}
+                  aria-label="Material name" placeholder="Material name — start typing to pick from Inventory" style={{ width:'100%' }}
                   list="protocol-inventory-names" />
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
                   <div data-lb-field>
