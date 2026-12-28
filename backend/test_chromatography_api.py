@@ -200,5 +200,37 @@ def test_rejects_bad_input():
     assert up(pid, csv(), fname="../../evil.csv").status_code == 200  # name is stripped, not written to disk
 
 
+def test_hardening_after_full_test():
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    # decimal comma with semicolon and with tab (Danish/German exports)
+    for sep in (";", "\t"):
+        rows = ["Volume%sUV 280" % sep, "ml%smAU" % sep] + ["%s%s%s" % (("%.1f" % (i * 0.1)).replace(".", ","), sep, ("%.3f" % (50 * math.exp(-0.5 * ((i * 0.1 - 15) / 0.5) ** 2))).replace(".", ",")) for i in range(300)]
+        r = up(pid, "\n".join(rows).encode())
+        assert r.status_code == 200 and r.json()["analysis"]["peaks"], (sep, r.text)
+    # reversed x is sorted at import; absurd values are refused instead of stored
+    rev = "Volume;UV 280\nml;mAU\n" + "\n".join("%.1f;%.3f" % (29.9 - i * 0.1, 50 * math.exp(-0.5 * ((29.9 - i * 0.1 - 15) / 0.5) ** 2)) for i in range(300))
+    r = up(pid, rev.encode()); xs = r.json()["run"]["channels"]["UV 280"]["x_ml"]
+    assert r.status_code == 200 and xs == sorted(xs) and len(set(xs)) == len(xs)
+    assert up(pid, b"Volume;UV\nml;mAU\n" + b"\n".join(b"%d;1e308" % i for i in range(20))).status_code == 422
+    # settings and pools that are not numbers are a clear error, not a crash
+    rid = r.json()["id"]
+    for bad in ({"smooth_window": 7.5}, {"smooth_window": "abc"}, {"noise_k": "x"}, {"nope": 1}, {"baseline": "wavy"}):
+        assert c.post(f"/api/chrom/runs/{rid}/reanalyze", json={"channel": "UV 280", "params": bad}).status_code == 422, bad
+    assert c.post(f"/api/chrom/runs/{rid}/reanalyze", json={"channel": "UV 280", "params": {"smooth_window": 9}}).status_code == 200
+    assert c.put(f"/api/chrom/runs/{rid}/pools", json={"pools": [{"fractions": ["a"]}]}).status_code == 400
+    # a signed-off entry takes no new run
+    eid = c.post(f"/api/projects/{pid}/entries", json={"title": "Signed", "entry_date": "2026-11-21"}).json()["id"]
+    assert c.post(f"/api/entries/{eid}/lock").status_code == 200
+    assert up(pid, csv(), entry_id=str(eid)).status_code == 423
+    # found by the full test: non-finite numbers, huge ids, unknown users, names differing by case, a failed write
+    assert up(pid, csv(), vo_ml="inf").status_code == 422
+    assert c.get("/api/entries/99999999999999999999").status_code == 404
+    assert c.get("/api/users/Nobody/projects").status_code == 404
+    assert c.post("/api/auth/register", json={"name": "U", "pin": "", "data_dir": os.path.join(_tmp, "data")}).status_code == 409
+    assert c.post(f"/api/projects/{pid}/samples", json={"name": "x", "parent_sample_id": 9999}).status_code >= 400
+    assert c.post(f"/api/projects/{pid}/samples", json={"name": "y"}).status_code == 200  # the database is not left locked
+    assert c.post("/api/inventory", content='{"name": "z", "quantity": NaN}', headers={"Content-Type": "application/json"}).status_code == 422
+
+
 if __name__ == "__main__":
-    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_integration_window(); test_smoothing_and_baseline_settings(); test_column_mapping(); test_rejects_bad_input(); print("ok")
+    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_integration_window(); test_smoothing_and_baseline_settings(); test_column_mapping(); test_rejects_bad_input(); test_hardening_after_full_test(); print("ok")

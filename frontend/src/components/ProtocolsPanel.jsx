@@ -11,7 +11,8 @@ const ACTIVITY_TYPES = [
   'Cell Culture','FACS','Western Blot','SDS-PAGE','FIB Milling',
   'Cryo-EM Sample Prep','Data Collection','Relion 5','WarpTools',
   'IsoNet','EMAN2 STA','AreTomo','AlphaFold','ChimeraX',
-  'COOT/COOT2','Phenix/REFMAC','PyMOL','IMOD','DeePiCt','CoPick','Dynamo','Custom'
+  'COOT/COOT2','Phenix/REFMAC','PyMOL','IMOD','DeePiCt','CoPick','Dynamo','Custom',
+  'Protein Purification','Cell Lysis','Buffer Preparation'
 ]
 
 const EMPTY = {
@@ -358,7 +359,7 @@ export function ProtocolsPanel({ user, protocols, entries, onSelectEntry, onProt
         <Field label="Activity type">
           <select value={form.activity_type} onChange={f('activity_type')} style={{ width:'100%' }}>
             <option value="">— select —</option>
-            {ACTIVITY_TYPES.map(t => <option key={t}>{t}</option>)}
+            {[...ACTIVITY_TYPES, ...(form.activity_type && !ACTIVITY_TYPES.includes(form.activity_type) ? [form.activity_type] : [])].map(t => <option key={t}>{t}</option>)}  {/* a saved type the list does not know stays selectable */}
           </select>
         </Field>
         <Field label="File type">

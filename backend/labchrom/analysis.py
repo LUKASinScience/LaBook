@@ -172,6 +172,22 @@ def method_for_technique(tech):
     return _TECH.get(tech)
 
 
+def validate_params(params):
+    """Only known settings with sane values; ValueError names the first bad one."""
+    out = {}
+    for k, v in (params or {}).items():
+        if k not in DEFAULT_PARAMS: raise ValueError(f"unknown setting {k}")
+        d = DEFAULT_PARAMS[k]
+        if k == "smooth_method" and v not in ("savgol", "mean", "median", "gauss"): raise ValueError("smooth_method")
+        if k == "baseline" and v not in ("linear", "min"): raise ValueError("baseline")
+        if k in ("smooth_method", "baseline"): out[k] = v; continue
+        if v is None and d is None: out[k] = None; continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not (0 <= v < 1e6): raise ValueError(f"{k} must be a number")
+        if k == "smooth_window" and (int(v) != v or v < 5): raise ValueError("smooth_window must be a whole number, 5 or more")
+        out[k] = int(v) if isinstance(d, int) and not isinstance(d, bool) and int(v) == v else v
+    return out
+
+
 def analyze(run, channel="UV", vo_ml=None, vt_ml=None, column_cv_ml=None, params=None,
             method=None, target=None, path_cm=None, calibration=None):
     if method is not None and method not in METHODS:

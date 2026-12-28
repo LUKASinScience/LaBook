@@ -129,7 +129,13 @@ function ColumnMapper({ file, onMapping, toast }) {
     previewTable(file).then(d => {
       setPv(d)
       const hdr = d.rows.find((r, i) => i < d.rows.length - 1 && r.filter(Boolean).length === d.n_cols) || []
-      setCols(Object.fromEntries(hdr.map((h, i) => [i, { role: i === 0 ? 'axis' : 'curve', name: h || `Curve ${i}`, unit: '' }])))
+      const below = d.rows[d.rows.indexOf(hdr) + 1] || [], isNum = v => /^-?\d+([.,]\d+)?(e[+-]?\d+)?$/i.test((v || '').trim())
+      let fracTaken = false  // a column whose first value is text holds fraction names (the first one) or is ignored
+      setCols(Object.fromEntries(hdr.map((h, i) => {
+        const text = i > 0 && below[i] && !isNum(below[i])
+        const role = i === 0 ? 'axis' : text ? (fracTaken ? 'ignore' : (fracTaken = true, 'fraction')) : 'curve'
+        return [i, { role, name: h || `Curve ${i}`, unit: '' }]
+      })))
       setFirst(Math.max(d.rows.indexOf(hdr) + 2, 1))
     }).catch(e => toast?.(errMsg(e), 'error'))
   }, [file])  // eslint-disable-line react-hooks/exhaustive-deps

@@ -200,7 +200,7 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
         : tab === 'cell-lines'
         ? <CellLinesPanel projectId={projectId} protocols={protocols||[]} toast={toast} />
         : tab === 'purification'
-        ? <div className="ed-body"><PurificationWorkflow toast={toast} projectId={projectId} /></div>
+        ? <div className="ed-body"><PurificationWorkflow toast={toast} projectId={projectId} onProtocolsChange={onProtocolsChange} /></div>
         : tab === 'grids'
         ? <GridsPanel projectId={projectId} toast={toast} />
         : tab === 'inbox'
@@ -354,7 +354,7 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
           : tab === 'cell-lines'
           ? <CellLinesPanel projectId={projectId} protocols={protocols||[]} toast={toast} />
           : tab === 'purification'
-          ? <div className="ed-body"><PurificationWorkflow toast={toast} projectId={projectId} /></div>
+          ? <div className="ed-body"><PurificationWorkflow toast={toast} projectId={projectId} onProtocolsChange={onProtocolsChange} /></div>
           : tab === 'grids'
           ? <GridsPanel projectId={projectId} toast={toast} />
           : tab === 'inbox'

@@ -25,8 +25,11 @@ def _num(s, comma_dec):
 
 def _split(lines):
     sample = [l for l in lines[:60] if l.strip()]
-    best = max(("\t", ";", ","), key=lambda d: sum(l.count(d) for l in sample))
-    if sum(l.count(best) for l in sample) == 0:
+    def steady(d):  # lines that share the most common non-zero count: a real delimiter repeats evenly, a decimal comma does not
+        counts = [l.count(d) for l in sample if l.count(d)]
+        return max(counts.count(n) for n in set(counts)) if counts else 0
+    best = max(("\t", ";", ","), key=steady)  # ties keep the first: tab, then semicolon, then comma
+    if steady(best) == 0:
         raise ValueError("no delimiter found in CSV")
     return best, [[c.strip().strip('"') for c in l.split(best)] for l in lines]
 
@@ -150,6 +153,23 @@ def read_table(raw, filename=""):
     return rows, delim != ","
 
 
+def normalise_run(run):
+    """Every channel gets strictly rising x, no repeated x and only finite values of sane size (later code relies on it)."""
+    ok = lambda v: isinstance(v, (int, float)) and abs(v) < 1e12  # NaN fails the comparison too
+    for name in list(run.get("channels", {})):
+        ch = run["channels"][name]
+        xm = ch.get("x_min") if isinstance(ch.get("x_min"), list) and len(ch.get("x_min")) == len(ch["x_ml"]) else None
+        keep, last = [], None
+        for i in sorted(range(len(ch["x_ml"])), key=lambda i: ch["x_ml"][i] if ok(ch["x_ml"][i]) else float("inf")):
+            if ok(ch["x_ml"][i]) and ok(ch["y"][i]) and (last is None or ch["x_ml"][i] > last):
+                keep.append(i); last = ch["x_ml"][i]
+        if len(keep) < 2: raise ValueError(f"channel {name} has fewer than 2 usable points")
+        ch["x_ml"], ch["y"] = [ch["x_ml"][i] for i in keep], [ch["y"][i] for i in keep]
+        if xm: ch["x_min"] = [xm[i] for i in keep]
+    run["fractions"] = [f for f in run.get("fractions", []) if ok(f.get("ml"))]
+    return run
+
+
 def parse_mapped(rows, comma_dec, mapping):
     """Run from a table whose columns the user assigned: mapping = {first_row, x_col, x_unit 'ml'|'min',
     curves [{col, name, unit}], fraction_col (optional)}. ValueError on anything unusable."""
@@ -158,10 +178,11 @@ def parse_mapped(rows, comma_dec, mapping):
         curves = [(int(c["col"]), str(c["name"]).strip()[:60], str(c.get("unit", "")).strip()[:20]) for c in mapping["curves"]]
         fc = mapping.get("fraction_col")
         fc = None if fc in (None, "") else int(fc)
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, OverflowError):
         raise ValueError("the column assignment is incomplete")
     if xu not in ("ml", "min"): raise ValueError("the volume axis must be ml or min")
     if not curves or not all(n for _, n, _ in curves): raise ValueError("every curve needs a column and a name")
+    if len({n for _, n, _ in curves}) < len(curves): raise ValueError("two curves have the same name")
     data = rows[max(first, 0):]
     cell = lambda r, c: r[c] if 0 <= c < len(r) else ""
     run = {"source_format": "csv", "meta": {"run_name": "", "run_date": "", "instrument": "", "software": "", "method_text": ""},

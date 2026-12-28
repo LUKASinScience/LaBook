@@ -1,17 +1,18 @@
 # Script by Lukas W. Bauer and Claude (Anthropic), 2026. No success guaranteed.
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from datetime import datetime
-import json, re
+import json, re, math
 from pathlib import Path
 from models import *
 from database import *
 from database import _db_for
 from database import _db_for_project
+from routers.entries import _assert_unlocked
 import protchem
 from labchrom.res import parse_res
 from labchrom.peaktable import parse_peak_table, compare_table
-from labchrom.csv_import import parse_csv, decode_text, xlsx_to_text, read_table, parse_mapped
-from labchrom.analysis import analyze, decimate_window, method_for_technique
+from labchrom.csv_import import parse_csv, decode_text, xlsx_to_text, read_table, parse_mapped, normalise_run
+from labchrom.analysis import analyze, decimate_window, method_for_technique, validate_params
 from labchrom.pool import pool_stats, window_stats
 from labchrom.protocol import make_fingerprint, compare
 
@@ -152,6 +153,8 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
                      column_id: str = Form(""), path_cm: float | None = Form(None),
                      buffer_ph: float | None = Form(None), mapping: str = Form("")):
     db, _ = _db_for_project(pid)
+    if any(v is not None and not math.isfinite(v) for v in (vo_ml, vt_ml, column_cv_ml, path_cm, buffer_ph)):
+        raise HTTPException(422, "Volumes, path length and pH must be finite numbers")
     raw = file.file.read(MAX_UPLOAD + 1)
     if len(raw) > MAX_UPLOAD: raise HTTPException(413, "File too large (max 50 MB)")
     fname = safe_filename(file.filename)
@@ -161,6 +164,7 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
             run = parse_mapped(*read_table(raw, fname), json.loads(mapping))
         else:
             run = parse_res(raw) if low.endswith(".res") else parse_csv(xlsx_to_text(raw) if low.endswith(".xlsx") else decode_text(raw))
+        run = normalise_run(run)
     except ValueError as e:  # includes bad mapping JSON
         raise HTTPException(422, f"Could not read chromatogram: {e}")
     if not run.get("channels"): raise HTTPException(422, "No data channels found")
@@ -169,6 +173,7 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
         except ValueError as e: raise HTTPException(400, str(e))
     if entry_id is not None and not db.execute("SELECT id FROM entries WHERE id=? AND project_id=?", (entry_id, pid)).fetchone():
         raise HTTPException(404, "Entry not found in this project")
+    if entry_id is not None: _assert_unlocked(db, entry_id)  # a signed-off entry takes no new data
     prot = None
     if protocol_id is not None:
         prot = db.execute("SELECT * FROM chrom_protocols WHERE id=? AND project_id=?", (protocol_id, pid)).fetchone()
@@ -264,6 +269,8 @@ def reanalyze(rid: int, body: ChromSettings):
     run = _j(r["run"])
     if body.channel not in run["channels"]: raise HTTPException(400, f"Unknown channel {body.channel}")
     settings = body.model_dump(exclude={"protein_seq"})
+    try: settings["params"] = validate_params(body.params)
+    except ValueError as e: raise HTTPException(422, f"Invalid analysis setting: {e}")
     settings["pools"] = _j(r["settings"]).get("pools", [])
     if _j(r["settings"]).get("peak_table"): settings["peak_table"] = _j(r["settings"])["peak_table"]
     seq = r["protein_seq"] if body.protein_seq is None else body.protein_seq.strip()
@@ -285,7 +292,8 @@ def reanalyze(rid: int, body: ChromSettings):
 def _clean_pools(pools, n_fractions):
     out = []
     for pl in pools:
-        idx = sorted({int(i) for i in pl.get("fractions", [])})
+        try: idx = sorted({int(i) for i in pl.get("fractions", [])})
+        except (TypeError, ValueError, AttributeError, OverflowError): raise HTTPException(400, "Pools need whole fraction numbers")
         if not idx or idx[0] < 0 or idx[-1] >= n_fractions:
             raise HTTPException(400, "Pool refers to fractions that do not exist in this run")
         out.append({"name": str(pl.get("name", "")).strip()[:60] or "Pool", "fractions": idx})

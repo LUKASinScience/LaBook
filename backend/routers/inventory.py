@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File
+import math
 from fastapi.responses import PlainTextResponse
 from datetime import datetime
 import csv, io, re
@@ -126,6 +127,7 @@ async def import_inventory(file: UploadFile = File(...)):
         unit = str(r[idx_unit] or '').strip() if idx_unit is not None else ''
         try:
             quantity = float(str(r[idx_qty]).replace(',', '.')) if idx_qty is not None and r[idx_qty] not in (None, '') else 0
+            if not math.isfinite(quantity): quantity = 0  # nan / inf would make the whole list unreadable
         except (TypeError, ValueError):
             quantity = 0
 

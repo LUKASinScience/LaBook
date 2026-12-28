@@ -96,7 +96,7 @@ function Field({ label, hint, children }) {
 }
 
 // Purification workflow for one entry: strategy checklist, steps linked to runs/pools, purification table
-export function PurificationWorkflow({ toast, projectId }) {
+export function PurificationWorkflow({ toast, projectId, onProtocolsChange }) {
   const [runs, setRuns] = useState([])
   const [entries, setEntries] = useState([])
   const [list, setList] = useState([])
@@ -164,7 +164,7 @@ export function PurificationWorkflow({ toast, projectId }) {
     <div className="card" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
         <strong style={{ fontSize: 13 }}>Purification workflow</strong>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, minWidth: 0, maxWidth: '100%' }}>
           <select aria-label="Open workflow" style={{ maxWidth: '100%', minWidth: 0 }} value={wf?.id || ''} onChange={e => open(e.target.value)}>
             <option value="">{list.length ? 'Open workflow…' : 'No workflows yet'}</option>
             {list.map(w => <option key={w.id} value={w.id}>{w.name} · {entryName(w.entry_id)}</option>)}
@@ -212,7 +212,7 @@ export function PurificationWorkflow({ toast, projectId }) {
               {wf.is_reference ? 'Remove reference mark' : 'Use as reference'}
             </button>
             <button className="btn btn-xs" onClick={async () => {
-              try { const p = await purifToProtocol(wf.id); toast?.(`Saved as protocol "${p.title}" (Wet lab → Protocols, with PDF and Markdown export)`) } catch (e) { fail(e) }
+              try { const p = await purifToProtocol(wf.id); onProtocolsChange?.(); toast?.(`Saved as protocol "${p.title}" (Wet lab → Protocols, with PDF and Markdown export)`) } catch (e) { fail(e) }
             }}>Save as protocol</button>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' }}>

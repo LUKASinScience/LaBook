@@ -17,6 +17,8 @@ def register(body: UserCreate):
     if name.startswith(".") or any(ch in name for ch in '/\\:\0'):  # the name becomes a file name
         raise HTTPException(400, "Name must not contain / \\ : or start with a dot")
     path_obj = Path(data_dir).expanduser().resolve()
+    for u in _load_config().get("users", {}):  # file systems ignore case: ANDY would open Andy's database
+        if u != name and u.lower() == name.lower(): raise HTTPException(409, f"The name '{u}' is already used. Names are not case-sensitive.")
     known = get_user_data_dir(name)
     if known and known.resolve() != path_obj:  # a second folder must not silently replace the first one
         raise HTTPException(409, f"The name '{name}' is already used by the database in {known}. Choose another name.")

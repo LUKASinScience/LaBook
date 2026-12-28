@@ -12,7 +12,7 @@ async function apiError(r) {
   if (/database is locked|address already in use|EADDRINUSE/i.test(d)) return hint('The database or port is busy.', 'Close other LaBook windows or copies and try again.')
   if (r.status === 413 || /too large/i.test(d)) return hint('That file is too large.', 'Use a smaller file or split it.')
   if (r.status === 409) return hint(d.length < 120 ? d : 'This conflicts with existing data.', 'Reload the page and check for a duplicate.')
-  if (r.status === 422) return hint('Some input is missing or invalid.', 'Check the highlighted fields and try again.')
+  if (r.status === 422) return /^[A-Za-z]/.test(d) && d.length < 300 && !d.startsWith('Some fields') ? new Error(d) : hint('Some input is missing or invalid.', 'Check the highlighted fields and try again.')
   if (r.status >= 500) return hint('Something went wrong inside LaBook.', 'Try again; if it repeats, restart the app.')
   return new Error(d)
 }

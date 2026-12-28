@@ -109,7 +109,7 @@ def get_vault_dir(username: str, project_id: int, vault_id: int = None, is_defau
 
 def get_db(username: str):
     path = get_db_path(username)
-    conn = sqlite3.connect(str(path))
+    conn = sqlite3.connect(str(path), check_same_thread=False)  # the request thread opens it, the event loop closes it
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conns = request_conns.get()
@@ -725,7 +725,9 @@ def list_known_users() -> list[dict]:
 
 # ── Shared route helpers (used by multiple routers) ─────────────────────────
 def _get_user_db_and_id(username: str):
-    db = get_db(username)
+    try: db = get_db(username)
+    except ValueError: raise HTTPException(404, f"User '{username}' not found")
+    
     row = db.execute("SELECT id FROM users WHERE name=?", (username,)).fetchone()
     if not row: raise HTTPException(404, f"User '{username}' not found in database")
     return db, row["id"]
@@ -738,7 +740,7 @@ def _db_for(table: str, rid: int, detail: str = None):
             db = get_db(username)
             if db.execute(f"SELECT 1 FROM {table} WHERE id=?", (rid,)).fetchone():
                 return db, username
-        except (sqlite3.Error, OSError, ValueError): continue
+        except (sqlite3.Error, OSError, ValueError, OverflowError): continue  # OverflowError: an id beyond 64 bit
     raise HTTPException(404, detail)
 
 def _db_for_project(pid: int):

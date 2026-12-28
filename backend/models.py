@@ -1,5 +1,5 @@
 import json
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, model_validator, Field
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 class UserCreate(BaseModel):
@@ -181,7 +181,7 @@ class InventoryCreate(BaseModel):
     name: str
     vendor: str = ""
     cat_number: str = ""
-    quantity: float = 0
+    quantity: float = Field(0, allow_inf_nan=False)
     unit: str = ""
     notes: str = ""
     barcode: str = ""
@@ -191,7 +191,7 @@ class InventoryOut(BaseModel):
     name: str
     vendor: str = ""
     cat_number: str = ""
-    quantity: float = 0
+    quantity: float = Field(0, allow_inf_nan=False)
     unit: str = ""
     notes: str = ""
     barcode: str = ""
@@ -364,8 +364,8 @@ class MediaStockCreate(BaseModel):
     storage_location: str = ""
     prepared_date: str = ""
     expiry_date: str = ""
-    volume_total_ml: float = 0
-    volume_remaining_ml: float = 0
+    volume_total_ml: float = Field(0, allow_inf_nan=False)
+    volume_remaining_ml: float = Field(0, allow_inf_nan=False)
     status: str = "available"
     notes: str = ""
     additives: list[MediaAdditive] = []
@@ -378,8 +378,8 @@ class MediaStockOut(BaseModel):
     storage_location: str = ""
     prepared_date: str = ""
     expiry_date: str = ""
-    volume_total_ml: float = 0
-    volume_remaining_ml: float = 0
+    volume_total_ml: float = Field(0, allow_inf_nan=False)
+    volume_remaining_ml: float = Field(0, allow_inf_nan=False)
     status: str = "available"
     notes: str = ""
     created_at: str
