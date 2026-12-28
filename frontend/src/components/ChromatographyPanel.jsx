@@ -16,14 +16,16 @@ const errMsg = e => { try { return JSON.parse(e.message).detail } catch { return
 const fracRange = n => (!n || n.length === 0 ? '–' : n.length === 1 ? n[0] : `${n[0]}–${n[n.length - 1]}`)
 
 const POOL_COLORS = ['var(--green)', 'var(--purple)', 'var(--amber)', 'var(--red)']
-const EMPTY = { technique: '', columnId: '', cv: '', vo: '', vt: '', path: '', ph: '', slope: '', intercept: '' }
+const EMPTY = { technique: '', columnId: '', cv: '', vo: '', vt: '', path: '', ph: '', slope: '', intercept: '', smooth: '', baseline: 'linear' }
 const fromSettings = s => ({
   technique: s.technique || '', columnId: s.column_id || '', cv: s.column_cv_ml ?? '', vo: s.vo_ml ?? '',
   vt: s.vt_ml ?? '', path: s.path_cm ?? '', ph: s.buffer_ph ?? '', slope: s.calibration?.slope ?? '', intercept: s.calibration?.intercept ?? '',
+  smooth: s.params?.smooth_window ?? '', baseline: s.params?.baseline || 'linear', _p: s.params || {},
 })
 const toSettings = v => ({
   technique: v.technique || null, column_id: v.columnId || null, column_cv_ml: num(v.cv), vo_ml: num(v.vo),
   vt_ml: num(v.vt), path_cm: num(v.path), buffer_ph: num(v.ph),
+  params: { ...(v._p || {}), smooth_window: num(v.smooth), baseline: v.baseline || 'linear' },
   calibration: v.technique === 'SEC' && num(v.slope) != null && num(v.intercept) != null
     ? { slope: num(v.slope), intercept: num(v.intercept) } : null,
 })
@@ -75,6 +77,13 @@ function MethodFields({ v, set, cols }) {
         <Field label="Vo (ml)"><input type="number" step="any" value={v.vo} onChange={e => patch({ vo: e.target.value })} /></Field>
         <Field label="Vt (ml)" hint={v.technique === 'SEC' ? 'usually ≈ column volume' : ''}><input type="number" step="any" value={v.vt} onChange={e => patch({ vt: e.target.value })} /></Field>
       </div>
+      {v._p && (  // only when editing a loaded run: both settings change the peak detection
+        <div className="form-grid">
+          <Field label="Smoothing window (points)" hint="odd, 5 or more; empty = automatic. Used for peak detection, the drawn curve stays raw."><input type="number" step="2" min="5" value={v.smooth} onChange={e => patch({ smooth: e.target.value })} /></Field>
+          <Field label="Baseline" hint="straight line from the run edges, or following the lowest values"><select value={v.baseline} onChange={e => patch({ baseline: e.target.value })}>
+            <option value="linear">Straight line</option><option value="min">Lowest values</option></select></Field>
+        </div>
+      )}
       <Field label="Buffer pH" hint="with the sequence: net charge and ion-exchange binding check"><input type="number" step="any" value={v.ph} onChange={e => patch({ ph: e.target.value })} /></Field>
       {v.technique === 'SEC' && (
         <div className="form-grid">
@@ -108,7 +117,11 @@ function ChargeCurve({ curve, pi, ph }) {
 }
 
 // A260/A280 over the volume as an extra curve, from the two UV channels when the run has both
-function withRatio(run) {
+function withRatio(run, runB, shift = 0, channel = '') {
+  if (runB) {  // second run on the main curve's scale, shifted along x
+    const c = runB.channels[Object.keys(runB.channels).find(n => n === channel) || Object.keys(runB.channels).find(n => /uv/i.test(n)) || Object.keys(runB.channels)[0]]
+    run = { ...run, channels: { ...run.channels, 'Run B': { ...c, x_ml: c.x_ml.map(x => x + shift) } } }
+  }
   const find = k => Object.entries(run.channels).find(([n, c]) => n.includes(k) && /uv/i.test(n) && c.x_ml.length > 1)
   const a = find('260'), b = find('280')
   if (!a || !b || run.channels['A260/A280']) return run
@@ -213,6 +226,7 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
           const c = run.channels[n]
           let lo = Infinity, hi = -Infinity
           for (const y of c.y) { if (y < lo) lo = y; if (y > hi) hi = y }
+          if (n.startsWith('Run B')) return <path key={n} d={path(c, y0, y1)} fill="none" stroke="var(--red)" strokeWidth="1.3" strokeDasharray="5 3" opacity="0.85" />  // same scale as the main curve
           return <path key={n} d={path(c, lo, hi)} fill="none" stroke={OVERLAY_COLORS[i % 3]} strokeWidth="1.2" opacity="0.75" />
         })}
         <path d={path(ch, y0, y1)} fill="none" stroke="var(--blue)" strokeWidth="1.5" />
@@ -282,12 +296,14 @@ function PeakTableCard({ run, onRun, toast }) {
 }
 
 // Hand-picked integration window; starts from the zoomed range
-function WindowCard({ run, view, toast }) {
+function WindowCard({ run, view, runB, shift, toast }) {
   const [x, setX] = useState({ a: '', b: '' })
   const [res, setRes] = useState(null)
   useEffect(() => { if (view) setX({ a: view.x0.toFixed(2), b: view.x1.toFixed(2) }) }, [view])
   useEffect(() => { setRes(null) }, [run.id])
-  const go = () => chromWindow(run.id, Number(x.a), Number(x.b)).then(setRes).catch(e => { setRes(null); toast?.(errMsg(e), 'error') })
+  const go = () => Promise.all([chromWindow(run.id, Number(x.a), Number(x.b)),
+    runB ? chromWindow(runB.id, Number(x.a) - shift, Number(x.b) - shift) : null])
+    .then(([a, b]) => setRes({ ...a, b })).catch(e => { setRes(null); toast?.(errMsg(e), 'error') })
   return (
     <div className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
       <strong style={{ fontSize: 13 }}>Integration window</strong>
@@ -303,6 +319,7 @@ function WindowCard({ run, view, toast }) {
           <span>FWHM {fmt(res.fwhm_ml)} ml</span><span>Volume {fmt(res.volume_ml)} ml</span>
           {res.a260_a280 != null && <span>A260/A280 {fmt(res.a260_a280)}</span>}
           {res.mass_mg != null && <span>Protein {fmt(res.mass_mg)} mg ({fmt(res.conc_mg_ml)} mg/ml)</span>}
+          {res.b && <span>Run B area {fmt(res.b.area)} ({res.area ? `B/A ${fmt(res.b.area / res.area)}` : '–'})</span>}
           {res.warnings.map((w, i) => <span key={i} style={{ color: 'var(--text3)', flexBasis: '100%' }}>{w}</span>)}
         </div>
       )}
@@ -360,6 +377,8 @@ export function ChromatographyTool({ toast, projectId }) {
   const [edSeq, setEdSeq] = useState('')
   const [protein, setProtein] = useState(null)
   const [overlays, setOverlays] = useState([])
+  const [runB, setRunB] = useState(null)  // { id, name, data } second run drawn dashed on the same scale
+  const [shift, setShift] = useState(0)
   const [showFractions, setShowFractions] = useState(true)
   const [protoName, setProtoName] = useState('')
   const [sel, setSel] = useState([])
@@ -373,7 +392,7 @@ export function ChromatographyTool({ toast, projectId }) {
     getChromRuns(projectId).then(setRuns).catch(e => toast?.(errMsg(e), 'error'))
     getChromProtocols(projectId).then(setProtocols).catch(e => toast?.(errMsg(e), 'error'))
   }
-  useEffect(() => { setRun(null); setView(null); load() }, [projectId])
+  useEffect(() => { setRun(null); setView(null); setRunB(null); load() }, [projectId])
   useEffect(() => { getChromColumns().then(setCols).catch(() => setCols(null)) }, [])
 
   // Link to Protein-Purification: MW, pI, tags, strategy and suggested columns for the pasted sequence
@@ -384,7 +403,7 @@ export function ChromatographyTool({ toast, projectId }) {
     return () => clearTimeout(t)
   }, [form.seq])
 
-  const show = r => { setRun(r); setSel([]); setPreview(null); setView(null); setEd(fromSettings(r.settings)); setEdSeq(r.protein_seq || '') }
+  const show = r => { setRunB(null); setShift(0); setRun(r); setSel([]); setPreview(null); setView(null); setEd(fromSettings(r.settings)); setEdSeq(r.protein_seq || '') }
   const open = id => getChromRun(id).then(r => { show(r); setOverlays([]) }).catch(e => toast?.(errMsg(e), 'error'))
 
   // live statistics for the fractions currently selected on the chromatogram
@@ -478,8 +497,8 @@ export function ChromatographyTool({ toast, projectId }) {
   if (!projectId) return <div className="card" style={{ padding: 16, color: 'var(--text3)' }}>Open a project to analyse chromatograms.</div>
 
   const a = run?.analysis, cmp = run?.comparison
-  const rrun = run ? withRatio(run.run) : null
-  const others = run ? Object.keys(rrun.channels).filter(n => n !== run.settings.channel) : []
+  const rrun = run ? withRatio(run.run, runB?.data.run, shift, run.settings.channel) : null
+  const others = run ? Object.keys(rrun.channels).filter(n => n !== run.settings.channel && n !== 'Run B') : []
   const has = k => a?.peaks?.some(p => p[k] != null)
   const steps = protein?.strategy?.steps || []
 
@@ -567,11 +586,33 @@ export function ChromatographyTool({ toast, projectId }) {
                   <button className="btn btn-danger btn-sm" onClick={remove}><Trash2 size={12} /> Delete…</button>
                 </div>
               </div>
-              <Chart run={rrun} analysis={a} channel={run.settings.channel} overlays={overlays} view={view}
+              <Chart run={rrun} analysis={a} channel={run.settings.channel} overlays={runB ? [...overlays, 'Run B'] : overlays} view={view}
                 onZoom={zoomTo} showFractions={showFractions} sel={sel} pools={run.pools || []} onToggle={toggle} />
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, marginTop: 6, alignItems: 'center' }}>
                 <span style={{ color: 'var(--text3)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ZoomIn size={12} /> Drag on the chart to zoom, double-click to reset</span>
                 {view && <button className="btn btn-xs" onClick={() => zoomTo(null)}>Reset zoom</button>}
+                <label style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>Compare with
+                  <select aria-label="Compare with another run" value={runB?.id || ''} onChange={e => {
+                    setShift(0)
+                    if (!e.target.value) return setRunB(null)
+                    getChromRun(Number(e.target.value)).then(d => setRunB({ id: d.id, name: d.name, data: d })).catch(err => toast?.(errMsg(err), 'error'))
+                  }}>
+                    <option value="">no run</option>
+                    {runs.filter(r => r.id !== run.id).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  </select>
+                </label>
+                {runB && (
+                  <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                    <label style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>Shift B (ml)
+                      <input type="number" step="0.1" aria-label="Shift run B along the volume (ml)" style={{ width: 70 }} value={shift} onChange={e => setShift(Number(e.target.value) || 0)} />
+                    </label>
+                    <button className="btn btn-xs" title="Move B so its tallest peak lies on the tallest peak of this run" onClick={() => {
+                      const top = d => (d.analysis.peaks || []).reduce((m, p) => (!m || p.height > m.height ? p : m), null)
+                      const a1 = top(run), b1 = top(runB.data)
+                      if (a1 && b1) setShift(Number((a1.apex_ml - b1.apex_ml).toFixed(2)))
+                    }}>Align tallest peaks</button>
+                  </span>
+                )}
                 <span style={{ display: 'inline-flex', gap: 4 }}>
                   <button className="btn btn-xs" onClick={() => exportChart('png', run.name)}>PNG</button>
                   <button className="btn btn-xs" onClick={() => exportChart('svg', run.name)}>SVG</button>
@@ -659,7 +700,7 @@ export function ChromatographyTool({ toast, projectId }) {
 
             <MethodReport report={a.method_report} />
 
-            <WindowCard run={run} view={view} toast={toast} />
+            <WindowCard run={run} view={view} runB={runB} shift={shift} toast={toast} />
 
             <PeakTableCard run={run} onRun={r => { setRun(r) }} toast={toast} />
 

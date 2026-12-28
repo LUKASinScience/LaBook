@@ -9,6 +9,7 @@
 - A workflow can be saved as a protocol (Wet lab → Protocols) and exported from there as PDF or Markdown
 - A protocol saved from a workflow can be the reference for new workflows, independent of the original runs
 - Chromatography: runs load from Excel (`.xlsx`) and UTF-16 text exports; optional peak table from the instrument software is compared with LaBook's own peaks; hand-picked integration window; A260/A280 curve; PNG, SVG and CSV export
+- Chromatography: compare with a second run (overlay, shift, align peaks, B/A area), choose smoothing window and baseline
 - Fix: a broad noisy peak was reported as several peaks
 - Fix: a signed-off entry showed "database busy" instead of "entry is locked"; activity fields in the Markdown export
 - Skipping a test needs a reason, stored with name and time; attached files are checked against their upload hash

@@ -153,6 +153,14 @@ def test_integration_window():
     assert c.post(f"/api/chrom/runs/{run['id']}/window", json={"x0": 500, "x1": 600}).status_code == 422
 
 
+def test_smoothing_and_baseline_settings():
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    run = up(pid, csv(), name="Smooth").json()
+    r = c.post(f"/api/chrom/runs/{run['id']}/reanalyze", json={"channel": "UV 280", "params": {"smooth_window": 21, "baseline": "min"}})
+    assert r.status_code == 200 and r.json()["settings"]["params"] == {"smooth_window": 21, "baseline": "min"}
+    assert len(r.json()["analysis"]["peaks"]) >= 2
+
+
 def test_rejects_bad_input():
     pid = c.get("/api/users/u/projects").json()[0]["id"]
     assert up(pid, b"not a chromatogram at all").status_code == 422
@@ -163,4 +171,4 @@ def test_rejects_bad_input():
 
 
 if __name__ == "__main__":
-    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_integration_window(); test_rejects_bad_input(); print("ok")
+    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_integration_window(); test_smoothing_and_baseline_settings(); test_rejects_bad_input(); print("ok")

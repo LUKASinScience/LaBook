@@ -24,6 +24,8 @@ All thresholds are standard chromatography conventions. Check them against your 
 - **Peak table from the instrument software:** add an exported table (text or Excel with Retention and Area or Height) to a run. LaBook matches each peak by retention and flags a difference above 10 % in area or height, which usually means a different baseline or different peak limits, and peaks found on one side only. LaBook's own detection stays the basis for the reference comparison, so runs are always judged the same way.
 - **Integration window:** type a start and end in ml, or zoom first and the range is taken over. You get area above the straight line between the ends, apex, height, FWHM, A260/A280 and, with sequence and UV path, the protein mass.
 - **A260/A280 curve:** tick it under the chart when the run has both UV channels (shown where A280 is above 5 mAU).
+- **Compare with another run:** pick a second run under the chart. It is drawn dashed on the same scale. Shift it along the volume by hand, or **Align tallest peaks**. With an integration window, the area of run B over the same (shifted) window and the B/A ratio are shown.
+- **Smoothing and baseline:** under *Column and analysis settings* of a loaded run, set the smoothing window (odd number of points, empty is automatic) and the baseline (straight line from the run edges, or following the lowest values). Both change the peak detection and areas; the drawn curve stays raw. Use them when LaBook's areas differ from the instrument software's peak table.
 - **Export:** PNG and SVG of the chart, and the curves as CSV (up to 3000 points per curve, as shown).
 
 ## Protein link
