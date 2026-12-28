@@ -13,3 +13,13 @@ docs-site/.cache/
 *.db
 backend/labook.config.json
 .DS_Store
+
+# private notes and real instrument data never go into the repository
+*.res
+test-files/
+.claude/
+CLAUDE.md
+CLAUDE_shared.md
+CLAUDE.local.md
+claude_*.md
+PLAN_*.md

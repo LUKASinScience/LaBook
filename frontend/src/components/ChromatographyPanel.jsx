@@ -625,7 +625,7 @@ export function ChromatographyTool({ toast, projectId }) {
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 <FileText size={13} /> {r.name}
               </span>
-              <span style={{ fontSize: 11, color: r.verdict ? VERDICT[r.verdict] : 'var(--text4)' }}>{r.verdict || `${r.n_peaks} peaks`}</span>
+              <span style={{ fontSize: 11, color: r.verdict ? VERDICT[r.verdict] : 'var(--text4)' }}>{r.verdict || `${r.n_peaks} ${r.n_peaks === 1 ? 'peak' : 'peaks'}`}</span>
             </button>
           ))}
         </div>

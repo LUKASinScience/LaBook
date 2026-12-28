@@ -9,7 +9,7 @@ import {
 } from '../utils/api.js'
 
 const fmt = (v, d = 1) => (v == null || Number.isNaN(v) ? '–' : Number(v).toFixed(d))
-const num = v => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Number(v))
+const num = v => { const n = typeof v === 'string' ? Number(v.trim().replace(',', '.')) : Number(v); return v === '' || v == null || Number.isNaN(n) ? null : n }  // 90,5 counts as 90.5
 const errMsg = e => { try { return JSON.parse(e.message).detail } catch { return e.message } }
 const EMPTY_STEP = { strategy_step: '', column_name: '', buffer: '', run: '', pool: '', volume: '', mg: '', act: '', purity: '', note: '' }
 const td = { padding: '6px 10px', whiteSpace: 'nowrap' }
@@ -250,7 +250,7 @@ export function PurificationWorkflow({ toast, projectId, onProtocolsChange }) {
             )}
 
           <div className="chrom-form" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-            <strong style={{ fontSize: 12 }}>Add step</strong>
+            <strong style={{ fontSize: 12 }}>New step</strong>
             <div className="form-grid">
               <Field label="Strategy step">
                 <select value={st.strategy_step} onChange={e => set('strategy_step', e.target.value)}>

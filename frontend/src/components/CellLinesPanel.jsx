@@ -88,7 +88,7 @@ function CellLineFormModal({ initial, cellLines, onSave, onClose }) {
             <div className="form-group">
               <label>Status</label>
               <select value={form.status} onChange={e => set('status', e.target.value)}>
-                {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                {STATUSES.map(s => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
               </select>
             </div>
           </div>

@@ -492,7 +492,7 @@ function AssistantTool({ toast }) {
       <div style={{ display: 'flex', gap: 6, padding: 10, borderTop: '1px solid var(--border)' }}>
         <input aria-label="Message" value={input} onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') send() }}
-          placeholder="Message the assistant..." disabled={sending}
+          placeholder="Message the assistant…" disabled={sending}
           style={{ flex: 1, padding: '7px 10px', fontSize: 13, border: '1px solid var(--border)', borderRadius: 6 }} />
         <button className="btn btn-primary btn-sm" disabled={sending || !input.trim()} onClick={send}>
           <Send size={13} />
