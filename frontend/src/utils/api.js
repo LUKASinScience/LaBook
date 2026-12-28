@@ -397,3 +397,16 @@ export const deletePurifWorkflow = (wid) => req('DELETE', `/purif/workflows/${wi
 export const addPurifStep = (wid, body) => req('POST', `/purif/workflows/${wid}/steps`, body)
 export const deletePurifStep = (sid) => req('DELETE', `/purif/steps/${sid}`)
 export const getPurifTable = (wid) => req('GET', `/purif/workflows/${wid}/table`)
+export const purifToProtocol = (wid) => req('POST', `/purif/workflows/${wid}/protocol`)
+export const setPurifReference = (wid, is_reference) => req('PUT', `/purif/workflows/${wid}/reference`, { is_reference })
+export const addPurifCheck = (sid, body) => req('POST', `/purif/steps/${sid}/checks`, body)
+export const updatePurifCheck = (cid, body) => req('PUT', `/purif/checks/${cid}`, body)
+export const deletePurifCheck = (cid) => req('DELETE', `/purif/checks/${cid}`)
+export const skipPurifCheck = (cid, reason) => req('POST', `/purif/checks/${cid}/skip`, { reason })
+export const purifCheckFileUrl = (cid) => `${API}/purif/checks/${cid}/file`
+export const uploadPurifCheckFile = (cid, file) => {
+  const fd = new FormData()
+  fd.append('file', file)
+  return fetch(`${API}/purif/checks/${cid}/file`, { method: 'POST', body: fd })
+    .then(async r => { if (!r.ok) throw await apiError(r); return r.json() })
+}

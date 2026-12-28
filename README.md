@@ -36,6 +36,7 @@
 
 - **A notebook that fits your field:** experiments and activities with smart fields, protocols, calendar, literature, PDF export
 - **Lab management:** materials and order lists, stock solutions, samples, device booking, cell lines, cryo-EM grids
+- **Purification workflow:** tests after every step (SDS-PAGE, Western blot, DLS, melting curve), release tests (activity, sterility, endotoxin), and each run compared with a reference purification that opens a test when it deviates, and the whole workflow can be saved as a protocol with PDF/Markdown export ([guide](docs-site/docs/guide/purification-workflow.md))
 - **Computational record:** compute jobs, RELION import, chromatography, Methods draft from a RELION project
 - **For several people:** own notebook and optional PIN per person, shared inventory on the LAN
 - **Yours:** plain SQLite on your machine, one-click ZIP backup, SHA-256 sign-off
@@ -122,6 +123,7 @@ Building the desktop app yourself, restoring a backup and phone scanning: see [G
 | **Wet lab** | Protocols (structured Materials list, Markdown steps, PDF/Markdown export, version-drift warning), Cell Lines (lineage, seeding/splitting/freeze-thaw events, mycoplasma tracking) |
 | **Cryo-EM** | Grid storage (boxes, slots, screening status), Provenance record and Methods draft from a RELION project |
 | **Inventory** | Materials with `.csv`/`.xlsx` import, order lists, camera barcode scanning, Samples with lineage and printable labels, Devices booking with conflict detection, optional [Shared Inventory](docs-site/docs/how-to/lab-share.md) on the LAN |
+| **Purification** | Purification workflow: steps with purification table, tests per step with limits and attached files, release tests, reference purification with early deviation warning, save as protocol ([guide](docs-site/docs/guide/purification-workflow.md)) |
 | **Computational** | Analysis (compute jobs, Cluster Log, RELION job import, chromatography for ÄKTA/UNICORN runs), Tools (protein calculators, UniProt lookup, optional AI assistant) |
 | **Several people, one computer** | Each person gets their own notebook with their own optional PIN (the PIN keeps casual snoopers out; it is not encryption); the inventory is shared |
 | **Integrity** | Entry status and SHA-256 sign-off (changes become detectable, *Verify*), `[[Entry title]]` links, one-click ZIP backup |

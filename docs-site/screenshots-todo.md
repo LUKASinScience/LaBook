@@ -18,6 +18,7 @@ Bilder in `docs-site/docs/assets/screenshots/` ablegen (PNG, 1500x900), Name gen
 | `literature.png` | Literature-Tab mit 2–3 öffentlichen Papers (Titel/DOI). | guide/literature.md |
 | `login-screen.png` | Login-Bildschirm mit Namensfeld und Datenordner-Feld. Als Ordner nur den Platzhalter (z. B. ~/LaBook-Data) zeigen, nie einen echten Pfad. | installation.md |
 | `new-project-modal.png` | Dialog „Neues Projekt“ mit erfundenem Namen (z. B. „Demo-Projekt“). | installation.md, tutorials/first-experiment.md |
+| `purification-workflow.png` | Reinigungs-Workflow mit Referenz: ein Schritt mit „significant deviation“, ein offener Pflicht-Test, der Block „Release tests“. Erfundene Demo-Daten. | guide/purification-workflow.md |
 | `samples.png` | Samples-Tab mit 2–3 erfundenen Proben. | guide/computational-work.md, tutorials/cryoem-project.md |
 | `sidebar-qr-code.png` | Unterer Rand der Seitenleiste mit dem QR-Code für den Handy-Zugriff. Adresse/IP unkenntlich machen. | installation.md |
 | `storage-files.png` | Storage & Files-Browser. Der Pfad oben muss ein Demo-Ordner sein, keinen echten Pfad zeigen. | README.md, guide/computational-work.md |

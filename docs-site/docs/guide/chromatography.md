@@ -31,3 +31,5 @@ Open a good run and choose **Save as reference…**. The protocol stores the exp
 - **fail** — a required peak is missing or the aggregate share rose clearly.
 
 The comparison lists the reasons in plain words.
+
+To keep a whole purification together, with tests after each step and a comparison against a good purification, see [Purification Workflow](purification-workflow.md).

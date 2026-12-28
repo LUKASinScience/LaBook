@@ -39,6 +39,7 @@ nav = [
     { "Protocols" = "guide/protocols.md" },
     { "Cell Lines" = "guide/cell-lines.md" },
     { "Chromatography" = "guide/chromatography.md" },
+    { "Purification Workflow" = "guide/purification-workflow.md" },
   ] },
   { "Cryo-EM" = [
     { "Grids" = "guide/grids.md" },

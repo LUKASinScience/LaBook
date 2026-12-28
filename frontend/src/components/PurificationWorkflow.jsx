@@ -1,9 +1,10 @@
 // Script by Lukas W. Bauer and Claude (Anthropic), 2026. No success guaranteed.
 import { useState, useEffect } from 'react'
-import { Plus, Trash2, CheckCircle2, Circle } from 'lucide-react'
+import { Plus, Trash2, CheckCircle2, Circle, BadgeCheck, AlertTriangle, Paperclip, Ban } from 'lucide-react'
 import {
   getEntries, getChromRun, getPurifWorkflows, createPurifWorkflow, getPurifWorkflow, deletePurifWorkflow,
-  addPurifStep, deletePurifStep, getPurifTable,
+  addPurifStep, deletePurifStep, getPurifTable, setPurifReference, purifToProtocol, addPurifCheck, updatePurifCheck, deletePurifCheck,
+  skipPurifCheck, uploadPurifCheckFile, purifCheckFileUrl,
 } from '../utils/api.js'
 
 const fmt = (v, d = 1) => (v == null || Number.isNaN(v) ? '–' : Number(v).toFixed(d))
@@ -11,6 +12,79 @@ const num = v => (v === '' || v == null || Number.isNaN(Number(v)) ? null : Numb
 const errMsg = e => { try { return JSON.parse(e.message).detail } catch { return e.message } }
 const EMPTY_STEP = { strategy_step: '', column_name: '', buffer: '', run: '', pool: '', volume: '', mg: '', act: '', purity: '', note: '' }
 const td = { padding: '6px 10px', whiteSpace: 'nowrap' }
+const EMPTY_CHECK = { kind: 'SDS-PAGE', value: '', unit: '', min: '', max: '', note: '' }
+const STATUS = { open: ['badge-pcr', 'open'], pass: ['badge-prot', 'passed'], fail: ['badge-cell', 'failed'], skipped: ['badge-default', 'skipped'] }
+const pill = { fontSize: 11, fontWeight: 500, padding: '1px 6px', borderRadius: 4 }
+const limitText = c => (c.limit_min != null && c.limit_max != null ? `${c.limit_min} to ${c.limit_max}` : c.limit_min != null ? `at least ${c.limit_min}` : c.limit_max != null ? `at most ${c.limit_max}` : '')
+
+// One test line: result entry, file, skip with reason, delete
+function CheckRow({ c, run }) {
+  const [val, setVal] = useState(c.value ?? '')
+  const [st, setSt] = useState(c.status === 'pass' || c.status === 'fail' ? c.status : 'open')
+  const hasLimits = c.limit_min != null || c.limit_max != null
+  const [cls, label] = STATUS[c.status] || STATUS.open
+  return (
+    <li style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontSize: 12, padding: '4px 0', borderTop: '1px solid var(--border)' }}>
+      <b style={{ minWidth: 90 }}>{c.kind}</b>
+      <span className={`badge ${cls}`} style={pill}>{label}</span>
+      {c.required && c.status === 'open' && <span className="badge badge-cell" style={pill}>required</span>}
+      {limitText(c) && <span style={{ color: 'var(--text3)' }}>limit: {limitText(c)} {c.unit}</span>}
+      {c.trigger && <span style={{ color: 'var(--amber)', overflowWrap: 'anywhere' }}>Opened by deviation: {c.trigger}</span>}
+      {c.status === 'skipped' && <span style={{ color: 'var(--text3)', overflowWrap: 'anywhere' }}>Skipped by {c.skipped_by}: {c.skip_reason}</span>}
+      {c.note && <span style={{ color: 'var(--text3)', overflowWrap: 'anywhere' }}>{c.note}</span>}
+      {c.file_name && (
+        <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+          <Paperclip size={11} aria-hidden="true" />
+          <a href={purifCheckFileUrl(c.id)} style={{ overflowWrap: 'anywhere' }}>{c.file_name}</a>
+          {c.file_intact === false && <span style={{ color: 'var(--red)' }}><AlertTriangle size={11} aria-hidden="true" /> file changed since upload</span>}
+        </span>
+      )}
+      {c.status !== 'skipped' && (
+        <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center', flexWrap: 'wrap' }}>
+          <input type="number" step="any" aria-label={`Result for ${c.kind}`} style={{ width: 90 }} value={val} onChange={e => setVal(e.target.value)} />
+          {!hasLimits && (
+            <select aria-label={`Verdict for ${c.kind}`} value={st} onChange={e => setSt(e.target.value)}>
+              <option value="open">open</option><option value="pass">passed</option><option value="fail">failed</option>
+            </select>
+          )}
+          <button className="btn btn-xs" onClick={() => run(() => updatePurifCheck(c.id, {
+            kind: c.kind, status: st, value: val === '' ? null : Number(val), unit: c.unit, limit_min: c.limit_min, limit_max: c.limit_max, note: c.note,
+          }))}>Save result</button>
+        </span>
+      )}
+      <label className="btn btn-xs" style={{ cursor: 'pointer' }}>
+        {c.file_name ? 'Replace file' : 'Attach file'}
+        <input type="file" style={{ display: 'none' }} onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) run(() => uploadPurifCheckFile(c.id, f)) }} />
+      </label>
+      {c.status !== 'skipped' && (
+        <button className="btn btn-xs" onClick={() => {
+          const reason = prompt(`Why is "${c.kind}" not done? (kept with your name and the time)`)
+          if (reason && reason.trim()) run(() => skipPurifCheck(c.id, reason))
+        }}><Ban size={11} aria-hidden="true" /> Skip…</button>
+      )}
+      <button className="btn btn-danger btn-xs" aria-label={`Delete test ${c.kind}`} onClick={() => confirm(`Delete test "${c.kind}"?`) && run(() => deletePurifCheck(c.id))}><Trash2 size={11} /></button>
+    </li>
+  )
+}
+
+function AddCheck({ kinds, onAdd }) {
+  const [f, setF] = useState(EMPTY_CHECK)
+  const set = (k, v) => setF(x => ({ ...x, [k]: v }))
+  const n = v => (v === '' ? null : Number(v))
+  return (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'flex-end', paddingTop: 6 }}>
+      <Field label="Test">
+        <select value={f.kind} onChange={e => set('kind', e.target.value)}>{kinds.map(k => <option key={k}>{k}</option>)}</select>
+      </Field>
+      <Field label="Unit"><input style={{ width: 70 }} value={f.unit} onChange={e => set('unit', e.target.value)} placeholder="% / EU/mL" /></Field>
+      <Field label="Lower limit"><input type="number" step="any" style={{ width: 90 }} value={f.min} onChange={e => set('min', e.target.value)} /></Field>
+      <Field label="Upper limit"><input type="number" step="any" style={{ width: 90 }} value={f.max} onChange={e => set('max', e.target.value)} /></Field>
+      <button className="btn btn-sm" onClick={() => onAdd({ kind: f.kind, unit: f.unit, limit_min: n(f.min), limit_max: n(f.max) }).then(() => setF(EMPTY_CHECK))}>
+        <Plus size={12} /> Add test
+      </button>
+    </div>
+  )
+}
 
 function Field({ label, hint, children }) {
   return <div className="form-group" style={{ minWidth: 0 }}><label>{label}</label>{children}{hint && <span style={{ fontSize: 11, color: 'var(--text4)' }}>{hint}</span>}</div>
@@ -22,7 +96,7 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
   const [list, setList] = useState([])
   const [wf, setWf] = useState(null)
   const [table, setTable] = useState(null)
-  const [nw, setNw] = useState({ entry: '', name: '', seq: '' })
+  const [nw, setNw] = useState({ entry: '', name: '', seq: '', ref: '' })
   const [st, setSt] = useState(EMPTY_STEP)
   const [pools, setPools] = useState([])
   const [busy, setBusy] = useState(false)
@@ -46,8 +120,8 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
   const create = async () => {
     setBusy(true)
     try {
-      const w = await createPurifWorkflow(projectId, { entry_id: Number(nw.entry), name: nw.name.trim(), protein_seq: nw.seq.trim() })
-      setNw({ entry: '', name: '', seq: '' }); show(w); loadList()
+      const w = await createPurifWorkflow(projectId, { entry_id: Number(nw.entry), name: nw.name.trim(), protein_seq: nw.seq.trim(), reference_id: nw.ref ? Number(nw.ref) : null })
+      setNw({ entry: '', name: '', seq: '', ref: '' }); show(w); loadList()
     } catch (e) { fail(e) } finally { setBusy(false) }
   }
   const addStep = async () => {
@@ -70,6 +144,10 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
     try { await deletePurifWorkflow(wf.id); setWf(null); setTable(null); loadList() } catch (e) { fail(e) }
   }
   const set = (k, v) => setSt(s => ({ ...s, [k]: v }))
+  const act = async fn => { try { show(await fn()) } catch (e) { fail(e) } }
+  const refs = list.filter(w => w.is_reference)
+  const lastId = wf?.steps.length ? wf.steps[wf.steps.length - 1].id : null
+  const isRel = c => wf.release_kinds.includes(c.kind)
   const entryName = id => entries.find(e => e.id === id)?.title || `Entry ${id}`
 
   return (
@@ -99,6 +177,12 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
               </Field>
               <Field label="Name"><input value={nw.name} onChange={e => setNw({ ...nw, name: e.target.value })} placeholder="e.g. HisTrap + SEC" /></Field>
             </div>
+            <Field label="Start from reference (optional)" hint={refs.length ? 'copies the steps and tests, and compares each new run with the reference run' : 'mark a finished workflow as reference first'}>
+              <select value={nw.ref} disabled={refs.length === 0} onChange={e => setNw({ ...nw, ref: e.target.value })}>
+                <option value="">No reference</option>
+                {refs.map(w => <option key={w.id} value={w.id}>{w.name} · {entryName(w.entry_id)}</option>)}
+              </select>
+            </Field>
             <Field label="Target protein sequence (optional)" hint="gives the strategy checklist">
               <textarea className="input-mono" rows={2} value={nw.seq} onChange={e => setNw({ ...nw, seq: e.target.value })} />
             </Field>
@@ -110,7 +194,16 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
 
       {wf && (
         <>
-          <div style={{ fontSize: 12, color: 'var(--text3)' }}>Entry: {entryName(wf.entry_id)}</div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontSize: 12, color: 'var(--text3)' }}>
+            <span>Entry: {entryName(wf.entry_id)}</span>
+            {wf.is_reference && <span className="badge badge-prot" style={pill}><BadgeCheck size={11} aria-hidden="true" /> Reference purification</span>}
+            <button className="btn btn-xs" onClick={() => act(() => setPurifReference(wf.id, !wf.is_reference))}>
+              {wf.is_reference ? 'Remove reference mark' : 'Use as reference'}
+            </button>
+            <button className="btn btn-xs" onClick={async () => {
+              try { const p = await purifToProtocol(wf.id); toast?.(`Saved as protocol "${p.title}" (Wet lab → Protocols, with PDF and Markdown export)`) } catch (e) { fail(e) }
+            }}>Save as protocol</button>
+          </div>
           {wf.checklist.length === 0
             ? <div style={{ fontSize: 12, color: 'var(--text3)' }}>No target sequence on this workflow, so there is no strategy checklist. Steps can still be added.</div>
             : (
@@ -159,11 +252,51 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
             </button>
           </div>
 
+          <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <strong style={{ fontSize: 12 }}>Steps and tests</strong>
+            {wf.steps.length === 0 && <div style={{ fontSize: 12, color: 'var(--text3)' }}>Add a step first. Each step can carry tests such as SDS-PAGE, Western blot or DLS.</div>}
+            {wf.steps.map(s => {
+              const cmp = s.comparison
+              const verdictCls = cmp?.verdict === 'fail' ? 'badge-cell' : cmp?.verdict === 'warn' ? 'badge-pcr' : 'badge-prot'
+              return (
+                <div key={s.id} style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 10 }}>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', fontSize: 13 }}>
+                    <b>{s.strategy_step || s.column_name || `Step ${s.position}`}</b>
+                    {cmp?.verdict && <span className={`badge ${verdictCls}`} style={pill}>vs reference: {cmp.verdict === 'pass' ? 'as expected' : cmp.verdict === 'warn' ? 'deviation' : 'significant deviation'}</span>}
+                    {cmp && !cmp.verdict && <span style={{ fontSize: 12, color: 'var(--text3)' }}>{cmp.alerts[0]}</span>}
+                    {!cmp && wf.reference_id && <span style={{ fontSize: 12, color: 'var(--text3)' }}>no comparison: link a run to this step</span>}
+                  </div>
+                  {cmp?.alerts?.length > 0 && cmp.verdict && (
+                    <ul style={{ margin: '4px 0 0', paddingLeft: 18, fontSize: 12, color: cmp.verdict === 'fail' ? 'var(--red)' : 'var(--amber)' }}>
+                      {cmp.alerts.map((a, i) => <li key={i} style={{ overflowWrap: 'anywhere' }}>{a}</li>)}
+                    </ul>
+                  )}
+                  <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0 }}>
+                    {s.checks.filter(c => s.id !== lastId || !isRel(c)).map(c => <CheckRow key={c.id} c={c} run={act} />)}
+                    {s.checks.every(c => s.id === lastId && isRel(c)) && <li style={{ fontSize: 12, color: 'var(--text3)' }}>No tests on this step yet.</li>}
+                  </ul>
+                  <AddCheck kinds={wf.check_kinds.filter(k => s.id !== lastId || !wf.release_kinds.includes(k))}
+                    onAdd={b => act(() => addPurifCheck(s.id, b))} />
+                </div>
+              )
+            })}
+            {lastId && (
+              <div style={{ border: '1px solid var(--border)', borderRadius: 'var(--r-md)', padding: 10 }}>
+                <b style={{ fontSize: 13 }}>Release tests (final material)</b>
+                <ul style={{ listStyle: 'none', margin: '6px 0 0', padding: 0 }}>
+                  {wf.steps[wf.steps.length - 1].checks.filter(isRel).map(c => <CheckRow key={c.id} c={c} run={act} />)}
+                  {!wf.steps[wf.steps.length - 1].checks.some(isRel) && <li style={{ fontSize: 12, color: 'var(--text3)' }}>Activity, sterility and endotoxin tests of the last step appear here.</li>}
+                </ul>
+                <AddCheck kinds={wf.release_kinds} onAdd={b => act(() => addPurifCheck(lastId, b))} />
+              </div>
+            )}
+          </div>
+
           <div style={{ overflowX: 'auto', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
             <strong style={{ fontSize: 12 }}>Purification table</strong>
             <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums', marginTop: 6 }}>
               <thead><tr style={{ textAlign: 'left', color: 'var(--text3)' }}>
-                {['Step', 'Run · pool', 'Volume (ml)', 'Protein (mg)', 'Yield %', 'Spec. act. (U/mg)', 'SDS-PAGE purity %', 'Enrichment', 'UV share % (not purity)', 'Notes', ''].map(h => <th key={h} style={td}>{h}</th>)}
+                {['Step', 'Run · pool', 'Volume (ml)', 'Protein (mg)', 'Yield %', 'Spec. act. (U/mg)', 'SDS-PAGE purity %', 'Enrichment', 'UV share % (not purity)', 'Tests', 'Notes', ''].map(h => <th key={h} style={td}>{h}</th>)}
               </tr></thead>
               <tbody>
                 {(table?.rows || []).map(r => (
@@ -177,14 +310,17 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
                     <td style={td}>{fmt(r.sds_purity_pct)}</td>
                     <td style={td}>{r.enrichment_fold != null ? `${fmt(r.enrichment_fold, 2)}× (${r.enrichment_basis})` : '–'}</td>
                     <td style={{ ...td, color: 'var(--text3)' }}>{fmt(r.uv_share_not_purity_pct)}</td>
+                    <td style={{ ...td, color: r.failed_checks ? 'var(--red)' : r.open_checks ? 'var(--amber)' : 'var(--text3)' }}>
+                      {r.failed_checks ? `${r.failed_checks} failed` : r.open_checks ? `${r.open_checks} open` : '–'}
+                    </td>
                     <td style={{ ...td, whiteSpace: 'normal', minWidth: 160, color: 'var(--text3)' }}>{r.notes.join('; ')}</td>
                     <td style={td}>
                       <button className="btn btn-danger btn-xs" aria-label={`Delete step ${r.step}`} onClick={() => removeStep(wf.steps.find(x => x.id === r.step_id))}><Trash2 size={11} /></button>
                     </td>
                   </tr>
                 ))}
-                {table && table.rows.length === 0 && <tr><td colSpan={11} style={{ padding: 12, color: 'var(--text3)' }}>No steps yet. Add the first step (usually the capture) above; yield is relative to it.</td></tr>}
-                {!table && <tr><td colSpan={11} style={{ padding: 12, color: 'var(--text3)' }}>Loading…</td></tr>}
+                {table && table.rows.length === 0 && <tr><td colSpan={12} style={{ padding: 12, color: 'var(--text3)' }}>No steps yet. Add the first step (usually the capture) above; yield is relative to it.</td></tr>}
+                {!table && <tr><td colSpan={12} style={{ padding: 12, color: 'var(--text3)' }}>Loading…</td></tr>}
               </tbody>
             </table>
             {table?.assumptions?.length > 0 && (

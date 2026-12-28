@@ -451,7 +451,34 @@ def init_db_for_user(username: str):
         note               TEXT DEFAULT '',
         created_at         TEXT NOT NULL
     );
+    -- test after a purification step (SDS-PAGE, DLS, endotoxin ...); status open/pass/fail/skipped
+    CREATE TABLE IF NOT EXISTS purif_checks (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        step_id     INTEGER NOT NULL REFERENCES purif_steps(id) ON DELETE CASCADE,
+        kind        TEXT NOT NULL,
+        status      TEXT NOT NULL DEFAULT 'open',
+        value       REAL,
+        unit        TEXT DEFAULT '',
+        limit_min   REAL,
+        limit_max   REAL,
+        note        TEXT DEFAULT '',
+        trigger     TEXT DEFAULT '',
+        required    INTEGER NOT NULL DEFAULT 0,
+        skip_reason TEXT DEFAULT '',
+        skipped_by  TEXT DEFAULT '',
+        skipped_at  TEXT DEFAULT '',
+        file_name   TEXT DEFAULT '',
+        file_path   TEXT DEFAULT '',
+        file_sha256 TEXT DEFAULT '',
+        created_at  TEXT NOT NULL
+    );
     """)
+    # reference purification: a workflow can be marked as reference, new ones start from it
+    for tbl, col in (("purif_workflows", "is_reference INTEGER NOT NULL DEFAULT 0"),
+                     ("purif_workflows", "reference_id INTEGER"),
+                     ("purif_steps", "ref_step_id INTEGER")):
+        try: db.execute(f"ALTER TABLE {tbl} ADD COLUMN {col}")
+        except Exception: pass
     # Add columns if missing (migration for existing DBs)
     for col, defval in [
         ('protocol_ids', '[]'),

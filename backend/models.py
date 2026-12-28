@@ -495,6 +495,7 @@ class PurifWorkflowIn(BaseModel):
     entry_id: int
     name: str = ""
     protein_seq: str = ""
+    reference_id: int | None = None  # start from this reference purification
 
 class PurifWorkflowUpdate(BaseModel):
     name: str | None = None
@@ -512,3 +513,18 @@ class PurifStepIn(BaseModel):
     specific_activity: float | None = None
     sds_purity_pct: float | None = None
     note: str = ""
+
+class PurifCheckIn(BaseModel):
+    kind: str
+    status: str = "open"
+    value: float | None = None
+    unit: str = ""
+    limit_min: float | None = None
+    limit_max: float | None = None
+    note: str = ""
+
+class PurifSkip(BaseModel):
+    reason: str
+
+class PurifReference(BaseModel):
+    is_reference: bool
