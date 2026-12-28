@@ -1,8 +1,9 @@
 // Script by Lukas W. Bauer and Claude (Anthropic), 2026. No success guaranteed.
 import { useState, useEffect } from 'react'
+import { LYSIS_METHODS } from '../disciplines/lysis.js'
 import { Plus, Trash2, CheckCircle2, Circle, BadgeCheck, AlertTriangle, Paperclip, Ban } from 'lucide-react'
 import {
-  getEntries, getChromRun, getPurifWorkflows, createPurifWorkflow, getPurifWorkflow, deletePurifWorkflow,
+  getEntries, getChromRun, getChromRuns, getPurifWorkflows, createPurifWorkflow, getPurifWorkflow, updatePurifWorkflow, deletePurifWorkflow,
   addPurifStep, deletePurifStep, getPurifTable, setPurifReference, purifToProtocol, addPurifCheck, updatePurifCheck, deletePurifCheck,
   skipPurifCheck, uploadPurifCheckFile, purifCheckFileUrl,
 } from '../utils/api.js'
@@ -91,7 +92,8 @@ function Field({ label, hint, children }) {
 }
 
 // Purification workflow for one entry: strategy checklist, steps linked to runs/pools, purification table
-export function PurificationWorkflow({ toast, projectId, runs }) {
+export function PurificationWorkflow({ toast, projectId }) {
+  const [runs, setRuns] = useState([])
   const [entries, setEntries] = useState([])
   const [list, setList] = useState([])
   const [wf, setWf] = useState(null)
@@ -100,12 +102,15 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
   const [st, setSt] = useState(EMPTY_STEP)
   const [pools, setPools] = useState([])
   const [busy, setBusy] = useState(false)
+  const [lys, setLys] = useState({ method: '', note: '' })
+  useEffect(() => { setLys({ method: wf?.lysis_method || '', note: wf?.lysis_note || '' }) }, [wf?.id, wf?.lysis_method, wf?.lysis_note])
   const fail = e => toast?.(errMsg(e), 'error')
 
   const loadList = () => getPurifWorkflows(projectId).then(setList).catch(fail)
   useEffect(() => {
     setWf(null); setTable(null)
     getEntries(projectId).then(setEntries).catch(fail)
+    getChromRuns(projectId).then(setRuns).catch(fail)
     loadList()
   }, [projectId]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -204,6 +209,26 @@ export function PurificationWorkflow({ toast, projectId, runs }) {
               try { const p = await purifToProtocol(wf.id); toast?.(`Saved as protocol "${p.title}" (Wet lab → Protocols, with PDF and Markdown export)`) } catch (e) { fail(e) }
             }}>Save as protocol</button>
           </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' }}>
+            <Field label="Lysis method">
+              <select value={lys.method} onChange={e => setLys({ ...lys, method: e.target.value })}>
+                <option value="">Not recorded</option>
+                {lys.method && !LYSIS_METHODS.includes(lys.method) && <option>{lys.method}</option>}
+                {LYSIS_METHODS.map(m => <option key={m}>{m}</option>)}
+              </select>
+            </Field>
+            <Field label="Lysis details" hint="pressure and passes, sonication time, additives …">
+              <input style={{ minWidth: 240 }} value={lys.note} onChange={e => setLys({ ...lys, note: e.target.value })} />
+            </Field>
+            <button className="btn btn-sm" disabled={lys.method === (wf.lysis_method || '') && lys.note === (wf.lysis_note || '')}
+              onClick={() => act(() => updatePurifWorkflow(wf.id, { lysis_method: lys.method, lysis_note: lys.note }))}>Save lysis</button>
+          </div>
+          {wf.lysis_differs && (
+            <div style={{ fontSize: 12, color: 'var(--amber)', display: 'flex', gap: 6, alignItems: 'center' }}>
+              <AlertTriangle size={12} aria-hidden="true" />
+              Lysis differs from the reference ({wf.lysis_differs.reference || 'not recorded'} vs {wf.lysis_differs.this || 'not recorded'}). It changes DNA/RNA, aggregates and yield before the first column, so read deviations with that in mind.
+            </div>
+          )}
           {wf.checklist.length === 0
             ? <div style={{ fontSize: 12, color: 'var(--text3)' }}>No target sequence on this workflow, so there is no strategy checklist. Steps can still be added.</div>
             : (

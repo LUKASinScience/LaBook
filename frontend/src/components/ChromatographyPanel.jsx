@@ -6,7 +6,6 @@ import {
   getChromProtocols, createChromProtocol, deleteChromProtocol, chromProtein, getChromColumns,
   saveChromPools, previewChromPool,
 } from '../utils/api.js'
-import { PurificationWorkflow } from './PurificationWorkflow.jsx'
 
 const VERDICT = { pass: 'var(--green)', warn: 'var(--amber)', fail: 'var(--red)' }
 const OVERLAY_COLORS = ['var(--amber)', 'var(--green)', 'var(--purple)']
@@ -602,8 +601,8 @@ export function ChromatographyTool({ toast, projectId }) {
           </>
         )}
       </div>
-      <div style={{ flex: '1 1 100%', minWidth: 0 }}>
-        <PurificationWorkflow toast={toast} projectId={projectId} runs={runs} />
+      <div style={{ flex: '1 1 100%', minWidth: 0, fontSize: 12, color: 'var(--text3)' }}>
+        Purification steps, tests and the reference comparison are in Wet lab → Purification.
       </div>
     </div>
   )

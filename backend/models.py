@@ -500,6 +500,8 @@ class PurifWorkflowIn(BaseModel):
 class PurifWorkflowUpdate(BaseModel):
     name: str | None = None
     protein_seq: str | None = None
+    lysis_method: str | None = None  # free text; the app offers a list
+    lysis_note: str | None = None
 
 class PurifStepIn(BaseModel):
     position: int | None = None

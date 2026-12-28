@@ -24,6 +24,7 @@ CATEGORY_COLORS = {
     'Optical Microscopes':       ('#1d4ed8', '#dbeafe'),
     # Protein Chemistry — Navy
     'Protein Purification':      ('#1e3a8a', '#dbeafe'),
+    'Cell Lysis':                ('#1e3a8a', '#dbeafe'),
     'Protein Expression in E. coli': ('#1e3a8a', '#dbeafe'),
     'Protein Expression in Insect Cells': ('#1e3a8a', '#dbeafe'),
     'Protein Concentration or Buffer Exchange': ('#1e3a8a', '#dbeafe'),

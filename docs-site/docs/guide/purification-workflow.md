@@ -1,9 +1,10 @@
 # Purification Workflow
 
-A purification rarely ends with a chromatogram. The **purification workflow** keeps every step of one purification together with the tests you run after it, and compares each new run with a purification that went well. You find it under **Computational & analysis → Analysis → Chromatography**, below the runs.
+A purification rarely ends with a chromatogram. The **purification workflow** keeps every step of one purification together with the tests you run after it, and compares each new run with a purification that went well. You find it under **Wet lab → Purification**. Load the chromatography runs first (**Computational & analysis → Analysis → Chromatography**), then link them to the steps here.
 
 ## What it does
 
+- **Lysis:** record how the cells were opened (French press, sonication, freeze-thaw cycles, bead beating, homogenizers, osmotic shock, detergents, enzymes and more) and the details. A reference purification passes its lysis on to new workflows, and if yours differs, the workflow says so: the lysis changes DNA/RNA, aggregates and yield before the first column, so it is a likely cause of a deviation further down.
 - **Steps:** capture, intermediate, polishing. Each step links a chromatography run and a pool, so volume, protein, yield and enrichment fill the **purification table** by themselves.
 - **Tests per step:** SDS-PAGE, Western blot, DLS, melting curve, or *Other*. Enter a result, attach the gel image or instrument export, and give the test a lower and upper limit. With limits, the value decides *passed* or *failed*; without limits you pick the verdict yourself.
 - **Release tests:** activity, sterility and endotoxin belong to the finished material. On the last step they appear in their own **Release tests** block.
@@ -26,9 +27,13 @@ A *significant* deviation (the **fail** of the [reference comparison](chromatogr
 3. When it went well, choose **Use as reference**. This also works after the entry is signed off.
 4. Next time, create the new workflow with **Start from reference**. Link each run as it finishes and watch the step for a deviation.
 
+## The Cell Lysis activity
+
+For the lab notebook itself there is a **Cell Lysis** activity (Protein Chemistry, or Molecular / Cell Biology in the generic pack) with the method list and the parameters that matter: pellet and buffer volume, additives, temperature, sonication amplitude, pulses and time, pressure, passes or cycles, clarification spin and the soluble fraction. Fields that do not apply to your method stay empty. The **Protein purification** experiment template starts with Buffer Preparation, Cell Lysis, Protein Purification and SDS-PAGE.
+
 ## Save it as a protocol
 
-**Save as protocol** turns the workflow into a protocol (Wet lab → Protocols, type *Protein Purification*): the steps with column, buffer, expected volume, protein and yield from the reference run, the tests with their limits after each step, and the release tests. From there the usual **PDF** and **Markdown** export applies. Results of the run itself are not part of the protocol; they stay with the workflow and its purification table.
+**Save as protocol** turns the workflow into a protocol (Wet lab → Protocols, type *Protein Purification*): the lysis, the steps with column, buffer, expected volume, protein and yield from the reference run, the tests with their limits after each step, and the release tests. From there the usual **PDF** and **Markdown** export applies. Results of the run itself are not part of the protocol; they stay with the workflow and its purification table.
 
 ## Skipping a test
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New Wet lab → Purification tab; the workflow moved there from Chromatography
+- Cell Lysis activity (French press, sonication, freeze-thaw, bead beating, homogenizers, osmotic shock, detergent, enzymatic and more, with parameters) and a lysis method on the purification workflow, compared with the reference
 - Purification workflow: tests after every step (SDS-PAGE, Western blot, DLS, melting curve) with limits, results and attached files, plus release tests (activity, sterility, endotoxin) on the last step
 - Reference purification: a finished workflow can be the reference; new workflows start from it, each run is compared with the reference run, and a deviation opens the matching test
 - A workflow can be saved as a protocol (Wet lab → Protocols) and exported from there as PDF or Markdown

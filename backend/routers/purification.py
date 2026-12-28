@@ -113,7 +113,10 @@ def _out(db, w):
         s["comparison"] = _comparison(db, s)
     strat = protchem.build_strategy(seq)["steps"] if seq else []
     done = {s["strategy_step"] for s in steps}
-    return {**dict(w), "is_reference": bool(w["is_reference"]), "steps": steps, "check_kinds": CHECK_KINDS, "release_kinds": RELEASE_KINDS,
+    ref = db.execute("SELECT lysis_method FROM purif_workflows WHERE id=?", (w["reference_id"],)).fetchone() if w["reference_id"] else None
+    # a different lysis changes DNA/RNA, aggregates and yield before the first column, so a run deviation may start there
+    differs = {"reference": ref["lysis_method"], "this": w["lysis_method"]} if ref and ref["lysis_method"] != w["lysis_method"] else None
+    return {**dict(w), "is_reference": bool(w["is_reference"]), "lysis_differs": differs, "steps": steps, "check_kinds": CHECK_KINDS, "release_kinds": RELEASE_KINDS,
             "checklist": [{"stage": s["stage"], "title": s["title"], "status": s["status"], "done": s["stage"] in done} for s in strat]}
 
 
@@ -128,9 +131,10 @@ def create_workflow(pid: int, body: PurifWorkflowIn):
         ref = db.execute("SELECT * FROM purif_workflows WHERE id=? AND project_id=? AND is_reference=1", (body.reference_id, pid)).fetchone()
         if not ref: raise HTTPException(404, "Reference purification not found in this project")
     now = datetime.now().isoformat()
-    cur = db.execute("INSERT INTO purif_workflows (project_id,entry_id,name,protein_seq,reference_id,created_at) VALUES (?,?,?,?,?,?)",
+    cur = db.execute("INSERT INTO purif_workflows (project_id,entry_id,name,protein_seq,reference_id,lysis_method,lysis_note,created_at) VALUES (?,?,?,?,?,?,?,?)",
                      (pid, body.entry_id, body.name.strip()[:120] or "Purification",
-                      _seq(body.protein_seq) or (ref["protein_seq"] if ref else ""), body.reference_id, now))
+                      _seq(body.protein_seq) or (ref["protein_seq"] if ref else ""), body.reference_id,
+                      ref["lysis_method"] if ref else "", ref["lysis_note"] if ref else "", now))
     if ref:  # same steps and tests as the reference, without results
         for rs in db.execute("SELECT * FROM purif_steps WHERE workflow_id=? ORDER BY position, id", (ref["id"],)).fetchall():
             sc = db.execute("INSERT INTO purif_steps (workflow_id,position,strategy_step,column_name,buffer,ref_step_id,created_at) VALUES (?,?,?,?,?,?,?)",
@@ -162,7 +166,9 @@ def update_workflow(wid: int, body: PurifWorkflowUpdate):
     _assert_unlocked(db, w["entry_id"])
     name = w["name"] if body.name is None else (body.name.strip()[:120] or "Purification")
     seq = w["protein_seq"] if body.protein_seq is None else _seq(body.protein_seq)
-    db.execute("UPDATE purif_workflows SET name=?, protein_seq=? WHERE id=?", (name, seq, wid)); db.commit()
+    lm = w["lysis_method"] if body.lysis_method is None else body.lysis_method.strip()[:120]
+    ln = w["lysis_note"] if body.lysis_note is None else body.lysis_note.strip()[:300]
+    db.execute("UPDATE purif_workflows SET name=?, protein_seq=?, lysis_method=?, lysis_note=? WHERE id=?", (name, seq, lm, ln, wid)); db.commit()
     return get_workflow(wid)
 
 
@@ -367,7 +373,9 @@ def _protocol_md(w, steps, rows):
         lim = [f"at least {c['limit_min']:g}" if c["limit_min"] is not None else "", f"at most {c['limit_max']:g}" if c["limit_max"] is not None else ""]
         lim = " and ".join(x for x in lim if x)
         return f"- {c['kind']}" + (f": {lim} {c['unit']}".rstrip() if lim else "") + (f" ({c['note']})" if c["note"] else "")
-    out = [f"# {w['name']}", "", "Made from a purification workflow in LaBook. Limits are the lab's own; results are kept with the workflow.", "", "## Steps", ""]
+    out = [f"# {w['name']}", "", "Made from a purification workflow in LaBook. Limits are the lab's own; results are kept with the workflow.", ""]
+    if w["lysis_method"]: out += ["## Lysis", "", f"- Method: {w['lysis_method']}", *([f"- Details: {w['lysis_note']}"] if w["lysis_note"] else []), ""]
+    out += ["## Steps", ""]
     rel = []
     for i, s in enumerate(steps, 1):
         r = by.get(s["id"], {})

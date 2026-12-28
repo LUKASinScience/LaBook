@@ -18,6 +18,7 @@ import { MaterialsPanel } from './MaterialsPanel.jsx'
 import { AnalysisPanel } from './AnalysisPanel.jsx'
 import { SamplesPanel } from './SamplesPanel.jsx'
 import { CellLinesPanel } from './CellLinesPanel.jsx'
+import { PurificationWorkflow } from './PurificationWorkflow.jsx'
 import { DashboardPanel } from './DashboardPanel.jsx'
 import { ToolsPanel } from './ToolsPanel.jsx'
 import { MemoryPanel } from './MemoryPanel.jsx'
@@ -198,6 +199,8 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
         ? <SamplesPanel projectId={projectId} entries={entries||[]} onSelectEntry={onSelectEntry} toast={toast} />
         : tab === 'cell-lines'
         ? <CellLinesPanel projectId={projectId} protocols={protocols||[]} toast={toast} />
+        : tab === 'purification'
+        ? <div className="ed-body"><PurificationWorkflow toast={toast} projectId={projectId} /></div>
         : tab === 'grids'
         ? <GridsPanel projectId={projectId} toast={toast} />
         : tab === 'inbox'
@@ -350,6 +353,8 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
           ? <SamplesPanel projectId={projectId} entries={entries||[]} onSelectEntry={onSelectEntry} toast={toast} />
           : tab === 'cell-lines'
           ? <CellLinesPanel projectId={projectId} protocols={protocols||[]} toast={toast} />
+          : tab === 'purification'
+          ? <div className="ed-body"><PurificationWorkflow toast={toast} projectId={projectId} /></div>
           : tab === 'grids'
           ? <GridsPanel projectId={projectId} toast={toast} />
           : tab === 'inbox'

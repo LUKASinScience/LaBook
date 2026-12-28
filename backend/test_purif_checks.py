@@ -111,6 +111,21 @@ def test_protocol_from_workflow():
     assert "Tests after this step" in t and t.index("SDS-PAGE") < t.index("## Release tests") < t.index("Endotoxin")
 
 
+def test_lysis_method():
+    pid, eid = setup()
+    ref = new_wf(pid, eid)
+    ref = c.put(f"/api/purif/workflows/{ref['id']}", json={"lysis_method": " French press ", "lysis_note": "1 bar, 3 passes"}).json()
+    assert ref["lysis_method"] == "French press" and ref["lysis_differs"] is None
+    c.put(f"/api/purif/workflows/{ref['id']}/reference", json={"is_reference": True})
+    same = new_wf(pid, eid, reference_id=ref["id"])
+    assert same["lysis_method"] == "French press" and same["lysis_note"] == "1 bar, 3 passes" and same["lysis_differs"] is None
+    other = c.put(f"/api/purif/workflows/{same['id']}", json={"lysis_method": "Sonication (probe)"}).json()
+    assert other["lysis_note"] == "1 bar, 3 passes" and other["lysis_differs"] == {"reference": "French press", "this": "Sonication (probe)"}
+    p = c.post(f"/api/purif/workflows/{ref['id']}/protocol").json()
+    t = [x for x in c.get("/api/users/Lukas/protocols").json() if x["id"] == p["id"]][0]["content"]
+    assert t.index("## Lysis") < t.index("## Steps") and "- Method: French press" in t and "- Details: 1 bar, 3 passes" in t
+
+
 def test_comparison_per_technique():
     # a run that matches its reference must pass, a shifted one must fail, for every method: None would mean "not compared"
     pid, eid = setup("Andreas")
@@ -136,4 +151,4 @@ def test_signed_off_entry_blocks_checks():
 
 
 if __name__ == "__main__":
-    test_reference_flow_and_checks(); test_protocol_from_workflow(); test_comparison_per_technique(); test_signed_off_entry_blocks_checks(); print("ok")
+    test_reference_flow_and_checks(); test_protocol_from_workflow(); test_lysis_method(); test_comparison_per_technique(); test_signed_off_entry_blocks_checks(); print("ok")

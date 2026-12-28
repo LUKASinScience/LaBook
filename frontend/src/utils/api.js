@@ -393,6 +393,7 @@ export const previewChromPool = (rid, fractions) => req('POST', `/chrom/runs/${r
 export const getPurifWorkflows = (pid) => req('GET', `/projects/${pid}/purif/workflows`)
 export const createPurifWorkflow = (pid, body) => req('POST', `/projects/${pid}/purif/workflows`, body)
 export const getPurifWorkflow = (wid) => req('GET', `/purif/workflows/${wid}`)
+export const updatePurifWorkflow = (wid, body) => req('PUT', `/purif/workflows/${wid}`, body)
 export const deletePurifWorkflow = (wid) => req('DELETE', `/purif/workflows/${wid}`)
 export const addPurifStep = (wid, body) => req('POST', `/purif/workflows/${wid}/steps`, body)
 export const deletePurifStep = (sid) => req('DELETE', `/purif/steps/${sid}`)
