@@ -35,6 +35,25 @@ def _is_unit(t):
     return bool(_UNIT_RE.match(t.strip()))
 
 
+def decode_text(raw):
+    """Bytes of a table export to text: UNICORN writes UTF-16 (BOM), other tools UTF-8."""
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16", "replace")
+    return raw.decode("utf-8-sig", "replace")
+
+
+def xlsx_to_text(raw):
+    """First worksheet of an .xlsx as tab-separated text, so Excel tables go through the same parser as CSV.
+    shortcut: columns are found by their unit row (ml, mAU, ...) as in CSV; a column-mapping dialog if that fails on odd headers."""
+    import io
+    from openpyxl import load_workbook
+    try:
+        ws = load_workbook(io.BytesIO(raw), read_only=True, data_only=True).worksheets[0]
+    except Exception as e:  # corrupt or not a workbook: openpyxl raises many types
+        raise ValueError(f"not a readable Excel file ({e.__class__.__name__})")
+    return "\n".join("\t".join("" if v is None else str(v) for v in row) for row in ws.iter_rows(values_only=True))
+
+
 def parse_csv(text):
     """Parse UNICORN-like CSV/TSV text into the shared run dict. Raises ValueError if nothing usable."""
     if not isinstance(text, str):

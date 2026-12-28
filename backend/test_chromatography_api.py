@@ -102,6 +102,45 @@ def test_sample_res_if_available():
     assert r.json()["analysis"]["method"] == "iex" and r.json()["analysis"]["method_report"]["segments"]
 
 
+def test_upload_excel_and_utf16():
+    import io
+    from openpyxl import Workbook
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    rows = [["Excel run"], ["Volume", "UV 280"], ["ml", "mAU"]] + [[i * 0.1, 100 * math.exp(-0.5 * ((i * 0.1 - 15) / 0.5) ** 2)] for i in range(300)]
+    wb = Workbook(); ws = wb.active
+    for r in rows: ws.append(r)
+    buf = io.BytesIO(); wb.save(buf)
+    x = up(pid, buf.getvalue(), fname="run.xlsx")
+    assert x.status_code == 200 and abs(x.json()["analysis"]["peaks"][0]["apex_ml"] - 15) < 0.2, x.text
+    u = up(pid, ("\n".join("\t".join(str(v) for v in r) for r in rows)).encode("utf-16"), fname="unicorn.txt")
+    assert u.status_code == 200 and len(u.json()["run"]["channels"]["UV 280"]["y"]) == 300
+    assert up(pid, b"PK not really", fname="bad.xlsx").status_code == 422
+
+
+def test_peak_table_second_opinion():
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    run = up(pid, csv(), name="PT run").json()
+    own = {round(p["apex_ml"]): p for p in run["analysis"]["peaks"]}
+    main_p, minor = own[15], own[8]
+    # UNICORN-style export: tab separated, UTF-16, units in the header
+    def table(area_scale):
+        rows = ["Peak\tRetention (ml)\tArea (mAU*ml)\tHeight (mAU)\tArea %",
+                "Peak 1\t%.2f\t%.3f\t%.2f\t20" % (minor["apex_ml"], minor["area"], minor["height"]),
+                "Peak 2\t%.2f\t%.3f\t%.2f\t80" % (main_p["apex_ml"], main_p["area"] * area_scale, main_p["height"])]
+        return "\n".join(rows).encode("utf-16")
+    ok = c.post(f"/api/chrom/runs/{run['id']}/peak-table", files={"file": ("pt.txt", table(1.0))})
+    assert ok.status_code == 200 and ok.json()["peak_table"]["ok"], ok.text
+    off = c.post(f"/api/chrom/runs/{run['id']}/peak-table", files={"file": ("pt.txt", table(0.6))}).json()["peak_table"]
+    assert not off["ok"] and any("area differs" in a for r in off["rows"] for a in r["alerts"])
+    missing = "Peak\tRetention\tArea\nP\t29.0\t5\n".encode()
+    gone = c.post(f"/api/chrom/runs/{run['id']}/peak-table", files={"file": ("pt.txt", missing)}).json()["peak_table"]
+    assert gone["only_own"] and "not found by LaBook" in gone["rows"][0]["alerts"][0]
+    assert c.get(f"/api/chrom/runs/{run['id']}").json()["peak_table"]["only_own"]  # kept
+    assert c.post(f"/api/chrom/runs/{run['id']}/reanalyze", json={"channel": "UV 280"}).json()["peak_table"]  # survives re-analysis
+    assert c.post(f"/api/chrom/runs/{run['id']}/peak-table", files={"file": ("x.txt", b"nothing useful here\n1\t2")}).status_code == 422
+    assert c.delete(f"/api/chrom/runs/{run['id']}/peak-table").json()["peak_table"] is None
+
+
 def test_rejects_bad_input():
     pid = c.get("/api/users/u/projects").json()[0]["id"]
     assert up(pid, b"not a chromatogram at all").status_code == 422
@@ -112,4 +151,4 @@ def test_rejects_bad_input():
 
 
 if __name__ == "__main__":
-    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_rejects_bad_input(); print("ok")
+    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_rejects_bad_input(); print("ok")

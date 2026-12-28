@@ -496,6 +496,7 @@ class PurifWorkflowIn(BaseModel):
     name: str = ""
     protein_seq: str = ""
     reference_id: int | None = None  # start from this reference purification
+    reference_protocol_id: int | None = None  # or from a protocol saved from a workflow
 
 class PurifWorkflowUpdate(BaseModel):
     name: str | None = None

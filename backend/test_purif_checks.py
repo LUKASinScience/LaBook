@@ -126,6 +126,31 @@ def test_lysis_method():
     assert t.index("## Lysis") < t.index("## Steps") and "- Method: French press" in t and "- Details: 1 bar, 3 passes" in t
 
 
+def test_protocol_as_reference():
+    pid, eid = setup()
+    ref_run, bad_run = run(pid, 15), run(pid, 30)
+    w = new_wf(pid, eid)
+    c.put(f"/api/purif/workflows/{w['id']}", json={"lysis_method": "Sonication (probe)"})
+    w = c.post(f"/api/purif/workflows/{w['id']}/steps", json={"strategy_step": "Capture", "column_name": "HisTrap", "chrom_run_id": ref_run}).json()
+    c.post(f"/api/purif/steps/{w['steps'][0]['id']}/checks", json={"kind": "SDS-PAGE", "unit": "%", "limit_min": 95})
+    proto = c.post(f"/api/purif/workflows/{w['id']}/protocol").json()
+    assert proto["id"] in [p["id"] for p in c.get(f"/api/projects/{pid}/purif/reference-protocols").json()]
+    # the protocol alone is the reference: delete the original workflow and its run
+    c.delete(f"/api/purif/workflows/{w['id']}"); c.delete(f"/api/chrom/runs/{ref_run}")
+    assert c.post(f"/api/projects/{pid}/purif/workflows", json={"entry_id": eid, "reference_protocol_id": 9999}).status_code == 404
+    new = new_wf(pid, eid, reference_protocol_id=proto["id"])
+    s = new["steps"][0]
+    assert s["column_name"] == "HisTrap" and new["lysis_method"] == "Sonication (probe)" and new["reference_protocol_id"] == proto["id"]
+    assert [(k["kind"], k["limit_min"]) for k in s["checks"]] == [("SDS-PAGE", 95.0)] and new["lysis_differs"] is None
+    dev = c.put(f"/api/purif/steps/{s['id']}", json={"strategy_step": "Capture", "chrom_run_id": bad_run}).json()["steps"][0]
+    assert dev["comparison"]["verdict"] == "fail" and any(k["trigger"] and k["required"] for k in dev["checks"])
+    c.put(f"/api/purif/workflows/{new['id']}", json={"lysis_method": "French press"})
+    assert c.get(f"/api/purif/workflows/{new['id']}").json()["lysis_differs"] == {"reference": "Sonication (probe)", "this": "French press"}
+    # a protocol that was not saved from a workflow cannot be a reference
+    plain = c.post("/api/users/Lukas/protocols", json={"title": "Hand written", "content": "x"}).json()
+    assert c.post(f"/api/projects/{pid}/purif/workflows", json={"entry_id": eid, "reference_protocol_id": plain["id"]}).status_code == 404
+
+
 def test_comparison_per_technique():
     # a run that matches its reference must pass, a shifted one must fail, for every method: None would mean "not compared"
     pid, eid = setup("Andreas")
@@ -151,4 +176,4 @@ def test_signed_off_entry_blocks_checks():
 
 
 if __name__ == "__main__":
-    test_reference_flow_and_checks(); test_protocol_from_workflow(); test_lysis_method(); test_comparison_per_technique(); test_signed_off_entry_blocks_checks(); print("ok")
+    test_reference_flow_and_checks(); test_protocol_from_workflow(); test_lysis_method(); test_protocol_as_reference(); test_comparison_per_technique(); test_signed_off_entry_blocks_checks(); print("ok")

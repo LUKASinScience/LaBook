@@ -9,7 +9,8 @@ from database import _db_for
 from database import _db_for_project
 import protchem
 from labchrom.res import parse_res
-from labchrom.csv_import import parse_csv
+from labchrom.peaktable import parse_peak_table, compare_table
+from labchrom.csv_import import parse_csv, decode_text, xlsx_to_text
 from labchrom.analysis import analyze, decimate_window, method_for_technique
 from labchrom.pool import pool_stats
 from labchrom.protocol import make_fingerprint, compare
@@ -155,7 +156,8 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
     if len(raw) > MAX_UPLOAD: raise HTTPException(413, "File too large (max 50 MB)")
     fname = safe_filename(file.filename)
     try:
-        run = parse_res(raw) if fname.lower().endswith(".res") else parse_csv(raw.decode("utf-8-sig", "replace"))
+        low = fname.lower()
+        run = parse_res(raw) if low.endswith(".res") else parse_csv(xlsx_to_text(raw) if low.endswith(".xlsx") else decode_text(raw))
     except ValueError as e:
         raise HTTPException(422, f"Could not read chromatogram: {e}")
     if not run.get("channels"): raise HTTPException(422, "No data channels found")
@@ -198,9 +200,36 @@ def get_run(rid: int, x0: float | None = None, x1: float | None = None):
     pools = _pool_view(run, analysis, settings, r["protein_seq"])
     run["channels"] = {n: decimate_window(c, x0, x1) for n, c in run["channels"].items()}
     out = _summary(r)
-    out.update(protein_seq=r["protein_seq"], settings=settings, run=run, analysis=analysis,
+    pt = settings.get("peak_table")
+    out.update(peak_table=pt and compare_table(analysis.get("peaks", []), pt), protein_seq=r["protein_seq"], settings=settings, run=run, analysis=analysis,
                comparison=_j(r["comparison"]), target=_target_info(r["protein_seq"], settings), pools=pools)
     return out
+
+
+@router.post("/api/chrom/runs/{rid}/peak-table")
+def upload_peak_table(rid: int, file: UploadFile = File(...)):
+    """Peak table exported from UNICORN (or any table with Retention and Area/Height), compared with LaBook's own detection."""
+    db, _ = _db_for("chrom_runs", rid)
+    raw = file.file.read(MAX_UPLOAD + 1)
+    if len(raw) > MAX_UPLOAD: raise HTTPException(413, "File too large (max 50 MB)")
+    try:
+        text = xlsx_to_text(raw) if safe_filename(file.filename).lower().endswith(".xlsx") else decode_text(raw)
+        table = parse_peak_table(text)
+    except ValueError as e:
+        raise HTTPException(422, f"Could not read peak table: {e}")
+    settings = _j(db.execute("SELECT settings FROM chrom_runs WHERE id=?", (rid,)).fetchone()["settings"])
+    settings["peak_table"] = table
+    db.execute("UPDATE chrom_runs SET settings=? WHERE id=?", (json.dumps(settings), rid)); db.commit()
+    return get_run(rid)
+
+
+@router.delete("/api/chrom/runs/{rid}/peak-table")
+def delete_peak_table(rid: int):
+    db, _ = _db_for("chrom_runs", rid)
+    settings = _j(db.execute("SELECT settings FROM chrom_runs WHERE id=?", (rid,)).fetchone()["settings"])
+    settings.pop("peak_table", None)
+    db.execute("UPDATE chrom_runs SET settings=? WHERE id=?", (json.dumps(settings), rid)); db.commit()
+    return get_run(rid)
 
 
 @router.post("/api/chrom/runs/{rid}/reanalyze")
@@ -211,6 +240,7 @@ def reanalyze(rid: int, body: ChromSettings):
     if body.channel not in run["channels"]: raise HTTPException(400, f"Unknown channel {body.channel}")
     settings = body.model_dump(exclude={"protein_seq"})
     settings["pools"] = _j(r["settings"]).get("pools", [])
+    if _j(r["settings"]).get("peak_table"): settings["peak_table"] = _j(r["settings"])["peak_table"]
     seq = r["protein_seq"] if body.protein_seq is None else body.protein_seq.strip()
     if seq:
         try: protchem.clean_sequence(seq)

@@ -190,6 +190,13 @@ def analyze(run, channel="UV", vo_ml=None, vt_ml=None, column_cv_ml=None, params
         hi = _walk(s, a, 1, n - 1, P["end_frac"] * s[a], rt)
         if s[a] - max(s[lo], s[hi]) >= thr:
             raw.append((a, lo, hi))
+    # A maximum that no valley deeper than the re-rise tolerance separates from a higher one is noise ripple on that
+    # peak (a flat top gives several); without this a broad noisy peak is reported as 4-5 near-identical peaks.
+    def _ripple(a, b, tol):
+        return min(s[min(a, b):max(a, b) + 1]) > s[a] - tol
+    raw = [(a, lo, hi) for a, lo, hi in raw
+           if not any((s[b] > s[a] or (s[b] == s[a] and b < a)) and _ripple(a, b, max(P["rise_frac"] * s[a], 2 * sigma))
+                      for b, _, _ in raw if b != a)]
     k2 = max(2, (w * P["shoulder_window_mult"]) // 2)
     s2 = _sg(yc, w * P["shoulder_window_mult"] + 1)
     d2 = [0.0] * n

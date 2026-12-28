@@ -1,11 +1,11 @@
 // Script by Lukas W. Bauer and Claude (Anthropic), 2026. No success guaranteed.
-import { useState, useEffect } from 'react'
+import { useState, useEffect, isValidElement, cloneElement } from 'react'
 import { LYSIS_METHODS } from '../disciplines/lysis.js'
 import { Plus, Trash2, CheckCircle2, Circle, BadgeCheck, AlertTriangle, Paperclip, Ban } from 'lucide-react'
 import {
   getEntries, getChromRun, getChromRuns, getPurifWorkflows, createPurifWorkflow, getPurifWorkflow, updatePurifWorkflow, deletePurifWorkflow,
   addPurifStep, deletePurifStep, getPurifTable, setPurifReference, purifToProtocol, addPurifCheck, updatePurifCheck, deletePurifCheck,
-  skipPurifCheck, uploadPurifCheckFile, purifCheckFileUrl,
+  skipPurifCheck, getPurifReferenceProtocols, uploadPurifCheckFile, purifCheckFileUrl,
 } from '../utils/api.js'
 
 const fmt = (v, d = 1) => (v == null || Number.isNaN(v) ? '–' : Number(v).toFixed(d))
@@ -53,14 +53,16 @@ function CheckRow({ c, run }) {
           }))}>Save result</button>
         </span>
       )}
-      <label className="btn btn-xs" style={{ cursor: 'pointer' }}>
+      <label className="btn btn-xs" style={{ cursor: 'pointer', position: 'relative' }}>
         {c.file_name ? 'Replace file' : 'Attach file'}
-        <input type="file" style={{ display: 'none' }} onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) run(() => uploadPurifCheckFile(c.id, f)) }} />
+        <input type="file" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }} onChange={e => { const f = e.target.files[0]; e.target.value = ''; if (f) run(() => uploadPurifCheckFile(c.id, f)) }} />
       </label>
       {c.status !== 'skipped' && (
         <button className="btn btn-xs" onClick={() => {
           const reason = prompt(`Why is "${c.kind}" not done? (kept with your name and the time)`)
-          if (reason && reason.trim()) run(() => skipPurifCheck(c.id, reason))
+          if (reason === null) return
+          if (reason.trim()) run(() => skipPurifCheck(c.id, reason))
+          else alert('A reason is needed to skip a test.')
         }}><Ban size={11} aria-hidden="true" /> Skip…</button>
       )}
       <button className="btn btn-danger btn-xs" aria-label={`Delete test ${c.kind}`} onClick={() => confirm(`Delete test "${c.kind}"?`) && run(() => deletePurifCheck(c.id))}><Trash2 size={11} /></button>
@@ -88,7 +90,9 @@ function AddCheck({ kinds, onAdd }) {
 }
 
 function Field({ label, hint, children }) {
-  return <div className="form-group" style={{ minWidth: 0 }}><label>{label}</label>{children}{hint && <span style={{ fontSize: 11, color: 'var(--text4)' }}>{hint}</span>}</div>
+  // the visible label also names the control for screen readers
+  const kid = isValidElement(children) && !children.props['aria-label'] ? cloneElement(children, { 'aria-label': label }) : children
+  return <div className="form-group" style={{ minWidth: 0 }}><label>{label}</label>{kid}{hint && <span style={{ fontSize: 11, color: 'var(--text4)' }}>{hint}</span>}</div>
 }
 
 // Purification workflow for one entry: strategy checklist, steps linked to runs/pools, purification table
@@ -96,6 +100,7 @@ export function PurificationWorkflow({ toast, projectId }) {
   const [runs, setRuns] = useState([])
   const [entries, setEntries] = useState([])
   const [list, setList] = useState([])
+  const [refProtos, setRefProtos] = useState([])
   const [wf, setWf] = useState(null)
   const [table, setTable] = useState(null)
   const [nw, setNw] = useState({ entry: '', name: '', seq: '', ref: '' })
@@ -106,7 +111,7 @@ export function PurificationWorkflow({ toast, projectId }) {
   useEffect(() => { setLys({ method: wf?.lysis_method || '', note: wf?.lysis_note || '' }) }, [wf?.id, wf?.lysis_method, wf?.lysis_note])
   const fail = e => toast?.(errMsg(e), 'error')
 
-  const loadList = () => getPurifWorkflows(projectId).then(setList).catch(fail)
+  const loadList = () => { getPurifWorkflows(projectId).then(setList).catch(fail); getPurifReferenceProtocols(projectId).then(setRefProtos).catch(fail) }
   useEffect(() => {
     setWf(null); setTable(null)
     getEntries(projectId).then(setEntries).catch(fail)
@@ -125,7 +130,7 @@ export function PurificationWorkflow({ toast, projectId }) {
   const create = async () => {
     setBusy(true)
     try {
-      const w = await createPurifWorkflow(projectId, { entry_id: Number(nw.entry), name: nw.name.trim(), protein_seq: nw.seq.trim(), reference_id: nw.ref ? Number(nw.ref) : null })
+      const w = await createPurifWorkflow(projectId, { entry_id: Number(nw.entry), name: nw.name.trim(), protein_seq: nw.seq.trim(), reference_id: nw.ref.startsWith('w') ? Number(nw.ref.slice(1)) : null, reference_protocol_id: nw.ref.startsWith('p') ? Number(nw.ref.slice(1)) : null })
       setNw({ entry: '', name: '', seq: '', ref: '' }); show(w); loadList()
     } catch (e) { fail(e) } finally { setBusy(false) }
   }
@@ -160,7 +165,7 @@ export function PurificationWorkflow({ toast, projectId }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
         <strong style={{ fontSize: 13 }}>Purification workflow</strong>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          <select aria-label="Open workflow" value={wf?.id || ''} onChange={e => open(e.target.value)}>
+          <select aria-label="Open workflow" style={{ maxWidth: '100%', minWidth: 0 }} value={wf?.id || ''} onChange={e => open(e.target.value)}>
             <option value="">{list.length ? 'Open workflow…' : 'No workflows yet'}</option>
             {list.map(w => <option key={w.id} value={w.id}>{w.name} · {entryName(w.entry_id)}</option>)}
           </select>
@@ -182,10 +187,11 @@ export function PurificationWorkflow({ toast, projectId }) {
               </Field>
               <Field label="Name"><input value={nw.name} onChange={e => setNw({ ...nw, name: e.target.value })} placeholder="e.g. HisTrap + SEC" /></Field>
             </div>
-            <Field label="Start from reference (optional)" hint={refs.length ? 'copies the steps and tests, and compares each new run with the reference run' : 'mark a finished workflow as reference first'}>
-              <select value={nw.ref} disabled={refs.length === 0} onChange={e => setNw({ ...nw, ref: e.target.value })}>
+            <Field label="Start from reference (optional)" hint={refs.length || refProtos.length ? 'copies the steps and tests, and compares each new run with the reference' : 'mark a finished workflow as reference, or save one as a protocol, first'}>
+              <select value={nw.ref} disabled={refs.length + refProtos.length === 0} onChange={e => setNw({ ...nw, ref: e.target.value })}>
                 <option value="">No reference</option>
-                {refs.map(w => <option key={w.id} value={w.id}>{w.name} · {entryName(w.entry_id)}</option>)}
+                {refs.map(w => <option key={'w' + w.id} value={'w' + w.id}>Workflow: {w.name} · {entryName(w.entry_id)}</option>)}
+                {refProtos.map(p => <option key={'p' + p.id} value={'p' + p.id}>Protocol: {p.title}</option>)}
               </select>
             </Field>
             <Field label="Target protein sequence (optional)" hint="gives the strategy checklist">
@@ -289,7 +295,7 @@ export function PurificationWorkflow({ toast, projectId }) {
                     <b>{s.strategy_step || s.column_name || `Step ${s.position}`}</b>
                     {cmp?.verdict && <span className={`badge ${verdictCls}`} style={pill}>vs reference: {cmp.verdict === 'pass' ? 'as expected' : cmp.verdict === 'warn' ? 'deviation' : 'significant deviation'}</span>}
                     {cmp && !cmp.verdict && <span style={{ fontSize: 12, color: 'var(--text3)' }}>{cmp.alerts[0]}</span>}
-                    {!cmp && wf.reference_id && <span style={{ fontSize: 12, color: 'var(--text3)' }}>no comparison: link a run to this step</span>}
+                    {!cmp && (wf.reference_id || wf.reference_protocol_id) && <span style={{ fontSize: 12, color: 'var(--text3)' }}>no comparison: link a run to this step</span>}
                   </div>
                   {cmp?.alerts?.length > 0 && cmp.verdict && (
                     <ul style={{ margin: '4px 0 0', paddingLeft: 18, fontSize: 12, color: cmp.verdict === 'fail' ? 'var(--red)' : 'var(--amber)' }}>

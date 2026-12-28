@@ -1,6 +1,6 @@
 # Script by Lukas W. Bauer and Claude (Anthropic), 2026. No success guaranteed.
 """Purification workflow per entry: strategy checklist, steps linked to chromatography runs/pools, purification table."""
-import hashlib, shutil
+import hashlib, json, shutil
 from pathlib import Path
 from fastapi import APIRouter, HTTPException, UploadFile, File
 from fastapi.responses import FileResponse
@@ -60,14 +60,23 @@ CHECK_KINDS = ["SDS-PAGE", "Western blot", "DLS", "Melting curve", "Activity", "
 RELEASE_KINDS = ["Activity", "Sterility", "Endotoxin"]  # tests of the finished material, shown as a release block
 
 
+def _analysis(db, rid):
+    return _j((db.execute("SELECT analysis FROM chrom_runs WHERE id=?", (rid,)).fetchone() or {"analysis": "{}"})["analysis"])
+
+
 def _comparison(db, s):
-    """Compare this step's run with the run of the matching reference step. None: nothing to compare with."""
-    if s["ref_step_id"] is None or s["chrom_run_id"] is None: return None
-    ref = db.execute("SELECT chrom_run_id FROM purif_steps WHERE id=?", (s["ref_step_id"],)).fetchone()
-    if not ref or ref["chrom_run_id"] is None: return None
-    ana = lambda rid: _j((db.execute("SELECT analysis FROM chrom_runs WHERE id=?", (rid,)).fetchone() or {"analysis": "{}"})["analysis"])
+    """Compare this step's run with the reference: the frozen fingerprint from a protocol, or the run of the matching
+    reference step. None: nothing to compare with."""
+    if s["chrom_run_id"] is None: return None
+    ana = lambda rid: _analysis(db, rid)
     try:
-        return compare(ana(s["chrom_run_id"]), make_fingerprint(ana(ref["chrom_run_id"])))
+        if s["ref_fingerprint"]:
+            fp = json.loads(s["ref_fingerprint"])
+        else:
+            ref = db.execute("SELECT chrom_run_id FROM purif_steps WHERE id=?", (s["ref_step_id"],)).fetchone() if s["ref_step_id"] is not None else None
+            if not ref or ref["chrom_run_id"] is None: return None
+            fp = make_fingerprint(ana(ref["chrom_run_id"]))
+        return compare(ana(s["chrom_run_id"]), fp)
     except (KeyError, TypeError, ValueError, ZeroDivisionError):
         # shortcut: runs without a usable peak analysis are not compared, no error; add a test per technique if this hides real cases
         return {"verdict": None, "alerts": ["no comparison possible: the run or its reference has no usable peak analysis"]}
@@ -113,9 +122,15 @@ def _out(db, w):
         s["comparison"] = _comparison(db, s)
     strat = protchem.build_strategy(seq)["steps"] if seq else []
     done = {s["strategy_step"] for s in steps}
-    ref = db.execute("SELECT lysis_method FROM purif_workflows WHERE id=?", (w["reference_id"],)).fetchone() if w["reference_id"] else None
+    ref_lysis = None
+    if w["reference_id"]:
+        r = db.execute("SELECT lysis_method FROM purif_workflows WHERE id=?", (w["reference_id"],)).fetchone()
+        ref_lysis = r["lysis_method"] if r else None
+    elif w["reference_protocol_id"]:
+        r = db.execute("SELECT purif_spec FROM protocols WHERE id=?", (w["reference_protocol_id"],)).fetchone()
+        ref_lysis = (json.loads(r["purif_spec"] or "{}").get("lysis_method", "") if r else None)
     # a different lysis changes DNA/RNA, aggregates and yield before the first column, so a run deviation may start there
-    differs = {"reference": ref["lysis_method"], "this": w["lysis_method"]} if ref and ref["lysis_method"] != w["lysis_method"] else None
+    differs = {"reference": ref_lysis, "this": w["lysis_method"]} if ref_lysis is not None and ref_lysis != w["lysis_method"] else None
     return {**dict(w), "is_reference": bool(w["is_reference"]), "lysis_differs": differs, "steps": steps, "check_kinds": CHECK_KINDS, "release_kinds": RELEASE_KINDS,
             "checklist": [{"stage": s["stage"], "title": s["title"], "status": s["status"], "done": s["stage"] in done} for s in strat]}
 
@@ -130,11 +145,24 @@ def create_workflow(pid: int, body: PurifWorkflowIn):
     if body.reference_id is not None:
         ref = db.execute("SELECT * FROM purif_workflows WHERE id=? AND project_id=? AND is_reference=1", (body.reference_id, pid)).fetchone()
         if not ref: raise HTTPException(404, "Reference purification not found in this project")
+    spec = None
+    if body.reference_protocol_id is not None:
+        if ref: raise HTTPException(400, "Choose a reference workflow or a reference protocol, not both")
+        pr = db.execute("SELECT purif_spec FROM protocols WHERE id=? AND purif_spec!=''", (body.reference_protocol_id,)).fetchone()
+        if not pr: raise HTTPException(404, "This protocol was not saved from a purification workflow")
+        spec = json.loads(pr["purif_spec"])
     now = datetime.now().isoformat()
-    cur = db.execute("INSERT INTO purif_workflows (project_id,entry_id,name,protein_seq,reference_id,lysis_method,lysis_note,created_at) VALUES (?,?,?,?,?,?,?,?)",
+    src = spec or (dict(ref) if ref else {})
+    cur = db.execute("INSERT INTO purif_workflows (project_id,entry_id,name,protein_seq,reference_id,reference_protocol_id,lysis_method,lysis_note,created_at) VALUES (?,?,?,?,?,?,?,?,?)",
                      (pid, body.entry_id, body.name.strip()[:120] or "Purification",
-                      _seq(body.protein_seq) or (ref["protein_seq"] if ref else ""), body.reference_id,
-                      ref["lysis_method"] if ref else "", ref["lysis_note"] if ref else "", now))
+                      _seq(body.protein_seq) or src.get("protein_seq", ""), body.reference_id, body.reference_protocol_id,
+                      src.get("lysis_method", ""), src.get("lysis_note", ""), now))
+    for i, ps in enumerate((spec or {}).get("steps", []), 1):  # steps, tests and the frozen reference fingerprint of the protocol
+        sc = db.execute("INSERT INTO purif_steps (workflow_id,position,strategy_step,column_name,buffer,ref_fingerprint,created_at) VALUES (?,?,?,?,?,?,?)",
+                        (cur.lastrowid, i, ps["strategy_step"], ps["column_name"], ps["buffer"], json.dumps(ps["fingerprint"]) if ps.get("fingerprint") else "", now))
+        for c in ps["checks"]:
+            db.execute("INSERT INTO purif_checks (step_id,kind,unit,limit_min,limit_max,required,created_at) VALUES (?,?,?,?,?,?,?)",
+                       (sc.lastrowid, c["kind"], c["unit"], c["limit_min"], c["limit_max"], int(c["required"]), now))
     if ref:  # same steps and tests as the reference, without results
         for rs in db.execute("SELECT * FROM purif_steps WHERE workflow_id=? ORDER BY position, id", (ref["id"],)).fetchall():
             sc = db.execute("INSERT INTO purif_steps (workflow_id,position,strategy_step,column_name,buffer,ref_step_id,created_at) VALUES (?,?,?,?,?,?,?)",
@@ -394,6 +422,23 @@ def _protocol_md(w, steps, rows):
     return "\n".join(out)
 
 
+def _spec(db, w, steps):
+    """Machine-readable copy of the method, kept with the protocol so it can serve as a reference on its own."""
+    def fp(s):
+        try: return make_fingerprint(_analysis(db, s["chrom_run_id"])) if s["chrom_run_id"] else None
+        except (KeyError, TypeError, ValueError, ZeroDivisionError): return None  # no usable peak analysis: no comparison later
+    return json.dumps({"schema": 1, "lysis_method": w["lysis_method"], "lysis_note": w["lysis_note"], "protein_seq": w["protein_seq"],
+                       "steps": [{"strategy_step": s["strategy_step"], "column_name": s["column_name"], "buffer": s["buffer"], "fingerprint": fp(s),
+                                  "checks": [{k: c[k] for k in ("kind", "unit", "limit_min", "limit_max", "required")} for c in s["checks"] if not c["trigger"]]}
+                                 for s in steps]})
+
+
+@router.get("/api/projects/{pid}/purif/reference-protocols")
+def reference_protocols(pid: int):
+    db, _ = _db_for_project(pid)
+    return [dict(r) for r in db.execute("SELECT id, title FROM protocols WHERE purif_spec!='' ORDER BY updated_at DESC")]
+
+
 @router.post("/api/purif/workflows/{wid}/protocol")
 def workflow_to_protocol(wid: int):
     """Save the workflow's method as a protocol (Wet lab > Protocols), where PDF and Markdown export already exist."""
@@ -403,8 +448,8 @@ def workflow_to_protocol(wid: int):
     out = _out(db, w)
     md = _protocol_md(w, out["steps"], workflow_table(wid)["rows"])
     now = datetime.now().isoformat()
-    cur = db.execute("""INSERT INTO protocols (user_id,title,activity_type,author,date,version,tags,content,file_type,created_at,updated_at)
-                        VALUES (?,?,?,?,?,1,?,?,'md',?,?)""",
-                     (uid, w["name"], "Protein Purification", username, now[:10], "purification", md, now, now))
+    cur = db.execute("""INSERT INTO protocols (user_id,title,activity_type,author,date,version,tags,content,file_type,purif_spec,created_at,updated_at)
+                        VALUES (?,?,?,?,?,1,?,?,'md',?,?,?)""",
+                     (uid, w["name"], "Protein Purification", username, now[:10], "purification", md, _spec(db, w, out["steps"]), now, now))
     db.commit()
     return {"id": cur.lastrowid, "title": w["name"]}

@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Upload, Trash2, FileText, Save, ZoomIn } from 'lucide-react'
 import {
-  getChromRuns, getChromRun, uploadChromRun, reanalyzeChromRun, compareChromRun, deleteChromRun,
+  uploadPeakTable, deletePeakTable, getChromRuns, getChromRun, uploadChromRun, reanalyzeChromRun, compareChromRun, deleteChromRun,
   getChromProtocols, createChromProtocol, deleteChromProtocol, chromProtein, getChromColumns,
   saveChromPools, previewChromPool,
 } from '../utils/api.js'
@@ -199,6 +199,42 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
   )
 }
 
+// Peak table exported from UNICORN (or any table with Retention and Area/Height) next to LaBook's own detection
+function PeakTableCard({ run, onRun, toast }) {
+  const pt = run.peak_table
+  const go = fn => fn().then(onRun).catch(e => toast?.(errMsg(e), 'error'))
+  return (
+    <div className="card" style={{ overflowX: 'auto' }}>
+      <div className="card-header" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' }}>
+        <strong style={{ fontSize: 13 }}>Peak table from the instrument software</strong>
+        <span style={{ display: 'flex', gap: 6 }}>
+          <label className="btn btn-xs" style={{ cursor: 'pointer', position: 'relative' }}>
+            <Upload size={11} aria-hidden="true" /> {pt ? 'Replace table…' : 'Add table…'}
+            <input type="file" accept=".txt,.csv,.tsv,.xlsx" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+              onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) go(() => uploadPeakTable(run.id, f)) }} />
+          </label>
+          {pt && <button className="btn btn-danger btn-xs" aria-label="Remove peak table" onClick={() => go(() => deletePeakTable(run.id))}><Trash2 size={11} /></button>}
+        </span>
+      </div>
+      {!pt && <div style={{ padding: '8px 10px', fontSize: 12, color: 'var(--text3)' }}>
+        Optional. Export the peak table as text or Excel (Retention, Area, Height) to check LaBook's own peaks against it. A different baseline or different peak limits show up as a difference.
+      </div>}
+      {pt && (
+        <div style={{ padding: '8px 10px', fontSize: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ color: pt.ok ? 'var(--green)' : 'var(--amber)' }}>{pt.ok ? 'LaBook and the table agree.' : 'LaBook and the table differ:'}</div>
+          {pt.rows.map((r, i) => (
+            <div key={i} style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {r.table.name || `Peak ${i + 1}`} at {fmt(r.table.retention)} ml{r.own ? `, LaBook ${fmt(r.own.apex_ml)} ml` : ''}
+              {r.alerts.map((t, j) => <div key={j} style={{ color: 'var(--amber)', marginLeft: 12 }}>{t}</div>)}
+            </div>
+          ))}
+          {pt.only_own.map((o, i) => <div key={i} style={{ color: 'var(--amber)' }}>Peak at {fmt(o.apex_ml)} ml: {o.alerts[0]}</div>)}
+        </div>
+      )}
+    </div>
+  )
+}
+
 function PoolStats({ st }) {
   if (!st) return <div style={{ fontSize: 12, color: 'var(--text3)' }}>No statistics for this pool.</div>
   const bits = [`${fmt(st.volume_ml, 1)} ml in ${st.fractions.length} fractions`]
@@ -378,7 +414,7 @@ export function ChromatographyTool({ toast, projectId }) {
           <strong style={{ fontSize: 13 }}>New run</strong>
           <label className="btn" style={{ cursor: 'pointer' }}>
             <Upload size={14} /> {file ? file.name : 'Choose .res or CSV export…'}
-            <input type="file" accept=".res,.csv,.txt,.tsv" onChange={e => setFile(e.target.files?.[0] || null)} style={{ display: 'none' }} />
+            <input type="file" accept=".res,.csv,.txt,.tsv,.xlsx" onChange={e => setFile(e.target.files?.[0] || null)} style={{ display: 'none' }} />
           </label>
           <Field label="Name"><input value={form.name} onChange={e => set('name', e.target.value)} placeholder="e.g. SEC pool 1" /></Field>
           <Field label="Target protein sequence (optional)">
@@ -541,6 +577,8 @@ export function ChromatographyTool({ toast, projectId }) {
             )}
 
             <MethodReport report={a.method_report} />
+
+            <PeakTableCard run={run} onRun={r => { setRun(r) }} toast={toast} />
 
             <div className="card" style={{ overflowX: 'auto' }}>
               <div className="card-header"><strong style={{ fontSize: 13 }}>Peaks</strong></div>
