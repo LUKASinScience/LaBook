@@ -80,7 +80,7 @@ def pool_stats(run, analysis, idxs, target=None, path_cm=None):
         st["uv_share_pct"] = 100.0 * main["area_in_pool"] / tot_in if tot_in else None
         st["warnings"].append("UV share is the main peak's share of the UV area in the pool, not a measured purity (check by SDS-PAGE)")
         tg = target or {}
-        miss = [n for n, v in (("target mw_da", tg.get("mw_da")), ("target eps280", tg.get("eps280")), ("path_cm", path_cm)) if not v]
+        miss = [n for n, v in (("protein mass (enter a sequence)", tg.get("mw_da")), ("extinction coefficient (enter a sequence)", tg.get("eps280")), ("path length", path_cm)) if not v]
         if miss:
             st["warnings"].append("mass and concentration not calculated: missing " + ", ".join(miss))
         else:
@@ -121,7 +121,7 @@ def window_stats(run, analysis, x0, x1, target=None, path_cm=None):
     out = {"x0": x0, "x1": x1, "volume_ml": x1 - x0, "unit": ch.get("unit", ""), "area": area, "apex_ml": apex, "height": h,
            "fwhm_ml": fwhm if h > 0 else None, "mass_mg": None, "conc_mg_ml": None, "a260_a280": None, "warnings": []}
     tg = target or {}
-    miss = [n for n, v in (("target mw_da", tg.get("mw_da")), ("target eps280", tg.get("eps280")), ("path_cm", path_cm)) if not v]
+    miss = [n for n, v in (("protein mass (enter a sequence)", tg.get("mw_da")), ("extinction coefficient (enter a sequence)", tg.get("eps280")), ("path length", path_cm)) if not v]
     if miss:
         out["warnings"].append("mass not calculated: missing " + ", ".join(miss))
     else:

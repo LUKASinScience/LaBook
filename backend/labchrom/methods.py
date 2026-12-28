@@ -286,7 +286,7 @@ def _chrom(run, res, bt, ct, y_raw, target, path_cm, rep):
             F.append("%d elution peaks: possible heterogeneity or co-elution of contaminants" % len(el))
         if main:
             tg = target or {}
-            miss = [n for n, v in (("target mw_da", tg.get("mw_da")), ("target eps280", tg.get("eps280")), ("path_cm", path_cm)) if not v]
+            miss = [n for n, v in (("protein mass (enter a sequence)", tg.get("mw_da")), ("extinction coefficient (enter a sequence)", tg.get("eps280")), ("path length", path_cm)) if not v]
             if miss:
                 W.append("yield not calculated: missing " + ", ".join(miss))
             else:

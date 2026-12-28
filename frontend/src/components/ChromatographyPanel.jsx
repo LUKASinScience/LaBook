@@ -236,9 +236,10 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
     const ys = ch.y.length ? ch.y : [0, 1], xs = ch.x_ml.length ? ch.x_ml : [0, 1]
     let lo = ys[0], hi = ys[0]
     for (const y of ys) { if (y < lo) lo = y; if (y > hi) hi = y }
+    for (const n of overlays) if (n.startsWith('Run B') && run.channels[n]) for (const y of run.channels[n].y) { if (y < lo) lo = y; if (y > hi) hi = y }  // Run B shares the scale, so it must fit
     const pad = (hi - lo) * 0.05 || 1
     return { x0: view ? view.x0 : Math.min(...xs), x1: view ? view.x1 : Math.max(...xs), y0: lo - pad, y1: hi + pad }
-  }, [ch, view])
+  }, [ch, view, overlays, run])
   const pw = W - L - R
   const X = v => L + ((v - x0) / (x1 - x0 || 1)) * pw
   const Y = v => T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B)
@@ -298,6 +299,14 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
         <text x={L - 6} y={T + 8} fontSize="11" textAnchor="end" fill="var(--text3)">{fmt(y1, 0)}</text>
         <text x={L - 6} y={H - B} fontSize="11" textAnchor="end" fill="var(--text3)">{fmt(y0, 0)}</text>
         <text x={L - 6} y={T + (H - T - B) / 2} fontSize="11" textAnchor="end" fill="var(--text3)">{ch.unit}</text>
+        <g fontSize="11" fill="var(--text2)" aria-hidden="true">
+          {[{ n: channel, c: 'var(--blue)', d: '', note: '' }, ...overlays.map((n, i) => n.startsWith('Run B')
+            ? { n, c: 'var(--red)', d: '5 3', note: ' (same scale)' } : { n, c: OVERLAY_COLORS[i % 3], d: '', note: ' (own scale)' })].map((it, k) => (
+            <g key={it.n} transform={`translate(${W - R - 190}, ${T + 6 + k * 14})`}>
+              <line x1="0" x2="18" y1="0" y2="0" stroke={it.c} strokeWidth="2" strokeDasharray={it.d} />
+              <text x="24" y="4">{it.n}{it.note}</text>
+            </g>))}
+        </g>
         {showFractions && fr.map((f, k) => {
           const xa = Math.max(L, X(f.ml)), xb = Math.min(W - R, X(f.end)), pi = poolOf(f.i), chosen = (sel || []).includes(f.i)
           return (
@@ -323,7 +332,7 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
 // Peak table exported from UNICORN (or any table with Retention and Area/Height) next to LaBook's own detection
 function PeakTableCard({ run, onRun, toast }) {
   const pt = run.peak_table
-  const go = fn => fn().then(onRun).catch(e => toast?.(errMsg(e), 'error'))
+  const go = fn => fn().then(r => { onRun(r); toast?.('Peak table updated') }).catch(e => toast?.(errMsg(e), 'error'))
   return (
     <div className="card" style={{ overflowX: 'auto' }}>
       <div className="card-header" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' }}>
@@ -362,7 +371,7 @@ function WindowCard({ run, view, runB, shift, toast }) {
   const [res, setRes] = useState(null)
   useEffect(() => { if (view) setX({ a: view.x0.toFixed(2), b: view.x1.toFixed(2) }) }, [view])
   useEffect(() => { setRes(null) }, [run.id])
-  const go = () => Promise.all([chromWindow(run.id, Number(x.a), Number(x.b)),
+  const go = () => Number(x.a) >= Number(x.b) ? toast?.('The window start must be smaller than its end', 'error') : Promise.all([chromWindow(run.id, Number(x.a), Number(x.b)),
     runB ? chromWindow(runB.id, Number(x.a) - shift, Number(x.b) - shift) : null])
     .then(([a, b]) => setRes({ ...a, b })).catch(e => { setRes(null); toast?.(errMsg(e), 'error') })
   return (
@@ -530,7 +539,7 @@ export function ChromatographyTool({ toast, projectId }) {
   }
 
   const reanalyze = async patch => {
-    try { show(await reanalyzeChromRun(run.id, { channel: run.settings.channel, params: run.settings.params || {}, ...toSettings(ed), protein_seq: edSeq.trim(), ...patch })); load() }
+    try { show(await reanalyzeChromRun(run.id, { channel: run.settings.channel, params: run.settings.params || {}, ...toSettings(ed), protein_seq: edSeq.trim(), ...patch })); load(); toast?.('Analysis updated') }
     catch (e) { toast?.(errMsg(e), 'error') }
   }
   const compareWith = async pid => {
@@ -694,7 +703,8 @@ export function ChromatographyTool({ toast, projectId }) {
                 {others.map(n => (
                   <label key={n} style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
                     <input type="checkbox" checked={overlays.includes(n)}
-                      onChange={e => setOverlays(o => e.target.checked ? [...o, n] : o.filter(x => x !== n))} /> {n}
+                      onChange={e => setOverlays(o => e.target.checked ? [...o, n] : o.filter(x => x !== n))} />
+                    <span aria-hidden="true" style={{ width: 12, height: 3, background: OVERLAY_COLORS[overlays.indexOf(n) % 3] || 'var(--text4)', opacity: overlays.includes(n) ? 1 : 0.3 }} /> {n}
                   </label>
                 ))}
               </div>

@@ -341,7 +341,7 @@ def test_affinity_imac_step():
     hand = 400 * 0.5 * math.sqrt(2 * math.pi) / 1000 * 50000 / (50000 * 0.2)  # 2.5066 mg
     assert abs(r["yield_mg"] - hand) / hand < 0.03 and not r["uv_saturated"]
     n = analyze(imac_run(), method="affinity")["method_report"]
-    assert n["yield_mg"] is None and any("target mw_da" in w and "path_cm" in w for w in n["warnings"])
+    assert n["yield_mg"] is None and any("protein mass" in w and "path length" in w for w in n["warnings"])
     run = imac_run(el_h=900)
     run["channels"]["UV"]["y"] = [min(v, 500.0) for v in run["channels"]["UV"]["y"]]
     assert analyze(run, method="affinity")["method_report"]["uv_saturated"]

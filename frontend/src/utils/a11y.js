@@ -7,6 +7,7 @@ const CONTROL = 'input:not([type=hidden]),select,textarea'
 function linkLabels(root) {
   root.querySelectorAll('.form-group').forEach(g => {
     const label = g.querySelector(':scope > label'), controls = g.querySelectorAll(CONTROL)
+    if (label?.textContent.includes('µ')) label.style.textTransform = 'none'  // uppercase would turn µm into the Greek capital Mu
     if (!label || label.htmlFor || label.querySelector(CONTROL) || controls.length !== 1) return
     const c = controls[0]
     if (!c.id) c.id = `lb-f${++uid}`
@@ -25,9 +26,23 @@ function markDialogs(root) {
   })
 }
 
+// Elements the components make clickable with cursor:pointer (div, span, row) get keyboard access: Tab reaches them, Enter or Space clicks.
+function makeKeyboardClickable(root) {
+  root.querySelectorAll('[style*="cursor: pointer"]:not([data-lb-key]), .sb-proj:not([data-lb-key]), .act-hdr-left:not([data-lb-key])').forEach(el => {
+    if (/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|OPTION)$/.test(el.tagName) || el.style.position === 'fixed') return
+    el.dataset.lbKey = '1'
+    if (!el.hasAttribute('tabindex')) el.tabIndex = 0
+    if (el.tagName !== 'TR' && el.tagName !== 'TD' && !el.hasAttribute('role')) el.setAttribute('role', 'button')
+  })
+}
+
 const opener = []
 export function startA11y() {
-  const run = () => { linkLabels(document.body); markDialogs(document.body) }
+  document.addEventListener('keydown', e => {
+    const el = e.target
+    if ((e.key === 'Enter' || e.key === ' ') && el?.dataset?.lbKey && !e.defaultPrevented) { e.preventDefault(); el.click() }
+  })
+  const run = () => { linkLabels(document.body); markDialogs(document.body); makeKeyboardClickable(document.body) }
   new MutationObserver(run).observe(document.body, { childList: true, subtree: true })
   run()
   document.addEventListener('keydown', e => {  // keep Tab inside the open dialog (dialogs using useDialog already do; this only acts at the edges)
