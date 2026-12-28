@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Upload, Trash2, FileText, Save, ZoomIn } from 'lucide-react'
 import {
-  uploadPeakTable, deletePeakTable, chromWindow, getChromRuns, getChromRun, uploadChromRun, reanalyzeChromRun, compareChromRun, deleteChromRun,
+  uploadPeakTable, deletePeakTable, chromWindow, previewTable, getChromRuns, getChromRun, uploadChromRun, reanalyzeChromRun, compareChromRun, deleteChromRun,
   getChromProtocols, createChromProtocol, deleteChromProtocol, chromProtein, getChromColumns,
   saveChromPools, previewChromPool,
 } from '../utils/api.js'
@@ -115,6 +115,59 @@ function ChargeCurve({ curve, pi, ph }) {
       <text x={4} y={Y(-m) + 3} fontSize="9" fill="var(--text3)">-{fmt(m, 0)}</text>
       <text x={W - R} y={H - 8} fontSize="9" fill="var(--text3)" textAnchor="end">pH</text>
     </svg>
+  )
+}
+
+// Say which column is the volume axis, which are curves and which holds fraction names, for tables the automatic reader cannot place
+function ColumnMapper({ file, onMapping, toast }) {
+  const [pv, setPv] = useState(null)
+  const [first, setFirst] = useState(2)  // first data row, 1-based
+  const [cols, setCols] = useState({})   // index -> { role: 'ignore'|'axis'|'curve'|'fraction', name, unit }
+  const [xunit, setXunit] = useState('ml')
+  useEffect(() => {
+    setPv(null)
+    previewTable(file).then(d => {
+      setPv(d)
+      const hdr = d.rows.find((r, i) => i < d.rows.length - 1 && r.filter(Boolean).length === d.n_cols) || []
+      setCols(Object.fromEntries(hdr.map((h, i) => [i, { role: i === 0 ? 'axis' : 'curve', name: h || `Curve ${i}`, unit: '' }])))
+      setFirst(Math.max(d.rows.indexOf(hdr) + 2, 1))
+    }).catch(e => toast?.(errMsg(e), 'error'))
+  }, [file])  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const ids = Object.keys(cols)
+    const ax = ids.filter(i => cols[i].role === 'axis'), fr = ids.filter(i => cols[i].role === 'fraction')
+    const curves = ids.filter(i => cols[i].role === 'curve').map(i => ({ col: Number(i), name: cols[i].name, unit: cols[i].unit }))
+    onMapping(ax.length === 1 && curves.length ? { first_row: first - 1, x_col: Number(ax[0]), x_unit: xunit, fraction_col: fr.length ? Number(fr[0]) : null, curves } : null)
+  }, [cols, first, xunit])  // eslint-disable-line react-hooks/exhaustive-deps
+  if (!pv) return <div style={{ fontSize: 12, color: 'var(--text3)' }}>Reading the table…</div>
+  const set = (i, p) => setCols(c => ({ ...c, [i]: { ...c[i], ...p } }))
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12 }}>
+      <div style={{ color: 'var(--text3)' }}>Choose what each column is. One volume or time axis, at least one curve.</div>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums' }}>
+          <thead><tr>{Array.from({ length: pv.n_cols }, (_, i) => (
+            <th key={i} style={{ padding: 4, verticalAlign: 'top', textAlign: 'left', minWidth: 110 }}>
+              <select aria-label={`Role of column ${i + 1}`} value={cols[i]?.role || 'ignore'} onChange={e => set(i, { role: e.target.value, name: cols[i]?.name || `Curve ${i}`, unit: cols[i]?.unit || '' })}>
+                <option value="ignore">Ignore</option><option value="axis">Volume / time axis</option><option value="curve">Curve</option><option value="fraction">Fraction names</option>
+              </select>
+              {cols[i]?.role === 'curve' && (<>
+                <input aria-label={`Name of column ${i + 1}`} style={{ width: '100%' }} value={cols[i].name} onChange={e => set(i, { name: e.target.value })} />
+                <input aria-label={`Unit of column ${i + 1}`} style={{ width: '100%' }} placeholder="unit, e.g. mAU" value={cols[i].unit} onChange={e => set(i, { unit: e.target.value })} />
+              </>)}
+              {cols[i]?.role === 'axis' && (
+                <select aria-label="Unit of the axis" value={xunit} onChange={e => setXunit(e.target.value)}><option value="ml">ml</option><option value="min">min</option></select>
+              )}
+            </th>))}</tr></thead>
+          <tbody>{pv.rows.slice(0, 8).map((r, ri) => (
+            <tr key={ri} style={{ color: ri + 1 < first ? 'var(--text4)' : 'var(--text)' }}>{r.map((c, ci) => <td key={ci} style={{ padding: '2px 6px', borderTop: '1px solid var(--border)', whiteSpace: 'nowrap', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis' }}>{c}</td>)}</tr>))}</tbody>
+        </table>
+      </div>
+      <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>First data row
+        <input type="number" min="1" style={{ width: 70 }} value={first} onChange={e => setFirst(Math.max(1, Number(e.target.value) || 1))} />
+        <span style={{ color: 'var(--text3)' }}>of {pv.n_rows}, grey rows are skipped</span>
+      </label>
+    </div>
   )
 }
 
@@ -379,6 +432,8 @@ export function ChromatographyTool({ toast, projectId }) {
   const [edSeq, setEdSeq] = useState('')
   const [protein, setProtein] = useState(null)
   const [overlays, setOverlays] = useState([])
+  const [mapOpen, setMapOpen] = useState(false)
+  const [mapping, setMapping] = useState(null)
   const [runB, setRunB] = useState(null)  // { id, name, data } second run drawn dashed on the same scale
   const [shift, setShift] = useState(0)
   const [showFractions, setShowFractions] = useState(true)
@@ -455,13 +510,14 @@ export function ChromatographyTool({ toast, projectId }) {
     fd.append('file', file)
     fd.append('name', form.name.trim())
     fd.append('protein_seq', form.seq.trim())
+    if (mapOpen && mapping) fd.append('mapping', JSON.stringify(mapping))
     const s = toSettings(mf)
     for (const [k, v] of [['vo_ml', s.vo_ml], ['vt_ml', s.vt_ml], ['column_cv_ml', s.column_cv_ml], ['path_cm', s.path_cm], ['buffer_ph', s.buffer_ph],
       ['technique', s.technique], ['column_id', s.column_id], ['protocol_id', form.protocol]])
       if (v != null && v !== '') fd.append(k, v)
     setBusy(true)
     try {
-      show(await uploadChromRun(projectId, fd)); setOverlays([]); setFile(null); load()
+      show(await uploadChromRun(projectId, fd)); setOverlays([]); setFile(null); setMapOpen(false); setMapping(null); load()
       toast?.('Run analysed', 'success')
     } catch (e) { toast?.(errMsg(e), 'error') }
     setBusy(false)
@@ -511,8 +567,14 @@ export function ChromatographyTool({ toast, projectId }) {
           <strong style={{ fontSize: 13 }}>New run</strong>
           <label className="btn" style={{ cursor: 'pointer' }}>
             <Upload size={14} /> {file ? file.name : 'Choose .res, CSV or Excel file…'}
-            <input type="file" accept=".res,.csv,.txt,.tsv,.xlsx" onChange={e => setFile(e.target.files?.[0] || null)} style={{ display: 'none' }} />
+            <input type="file" accept=".res,.csv,.txt,.tsv,.xlsx" onChange={e => { setFile(e.target.files?.[0] || null); setMapOpen(false); setMapping(null) }} style={{ display: 'none' }} />
           </label>
+          {file && !/\.res$/i.test(file.name) && (
+            <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12 }}>
+              <input type="checkbox" checked={mapOpen} onChange={e => { setMapOpen(e.target.checked); if (!e.target.checked) setMapping(null) }} /> Assign the columns myself
+            </label>
+          )}
+          {file && mapOpen && <ColumnMapper file={file} onMapping={setMapping} toast={toast} />}
           <Field label="Name"><input value={form.name} onChange={e => set('name', e.target.value)} placeholder="e.g. SEC pool 1" /></Field>
           <Field label="Target protein sequence (optional)">
             <textarea value={form.seq} onChange={e => set('seq', e.target.value)} className="input-mono" rows={3} placeholder="FASTA or plain sequence" />
@@ -543,7 +605,7 @@ export function ChromatographyTool({ toast, projectId }) {
               {protocols.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </Field>
-          <button className="btn btn-primary btn-full" disabled={!file || busy} onClick={upload}>
+          <button className="btn btn-primary btn-full" disabled={!file || busy || (mapOpen && !mapping)} onClick={upload}>
             {busy ? <span className="spinner" /> : <Upload size={14} />} Analyse…
           </button>
         </div>

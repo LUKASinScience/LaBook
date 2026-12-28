@@ -10,7 +10,7 @@ from database import _db_for_project
 import protchem
 from labchrom.res import parse_res
 from labchrom.peaktable import parse_peak_table, compare_table
-from labchrom.csv_import import parse_csv, decode_text, xlsx_to_text
+from labchrom.csv_import import parse_csv, decode_text, xlsx_to_text, read_table, parse_mapped
 from labchrom.analysis import analyze, decimate_window, method_for_technique
 from labchrom.pool import pool_stats, window_stats
 from labchrom.protocol import make_fingerprint, compare
@@ -150,15 +150,18 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
                      vo_ml: float | None = Form(None), vt_ml: float | None = Form(None),
                      column_cv_ml: float | None = Form(None), technique: str = Form(""),
                      column_id: str = Form(""), path_cm: float | None = Form(None),
-                     buffer_ph: float | None = Form(None)):
+                     buffer_ph: float | None = Form(None), mapping: str = Form("")):
     db, _ = _db_for_project(pid)
     raw = file.file.read(MAX_UPLOAD + 1)
     if len(raw) > MAX_UPLOAD: raise HTTPException(413, "File too large (max 50 MB)")
     fname = safe_filename(file.filename)
     try:
         low = fname.lower()
-        run = parse_res(raw) if low.endswith(".res") else parse_csv(xlsx_to_text(raw) if low.endswith(".xlsx") else decode_text(raw))
-    except ValueError as e:
+        if mapping:  # columns assigned by the user in the mapping dialog
+            run = parse_mapped(*read_table(raw, fname), json.loads(mapping))
+        else:
+            run = parse_res(raw) if low.endswith(".res") else parse_csv(xlsx_to_text(raw) if low.endswith(".xlsx") else decode_text(raw))
+    except ValueError as e:  # includes bad mapping JSON
         raise HTTPException(422, f"Could not read chromatogram: {e}")
     if not run.get("channels"): raise HTTPException(422, "No data channels found")
     if protein_seq:
@@ -174,7 +177,8 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
                 "column_cv_ml": column_cv_ml, "params": {}, "technique": technique or None,
                 "column_id": column_id or None, "path_cm": path_cm, "calibration": None,
                 "buffer_ph": buffer_ph, "pools": []}
-    analysis = _analyze(run, settings, protein_seq.strip())
+    try: analysis = _analyze(run, settings, protein_seq.strip())
+    except ValueError as e: raise HTTPException(422, f"Could not analyse: {e}")
     comparison = compare(analysis, _j(prot["fingerprint"])) if prot else {}
     cur = db.execute(
         "INSERT INTO chrom_runs (project_id,entry_id,protocol_id,name,source_name,protein_seq,settings,run,analysis,comparison,created_at)"
@@ -204,6 +208,17 @@ def get_run(rid: int, x0: float | None = None, x1: float | None = None):
     out.update(peak_table=pt and compare_table(analysis.get("peaks", []), pt), protein_seq=r["protein_seq"], settings=settings, run=run, analysis=analysis,
                comparison=_j(r["comparison"]), target=_target_info(r["protein_seq"], settings), pools=pools)
     return out
+
+
+@router.post("/api/chrom/table-preview")
+def table_preview(file: UploadFile = File(...)):
+    """First rows of a table file so the user can say which column is which."""
+    raw = file.file.read(MAX_UPLOAD + 1)
+    if len(raw) > MAX_UPLOAD: raise HTTPException(413, "File too large (max 50 MB)")
+    try: rows, comma = read_table(raw, safe_filename(file.filename))
+    except ValueError as e: raise HTTPException(422, f"Could not read table: {e}")
+    width = max(len(r) for r in rows)
+    return {"rows": [r + [""] * (width - len(r)) for r in rows[:30]], "n_cols": width, "n_rows": len(rows), "decimal_comma": comma}
 
 
 @router.post("/api/chrom/runs/{rid}/peak-table")

@@ -7,6 +7,7 @@
 - **UNICORN `.res` file** — only UNICORN 3.10 files are read for now. Other versions are refused with a clear message.
 - **CSV / text export** from UNICORN (tab, semicolon or comma separated; decimal comma works). Columns are found by their header names (UV, Cond, %B, pH, pressure, fractions).
 - **Excel (`.xlsx`)** — the first sheet, laid out like the CSV: a row with the curve names, a row with the units (`ml`, `mAU`, …), then the data. UNICORN text exports in UTF-16 work too.
+- **Any other table:** tick **Assign the columns myself** after choosing a CSV or Excel file. LaBook shows the first rows; you mark the volume or time axis, the curves (with name and unit), the fraction-name column and the first data row.
 - Optional: the target protein sequence, Vo and Vt (or column volume) in ml, and a reference protocol.
 
 Files are limited to 50 MB. The raw series is stored in your LaBook database; nothing leaves your computer.

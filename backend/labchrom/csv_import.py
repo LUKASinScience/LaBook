@@ -141,3 +141,38 @@ def parse_csv(text):
     if not run["channels"]:
         raise ValueError("no curve columns recognised")
     return run
+
+
+def read_table(raw, filename=""):
+    """Bytes of an .xlsx, UTF-16 or UTF-8 table -> (rows of text cells, decimal comma?). Blank lines are dropped."""
+    text = xlsx_to_text(raw) if filename.lower().endswith(".xlsx") else decode_text(raw)
+    delim, rows = _split([l for l in text.replace("\ufeff", "").splitlines() if l.strip()])
+    return rows, delim != ","
+
+
+def parse_mapped(rows, comma_dec, mapping):
+    """Run from a table whose columns the user assigned: mapping = {first_row, x_col, x_unit 'ml'|'min',
+    curves [{col, name, unit}], fraction_col (optional)}. ValueError on anything unusable."""
+    try:
+        first, xc, xu = int(mapping["first_row"]), int(mapping["x_col"]), mapping.get("x_unit", "ml")
+        curves = [(int(c["col"]), str(c["name"]).strip()[:60], str(c.get("unit", "")).strip()[:20]) for c in mapping["curves"]]
+        fc = mapping.get("fraction_col")
+        fc = None if fc in (None, "") else int(fc)
+    except (KeyError, TypeError, ValueError):
+        raise ValueError("the column assignment is incomplete")
+    if xu not in ("ml", "min"): raise ValueError("the volume axis must be ml or min")
+    if not curves or not all(n for _, n, _ in curves): raise ValueError("every curve needs a column and a name")
+    data = rows[max(first, 0):]
+    cell = lambda r, c: r[c] if 0 <= c < len(r) else ""
+    run = {"source_format": "csv", "meta": {"run_name": "", "run_date": "", "instrument": "", "software": "", "method_text": ""},
+           "channels": {}, "fractions": [], "events": []}
+    if xu == "min": run["meta"]["note"] = "time-only export: x_ml holds minutes"
+    for c, name, unit in curves:
+        pts = [(x, y) for x, y in ((_num(cell(r, xc), comma_dec), _num(cell(r, c), comma_dec)) for r in data) if x is not None and y is not None]
+        if len(pts) < 2: raise ValueError(f"column {c + 1} ({name}) has fewer than 2 numeric values below row {first + 1}")
+        run["channels"][name] = {"unit": unit, "x_ml": [p[0] for p in pts], "x_min": [p[0] for p in pts] if xu == "min" else None, "y": [p[1] for p in pts]}
+    if fc is not None:
+        for r in data:
+            t, x = cell(r, fc).strip(), _num(cell(r, xc), comma_dec)
+            if t and x is not None: run["fractions"].append({"name": t, "ml": x, "min": x if xu == "min" else None})
+    return run

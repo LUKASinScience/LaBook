@@ -391,6 +391,11 @@ export const uploadPeakTable = (rid, file) => {
   return fetch(`${API}/chrom/runs/${rid}/peak-table`, { method: 'POST', body: fd })
     .then(async r => { if (!r.ok) throw await apiError(r); return r.json() })
 }
+export const previewTable = (file) => {
+  const fd = new FormData(); fd.append('file', file)
+  return fetch(`${API}/chrom/table-preview`, { method: 'POST', body: fd })
+    .then(async r => { if (!r.ok) throw await apiError(r); return r.json() })
+}
 export const chromWindow = (rid, x0, x1) => req('POST', `/chrom/runs/${rid}/window`, { x0, x1 })
 export const deletePeakTable = (rid) => req('DELETE', `/chrom/runs/${rid}/peak-table`)
 export const reanalyzeChromRun = (rid, settings) => req('POST', `/chrom/runs/${rid}/reanalyze`, settings)

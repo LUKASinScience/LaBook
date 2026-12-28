@@ -164,6 +164,33 @@ def test_smoothing_and_baseline_settings():
     assert c.post(f"/api/chrom/runs/{run['id']}/reanalyze", json={"channel": "UV 280", "params": {"smooth_method": "nope"}}).status_code == 422
 
 
+def test_column_mapping():
+    import io, json
+    from openpyxl import Workbook
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    # a layout the automatic reader cannot place: no unit row, labels in German, minutes and a text column
+    rows = [["Messung 12.3.", "", "", ""], ["Zeit", "Absorption", "Leitfaehigkeit", "Fraktion"]]
+    for i in range(200):
+        t = i * 0.2
+        rows.append([t, 100 * math.exp(-0.5 * ((t - 20) / 1.5) ** 2), 15.5, "A%d" % (i // 40) if i % 40 == 0 else ""])
+    wb = Workbook(); ws = wb.active
+    for r in rows: ws.append(r)
+    buf = io.BytesIO(); wb.save(buf)
+    assert up(pid, buf.getvalue(), fname="odd.xlsx").status_code == 422  # automatic reading fails
+    pv = c.post("/api/chrom/table-preview", files={"file": ("odd.xlsx", buf.getvalue())}).json()
+    assert pv["n_cols"] == 4 and pv["rows"][1][1] == "Absorption" and pv["n_rows"] == 202
+    mp = {"first_row": 2, "x_col": 0, "x_unit": "min", "fraction_col": 3,
+          "curves": [{"col": 1, "name": "UV 280", "unit": "mAU"}, {"col": 2, "name": "Cond", "unit": "mS/cm"}]}
+    r = up(pid, buf.getvalue(), fname="odd.xlsx", mapping=json.dumps(mp))
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert d["run"]["channels"]["Cond"]["unit"] == "mS/cm" and len(d["run"]["fractions"]) == 5
+    assert abs(d["analysis"]["peaks"][0]["apex_ml"] - 20) < 0.3
+    for bad in ({**mp, "curves": []}, {**mp, "x_unit": "h"}, {**mp, "first_row": 199}, {"x_col": 0}):
+        assert up(pid, buf.getvalue(), fname="odd.xlsx", mapping=json.dumps(bad)).status_code == 422
+    assert up(pid, buf.getvalue(), fname="odd.xlsx", mapping="{not json").status_code == 422
+
+
 def test_rejects_bad_input():
     pid = c.get("/api/users/u/projects").json()[0]["id"]
     assert up(pid, b"not a chromatogram at all").status_code == 422
@@ -174,4 +201,4 @@ def test_rejects_bad_input():
 
 
 if __name__ == "__main__":
-    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_integration_window(); test_smoothing_and_baseline_settings(); test_rejects_bad_input(); print("ok")
+    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_integration_window(); test_smoothing_and_baseline_settings(); test_column_mapping(); test_rejects_bad_input(); print("ok")
