@@ -414,33 +414,33 @@ export function ProtocolsPanel({ user, protocols, entries, onSelectEntry, onProt
                   placeholder="Material name — start typing to pick from Inventory" style={{ width:'100%' }}
                   list="protocol-inventory-names" />
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:8 }}>
-                  <div>
-                    <span style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
+                  <div data-lb-field>
+                    <span className="lb-label" style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
                       letterSpacing:'.3px', display:'block', marginBottom:3 }}>Vendor</span>
                     <input value={m.vendor} onChange={e => updateMaterial(i, 'vendor', e.target.value)} style={{ width:'100%' }} />
                   </div>
-                  <div>
-                    <span style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
+                  <div data-lb-field>
+                    <span className="lb-label" style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
                       letterSpacing:'.3px', display:'block', marginBottom:3 }}>Cat #</span>
                     <input className="input-mono" value={m.cat_number} onChange={e => updateMaterial(i, 'cat_number', e.target.value)} style={{ width:'100%' }} />
                   </div>
-                  <div>
-                    <span style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
+                  <div data-lb-field>
+                    <span className="lb-label" style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
                       letterSpacing:'.3px', display:'block', marginBottom:3 }}>Size</span>
                     <input value={m.size} onChange={e => updateMaterial(i, 'size', e.target.value)} style={{ width:'100%' }} />
                   </div>
-                  <div>
-                    <span style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
+                  <div data-lb-field>
+                    <span className="lb-label" style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
                       letterSpacing:'.3px', display:'block', marginBottom:3 }}>Qty</span>
                     <input value={m.quantity} onChange={e => updateMaterial(i, 'quantity', e.target.value)} style={{ width:'100%' }} />
                   </div>
-                  <div>
-                    <span style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
+                  <div data-lb-field>
+                    <span className="lb-label" style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
                       letterSpacing:'.3px', display:'block', marginBottom:3 }}>Storage</span>
                     <input value={m.storage} onChange={e => updateMaterial(i, 'storage', e.target.value)} style={{ width:'100%' }} />
                   </div>
-                  <div>
-                    <span style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
+                  <div data-lb-field>
+                    <span className="lb-label" style={{ fontSize:10, fontWeight:600, color:'var(--text4)', textTransform:'uppercase',
                       letterSpacing:'.3px', display:'block', marginBottom:3 }}>Notes</span>
                     <input value={m.notes} onChange={e => updateMaterial(i, 'notes', e.target.value)} style={{ width:'100%' }} />
                   </div>

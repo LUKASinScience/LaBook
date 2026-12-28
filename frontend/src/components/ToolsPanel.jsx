@@ -422,7 +422,7 @@ function AssistantTool({ toast }) {
       setMessages(m => [...m, { role: 'assistant', text: result.reply, toolCalls: result.tool_calls, pending: result.pending }])
     } catch (e) {
       toast?.(e.message, 'error')
-      setMessages(m => [...m, { role: 'assistant', text: `(error: ${e.message})` }])
+      setMessages(m => [...m, { role: 'assistant', text: `Could not get a reply. ${e.message}` }])
     } finally { setSending(false) }
   }
 

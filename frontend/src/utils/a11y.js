@@ -22,7 +22,7 @@ function markDialogs(root) {
     const t = m.querySelector('.modal-title, .modal-header strong, .modal-header h2, .modal-header h3, .modal-header > span')
     if (t) { if (!t.id) t.id = `lb-t${++uid}`; m.setAttribute('aria-labelledby', t.id) }
     m.dataset.opener = ''  // marker; the opener itself is kept below
-    opener.push(lastOutside)  // what had focus before the dialog opened (an autofocused field would hide it)
+    opener.push(lastOutside && { el: lastOutside, text: lastOutside.textContent?.trim(), tag: lastOutside.tagName })  // what had focus before the dialog opened (an autofocused field would hide it)
     if (!m.contains(document.activeElement)) m.querySelector(CONTROL + ',button')?.focus()
   })
 }
@@ -62,7 +62,15 @@ export function startA11y() {
   let open = 0
   new MutationObserver(() => {
     const n = document.querySelectorAll('.modal[role=dialog]').length
-    if (n < open) { const o = opener.pop(); if (o && document.contains(o) && (!document.activeElement || document.activeElement === document.body)) o.focus() }
+    if (n < open) {
+      const o = opener.pop()
+      // after React has settled: the opener itself, or (if it was re-rendered) the same-looking element
+      if (o) requestAnimationFrame(() => {
+        if (document.activeElement && document.activeElement !== document.body) return
+        const el = document.contains(o.el) ? o.el : o.text && [...document.querySelectorAll(o.tag.toLowerCase())].find(e => e.textContent.trim() === o.text)
+        el?.focus()
+      })
+    }
     open = n
   }).observe(document.body, { childList: true, subtree: true })
 }

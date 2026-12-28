@@ -71,7 +71,7 @@ function PaperModal({ initial, projectId, onSave, onClose }) {
           </div>
           <div className="form-group">
             <label>Methods text (optional)</label>
-            <textarea className="input-mono" value={form.methods_text} onChange={e => set('methods_text', e.target.value)} rows={5} placeholder="Paste the methods section. The assistant can draft a protocol from it." />
+            <textarea className="input-mono" disabled={!loaded} value={form.methods_text} onChange={e => set('methods_text', e.target.value)} rows={5} placeholder={loaded ? 'Paste the methods section. The assistant can draft a protocol from it.' : 'Loading…'} />
           </div>
         </div>
         <div className="modal-footer">

@@ -1,8 +1,9 @@
 import { localDate } from '../utils/constants.js'
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useDialog } from '../utils/useDialog.js'
 import { X, Check, Circle } from 'lucide-react'
-import { LAB_PEOPLE, templateActivities } from '../utils/constants.js'
+import { templateActivities } from '../utils/constants.js'
+import { getUsers } from '../utils/api.js'
 import { EXPERIMENT_TEMPLATES } from '../disciplines/index.js'
 
 const today = () => localDate()
@@ -10,6 +11,8 @@ const today = () => localDate()
 export function EntryEditorModal({ initial, papers = [], onSave, onClose }) {
   const dlg = useRef()
   useDialog(dlg, onClose)
+  const [people, setPeople] = useState([])  // the users of this installation
+  useEffect(() => { getUsers().then(u => setPeople(u.map(x => x.name))).catch(() => {}) }, [])
   const [form, setForm] = useState({
     title: initial?.title || '',
     entry_date: initial?.entry_date || today(),
@@ -88,7 +91,7 @@ export function EntryEditorModal({ initial, papers = [], onSave, onClose }) {
           <div className="form-group">
             <label>People</label>
             <div className="people-chips" style={{ marginBottom: 6 }}>
-              {LAB_PEOPLE.map(p => (
+              {people.map(p => (
                 <div key={p} className={`people-chip ${selectedPeople.includes(p) ? 'selected' : ''}`}
                   onClick={() => togglePerson(p)}>{p}</div>
               ))}

@@ -154,7 +154,7 @@ function ColumnMapper({ file, onMapping, toast }) {
         <table style={{ borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums' }}>
           <thead><tr>{Array.from({ length: pv.n_cols }, (_, i) => (
             <th key={i} style={{ padding: 4, verticalAlign: 'top', textAlign: 'left', minWidth: 110 }}>
-              <select aria-label={`Role of column ${i + 1}`} value={cols[i]?.role || 'ignore'} onChange={e => set(i, { role: e.target.value, name: cols[i]?.name || `Curve ${i}`, unit: cols[i]?.unit || '' })}>
+              <select className="lb-select" aria-label={`Role of column ${i + 1}`} value={cols[i]?.role || 'ignore'} onChange={e => set(i, { role: e.target.value, name: cols[i]?.name || `Curve ${i}`, unit: cols[i]?.unit || '' })}>
                 <option value="ignore">Ignore</option><option value="axis">Volume / time axis</option><option value="curve">Curve</option><option value="fraction">Fraction names</option>
               </select>
               {cols[i]?.role === 'curve' && (<>

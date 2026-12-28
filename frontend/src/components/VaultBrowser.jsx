@@ -143,7 +143,7 @@ export function VaultBrowser({ project, entries, dataDir, onClose, toast }) {
         <div className="modal-header">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <FolderTree size={16} />
-            <span>Storage & Files</span>
+            <span className="modal-title">Storage & Files</span>
           </div>
           <button aria-label="Close" onClick={onClose} className="btn btn-ghost btn-sm"><X size={14} /></button>
         </div>

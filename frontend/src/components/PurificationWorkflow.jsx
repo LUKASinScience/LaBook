@@ -165,7 +165,7 @@ export function PurificationWorkflow({ toast, projectId, onProtocolsChange }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}>
         <strong style={{ fontSize: 13 }}>Purification workflow</strong>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, minWidth: 0, maxWidth: '100%' }}>
-          <select aria-label="Open workflow" style={{ maxWidth: '100%', minWidth: 0 }} value={wf?.id || ''} onChange={e => open(e.target.value)}>
+          <select className="lb-select" aria-label="Open workflow" style={{ maxWidth: '100%', minWidth: 0 }} value={wf?.id || ''} onChange={e => open(e.target.value)}>
             <option value="">{list.length ? 'Open workflow…' : 'No workflows yet'}</option>
             {list.map(w => <option key={w.id} value={w.id}>{w.name} · {entryName(w.entry_id)}</option>)}
           </select>
