@@ -141,6 +141,18 @@ def test_peak_table_second_opinion():
     assert c.delete(f"/api/chrom/runs/{run['id']}/peak-table").json()["peak_table"] is None
 
 
+def test_integration_window():
+    pid = c.get("/api/users/u/projects").json()[0]["id"]
+    run = up(pid, csv(), name="Win run", protein_seq="MKTAYIAKQRQISFVKSHFSRQ", path_cm="0.2").json()
+    w = c.post(f"/api/chrom/runs/{run['id']}/window", json={"x0": 13, "x1": 17}).json()
+    assert abs(w["apex_ml"] - 15) < 0.15 and abs(w["height"] - 100) < 2 and abs(w["fwhm_ml"] - 1.18) < 0.15
+    assert abs(w["area"] - 100 * 0.5 * math.sqrt(2 * math.pi)) < 4 and w["mass_mg"] > 0  # mass needs MW, eps and path length
+    nomass = c.post(f"/api/chrom/runs/{run['id']}/window", json={"x0": 13, "x1": 17}).json()
+    assert nomass["volume_ml"] == 4
+    assert c.post(f"/api/chrom/runs/{run['id']}/window", json={"x0": 17, "x1": 13}).status_code == 422
+    assert c.post(f"/api/chrom/runs/{run['id']}/window", json={"x0": 500, "x1": 600}).status_code == 422
+
+
 def test_rejects_bad_input():
     pid = c.get("/api/users/u/projects").json()[0]["id"]
     assert up(pid, b"not a chromatogram at all").status_code == 422
@@ -151,4 +163,4 @@ def test_rejects_bad_input():
 
 
 if __name__ == "__main__":
-    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_rejects_bad_input(); print("ok")
+    test_flow(); test_column_type_zoom_and_columns(); test_sequence_charge_and_pools(); test_sample_res_if_available(); test_upload_excel_and_utf16(); test_peak_table_second_opinion(); test_integration_window(); test_rejects_bad_input(); print("ok")

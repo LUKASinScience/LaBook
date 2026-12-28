@@ -2,7 +2,7 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Upload, Trash2, FileText, Save, ZoomIn } from 'lucide-react'
 import {
-  uploadPeakTable, deletePeakTable, getChromRuns, getChromRun, uploadChromRun, reanalyzeChromRun, compareChromRun, deleteChromRun,
+  uploadPeakTable, deletePeakTable, chromWindow, getChromRuns, getChromRun, uploadChromRun, reanalyzeChromRun, compareChromRun, deleteChromRun,
   getChromProtocols, createChromProtocol, deleteChromProtocol, chromProtein, getChromColumns,
   saveChromPools, previewChromPool,
 } from '../utils/api.js'
@@ -105,6 +105,52 @@ function ChargeCurve({ curve, pi, ph }) {
       <text x={W - R} y={H - 8} fontSize="9" fill="var(--text3)" textAnchor="end">pH</text>
     </svg>
   )
+}
+
+// A260/A280 over the volume as an extra curve, from the two UV channels when the run has both
+function withRatio(run) {
+  const find = k => Object.entries(run.channels).find(([n, c]) => n.includes(k) && /uv/i.test(n) && c.x_ml.length > 1)
+  const a = find('260'), b = find('280')
+  if (!a || !b || run.channels['A260/A280']) return run
+  const at = (c, x) => {  // linear interpolation on a sorted x grid
+    let lo = 0, hi = c.x_ml.length - 1
+    if (x < c.x_ml[0] || x > c.x_ml[hi]) return null
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c.x_ml[m] <= x) lo = m; else hi = m }
+    const t = (x - c.x_ml[lo]) / ((c.x_ml[hi] - c.x_ml[lo]) || 1)
+    return c.y[lo] + t * (c.y[hi] - c.y[lo])
+  }
+  const x_ml = [], y = []
+  b[1].x_ml.forEach((x, i) => { const v = at(a[1], x); if (v != null && b[1].y[i] >= 5) { x_ml.push(x); y.push(v / b[1].y[i]) } })  // below 5 mAU the ratio is noise
+  return x_ml.length > 1 ? { ...run, channels: { ...run.channels, 'A260/A280': { unit: '', x_ml, x_min: null, y } } } : run
+}
+
+// Export the chart as SVG/PNG (colours resolved, white background) or the curves as CSV
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
+}
+function chartSvgText() {
+  const svg = document.querySelector('svg[aria-label$="chromatogram"]')
+  if (!svg) return null
+  const cs = getComputedStyle(document.documentElement)
+  const txt = new XMLSerializer().serializeToString(svg).replace(/var\((--[\w-]+)\)/g, (_, v) => cs.getPropertyValue(v).trim() || '#333')
+  return txt.replace('<svg ', '<svg style="background:#fff;font-family:sans-serif" ')
+}
+function exportChart(kind, name) {
+  const txt = chartSvgText(); if (!txt) return
+  if (kind === 'svg') return download(`${name}.svg`, new Blob([txt], { type: 'image/svg+xml' }))
+  const img = new Image(), vb = txt.match(/viewBox="0 0 (\d+) (\d+)"/), w = Number(vb[1]) * 2, h = Number(vb[2]) * 2
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h)
+    cv.toBlob(b => download(`${name}.png`, b))
+  }
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt)
+}
+function exportCsv(run, name) {
+  // shortcut: the curves as shown (at most 3000 points each), not the full-resolution raw data
+  const rows = [['channel', 'unit', 'ml', 'value']]
+  for (const [n, c] of Object.entries(run.channels)) c.x_ml.forEach((x, i) => rows.push([`"${n}"`, c.unit || '', x, c.y[i]]))
+  download(`${name}.csv`, new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }))
 }
 
 function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, sel, pools, onToggle }) {
@@ -229,6 +275,35 @@ function PeakTableCard({ run, onRun, toast }) {
             </div>
           ))}
           {pt.only_own.map((o, i) => <div key={i} style={{ color: 'var(--amber)' }}>Peak at {fmt(o.apex_ml)} ml: {o.alerts[0]}</div>)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Hand-picked integration window; starts from the zoomed range
+function WindowCard({ run, view, toast }) {
+  const [x, setX] = useState({ a: '', b: '' })
+  const [res, setRes] = useState(null)
+  useEffect(() => { if (view) setX({ a: view.x0.toFixed(2), b: view.x1.toFixed(2) }) }, [view])
+  useEffect(() => { setRes(null) }, [run.id])
+  const go = () => chromWindow(run.id, Number(x.a), Number(x.b)).then(setRes).catch(e => { setRes(null); toast?.(errMsg(e), 'error') })
+  return (
+    <div className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <strong style={{ fontSize: 13 }}>Integration window</strong>
+      <div style={{ fontSize: 12, color: 'var(--text3)' }}>Area above the straight line between the window ends. Drag on the chart to zoom, the range is taken over.</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' }}>
+        <div className="form-group"><label>Start (ml)</label><input aria-label="Window start (ml)" type="number" step="any" style={{ width: 90 }} value={x.a} onChange={e => setX({ ...x, a: e.target.value })} /></div>
+        <div className="form-group"><label>End (ml)</label><input aria-label="Window end (ml)" type="number" step="any" style={{ width: 90 }} value={x.b} onChange={e => setX({ ...x, b: e.target.value })} /></div>
+        <button className="btn btn-sm btn-primary" disabled={x.a === '' || x.b === ''} onClick={go}>Integrate</button>
+      </div>
+      {res && (
+        <div style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', display: 'flex', flexWrap: 'wrap', gap: '2px 16px' }}>
+          <span>Area {fmt(res.area)} {res.unit}·ml</span><span>Apex {fmt(res.apex_ml)} ml</span><span>Height {fmt(res.height)} {res.unit}</span>
+          <span>FWHM {fmt(res.fwhm_ml)} ml</span><span>Volume {fmt(res.volume_ml)} ml</span>
+          {res.a260_a280 != null && <span>A260/A280 {fmt(res.a260_a280)}</span>}
+          {res.mass_mg != null && <span>Protein {fmt(res.mass_mg)} mg ({fmt(res.conc_mg_ml)} mg/ml)</span>}
+          {res.warnings.map((w, i) => <span key={i} style={{ color: 'var(--text3)', flexBasis: '100%' }}>{w}</span>)}
         </div>
       )}
     </div>
@@ -403,7 +478,8 @@ export function ChromatographyTool({ toast, projectId }) {
   if (!projectId) return <div className="card" style={{ padding: 16, color: 'var(--text3)' }}>Open a project to analyse chromatograms.</div>
 
   const a = run?.analysis, cmp = run?.comparison
-  const others = run ? Object.keys(run.run.channels).filter(n => n !== run.settings.channel) : []
+  const rrun = run ? withRatio(run.run) : null
+  const others = run ? Object.keys(rrun.channels).filter(n => n !== run.settings.channel) : []
   const has = k => a?.peaks?.some(p => p[k] != null)
   const steps = protein?.strategy?.steps || []
 
@@ -413,7 +489,7 @@ export function ChromatographyTool({ toast, projectId }) {
         <div className="card chrom-form" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <strong style={{ fontSize: 13 }}>New run</strong>
           <label className="btn" style={{ cursor: 'pointer' }}>
-            <Upload size={14} /> {file ? file.name : 'Choose .res or CSV export…'}
+            <Upload size={14} /> {file ? file.name : 'Choose .res, CSV or Excel file…'}
             <input type="file" accept=".res,.csv,.txt,.tsv,.xlsx" onChange={e => setFile(e.target.files?.[0] || null)} style={{ display: 'none' }} />
           </label>
           <Field label="Name"><input value={form.name} onChange={e => set('name', e.target.value)} placeholder="e.g. SEC pool 1" /></Field>
@@ -491,11 +567,16 @@ export function ChromatographyTool({ toast, projectId }) {
                   <button className="btn btn-danger btn-sm" onClick={remove}><Trash2 size={12} /> Delete…</button>
                 </div>
               </div>
-              <Chart run={run.run} analysis={a} channel={run.settings.channel} overlays={overlays} view={view}
+              <Chart run={rrun} analysis={a} channel={run.settings.channel} overlays={overlays} view={view}
                 onZoom={zoomTo} showFractions={showFractions} sel={sel} pools={run.pools || []} onToggle={toggle} />
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, marginTop: 6, alignItems: 'center' }}>
                 <span style={{ color: 'var(--text3)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ZoomIn size={12} /> Drag on the chart to zoom, double-click to reset</span>
                 {view && <button className="btn btn-xs" onClick={() => zoomTo(null)}>Reset zoom</button>}
+                <span style={{ display: 'inline-flex', gap: 4 }}>
+                  <button className="btn btn-xs" onClick={() => exportChart('png', run.name)}>PNG</button>
+                  <button className="btn btn-xs" onClick={() => exportChart('svg', run.name)}>SVG</button>
+                  <button className="btn btn-xs" onClick={() => exportCsv(rrun, run.name)}>CSV</button>
+                </span>
                 <label style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
                   <input type="checkbox" checked={showFractions} onChange={e => setShowFractions(e.target.checked)} /> Fractions
                 </label>
@@ -577,6 +658,8 @@ export function ChromatographyTool({ toast, projectId }) {
             )}
 
             <MethodReport report={a.method_report} />
+
+            <WindowCard run={run} view={view} toast={toast} />
 
             <PeakTableCard run={run} onRun={r => { setRun(r) }} toast={toast} />
 

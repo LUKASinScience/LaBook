@@ -7,6 +7,10 @@
 - Purification workflow: tests after every step (SDS-PAGE, Western blot, DLS, melting curve) with limits, results and attached files, plus release tests (activity, sterility, endotoxin) on the last step
 - Reference purification: a finished workflow can be the reference; new workflows start from it, each run is compared with the reference run, and a deviation opens the matching test
 - A workflow can be saved as a protocol (Wet lab → Protocols) and exported from there as PDF or Markdown
+- A protocol saved from a workflow can be the reference for new workflows, independent of the original runs
+- Chromatography: runs load from Excel (`.xlsx`) and UTF-16 text exports; optional peak table from the instrument software is compared with LaBook's own peaks; hand-picked integration window; A260/A280 curve; PNG, SVG and CSV export
+- Fix: a broad noisy peak was reported as several peaks
+- Fix: a signed-off entry showed "database busy" instead of "entry is locked"; activity fields in the Markdown export
 - Skipping a test needs a reason, stored with name and time; attached files are checked against their upload hash
 
 ## v0.7.0

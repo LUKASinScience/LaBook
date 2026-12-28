@@ -475,6 +475,10 @@ class ChromSettings(BaseModel):
 class ChromPools(BaseModel):
     pools: list[dict] = []
 
+class ChromWindow(BaseModel):
+    x0: float
+    x1: float
+
 class ChromPoolPreview(BaseModel):
     fractions: list[int]
 

@@ -6,6 +6,7 @@
 
 - **UNICORN `.res` file** — only UNICORN 3.10 files are read for now. Other versions are refused with a clear message.
 - **CSV / text export** from UNICORN (tab, semicolon or comma separated; decimal comma works). Columns are found by their header names (UV, Cond, %B, pH, pressure, fractions).
+- **Excel (`.xlsx`)** — the first sheet, laid out like the CSV: a row with the curve names, a row with the units (`ml`, `mAU`, …), then the data. UNICORN text exports in UTF-16 work too.
 - Optional: the target protein sequence, Vo and Vt (or column volume) in ml, and a reference protocol.
 
 Files are limited to 50 MB. The raw series is stored in your LaBook database; nothing leaves your computer.
@@ -17,6 +18,13 @@ Files are limited to 50 MB. The raw series is stored in your LaBook database; no
 - Resolution between neighbouring peaks, and the aggregate share when Vo is known.
 
 All thresholds are standard chromatography conventions. Check them against your column and instrument handbook before relying on a pass or fail.
+
+## Peak table, integration window, export
+
+- **Peak table from the instrument software:** add an exported table (text or Excel with Retention and Area or Height) to a run. LaBook matches each peak by retention and flags a difference above 10 % in area or height, which usually means a different baseline or different peak limits, and peaks found on one side only. LaBook's own detection stays the basis for the reference comparison, so runs are always judged the same way.
+- **Integration window:** type a start and end in ml, or zoom first and the range is taken over. You get area above the straight line between the ends, apex, height, FWHM, A260/A280 and, with sequence and UV path, the protein mass.
+- **A260/A280 curve:** tick it under the chart when the run has both UV channels (shown where A280 is above 5 mAU).
+- **Export:** PNG and SVG of the chart, and the curves as CSV (up to 3000 points per curve, as shown).
 
 ## Protein link
 

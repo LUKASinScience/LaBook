@@ -12,7 +12,7 @@ from labchrom.res import parse_res
 from labchrom.peaktable import parse_peak_table, compare_table
 from labchrom.csv_import import parse_csv, decode_text, xlsx_to_text
 from labchrom.analysis import analyze, decimate_window, method_for_technique
-from labchrom.pool import pool_stats
+from labchrom.pool import pool_stats, window_stats
 from labchrom.protocol import make_fingerprint, compare
 
 router = APIRouter()
@@ -230,6 +230,16 @@ def delete_peak_table(rid: int):
     settings.pop("peak_table", None)
     db.execute("UPDATE chrom_runs SET settings=? WHERE id=?", (json.dumps(settings), rid)); db.commit()
     return get_run(rid)
+
+
+@router.post("/api/chrom/runs/{rid}/window")
+def window(rid: int, body: ChromWindow):
+    """Hand-picked integration window (area, apex, FWHM, mass); not stored, the view recalculates it."""
+    db, _ = _db_for("chrom_runs", rid)
+    r = db.execute("SELECT * FROM chrom_runs WHERE id=?", (rid,)).fetchone()
+    settings = _j(r["settings"])
+    try: return window_stats(_j(r["run"]), _j(r["analysis"]), body.x0, body.x1, _target(r["protein_seq"], settings), settings.get("path_cm"))
+    except (ValueError, KeyError) as e: raise HTTPException(422, f"Could not integrate: {e}")
 
 
 @router.post("/api/chrom/runs/{rid}/reanalyze")

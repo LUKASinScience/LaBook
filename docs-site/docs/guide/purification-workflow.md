@@ -8,6 +8,7 @@ A purification rarely ends with a chromatogram. The **purification workflow** ke
 - **Steps:** capture, intermediate, polishing. Each step links a chromatography run and a pool, so volume, protein, yield and enrichment fill the **purification table** by themselves.
 - **Tests per step:** SDS-PAGE, Western blot, DLS, melting curve, or *Other*. Enter a result, attach the gel image or instrument export, and give the test a lower and upper limit. With limits, the value decides *passed* or *failed*; without limits you pick the verdict yourself.
 - **Release tests:** activity, sterility and endotoxin belong to the finished material. On the last step they appear in their own **Release tests** block.
+- **Reference protocol:** a workflow saved as a protocol (**Save as protocol**) can also be the reference, even after the original workflow and its runs are deleted: the protocol keeps the steps, tests and a frozen fingerprint of each run. Pick it under **Start from reference**.
 - **Reference purification:** mark a finished workflow with **Use as reference**. New workflows can start from it: the steps, columns, buffers and test limits are copied (without results), and every run you link is compared with the run of the matching reference step.
 - **Early warning:** if a run deviates, the step shows the reasons in plain words and LaBook opens a test for you:
 
