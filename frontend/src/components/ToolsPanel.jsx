@@ -465,7 +465,7 @@ function AssistantTool({ toast }) {
       <div style={{ flex: 1, overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {messages.length === 0 && (
           <div style={{ fontSize: 12, color: 'var(--text4)', fontStyle: 'italic' }}>
-            Ask it to create an experiment, search protocols, or just help write/improve some text.
+            Ask it to look up entries, papers, samples or the inventory, explain a chromatography or purification deviation, write a methods section, or draft a protocol from a method text you paste in. It only proposes changes; you confirm each one.
           </div>
         )}
         {messages.map((m, i) => (
