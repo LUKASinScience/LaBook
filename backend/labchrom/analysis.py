@@ -7,6 +7,7 @@ import re
 # Defaults are standard chromatography conventions (USP tailing, Kav, 5.54 plate formula, Rs=1.18*dV/(w1+w2)).
 # Verify thresholds against the instrument handbook (the Cytiva handbook could not be retrieved).
 DEFAULT_PARAMS = {
+    "smooth_method": "savgol",    # savgol, mean, median or gauss
     "smooth_window": None,        # odd points for Savitzky-Golay (quadratic); None = auto from n
     "baseline": "linear",         # "linear" (edge medians) or "min" (block-minimum envelope)
     "baseline_edge_frac": 0.02,
@@ -61,6 +62,23 @@ def _sg(y, w):
             j = i + k - m
             s += ck * y[0 if j < 0 else n - 1 if j >= n else j]
         out.append(s)
+    return out
+
+
+def _smooth(y, w, method):
+    """Smoothing for peak detection: savgol (default, keeps peak height), mean, median (removes spikes) or gauss."""
+    if method in (None, "savgol"):
+        return _sg(y, w)
+    if method not in ("mean", "median", "gauss"):
+        raise ValueError("unknown smoothing method %r" % (method,))
+    if w < 3 or len(y) < w:
+        return list(y)
+    m, n = (w - 1) // 2, len(y)
+    k = [math.exp(-0.5 * (i / (m / 3.0)) ** 2) for i in range(-m, m + 1)] if method == "gauss" else None
+    out = []
+    for i in range(n):
+        win = [y[min(max(i + j, 0), n - 1)] for j in range(-m, m + 1)]  # edges repeat the end value, as in _sg
+        out.append(_median(win) if method == "median" else sum(a * b for a, b in zip(win, k)) / sum(k) if k else sum(win) / w)
     return out
 
 
@@ -175,7 +193,7 @@ def analyze(run, channel="UV", vo_ml=None, vt_ml=None, column_cv_ml=None, params
     w += 1 - w % 2
     bl, binfo = _baseline(x, y, P["baseline"], P["baseline_edge_frac"], P["baseline_blocks"])
     yc = [a - b for a, b in zip(y, bl)]
-    s = _sg(yc, w)
+    s = _smooth(yc, w, P["smooth_method"])
     d = [yc[i + 1] - yc[i] for i in range(n - 1)]
     md = _median(d)
     sigma = 1.4826 * _median([abs(v - md) for v in d]) / math.sqrt(2)

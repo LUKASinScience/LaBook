@@ -59,6 +59,19 @@ def test_noisy_flat_top_is_one_peak():
     assert two["summary"]["n_peaks"] == 2
 
 
+def test_smoothing_methods():
+    # one-point spike on a clean peak: the median filter removes it, all methods keep the real peak
+    x = xs()
+    y = gauss(x, 15, 0.5, 100)
+    y[600] += 60
+    base = {m: analyze(run_of(x, y), params={"smooth_method": m, "smooth_window": 9}) for m in ("savgol", "mean", "median", "gauss")}
+    for m, a in base.items():
+        assert abs(a["peaks"][max(range(len(a["peaks"])), key=lambda i: a["peaks"][i]["height"])]["apex_ml"] - 15) < 0.2, m
+    assert base["median"]["summary"]["n_peaks"] == 1
+    try: analyze(run_of(x, y), params={"smooth_method": "nope"}); raise AssertionError("unknown method accepted")
+    except ValueError: pass
+
+
 def test_tailing():
     x = xs()
     g = gauss(x, 12, 0.4, 100)

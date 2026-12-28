@@ -16,16 +16,16 @@ const errMsg = e => { try { return JSON.parse(e.message).detail } catch { return
 const fracRange = n => (!n || n.length === 0 ? '–' : n.length === 1 ? n[0] : `${n[0]}–${n[n.length - 1]}`)
 
 const POOL_COLORS = ['var(--green)', 'var(--purple)', 'var(--amber)', 'var(--red)']
-const EMPTY = { technique: '', columnId: '', cv: '', vo: '', vt: '', path: '', ph: '', slope: '', intercept: '', smooth: '', baseline: 'linear' }
+const EMPTY = { technique: '', columnId: '', cv: '', vo: '', vt: '', path: '', ph: '', slope: '', intercept: '', smooth: '', smoothMethod: 'savgol', baseline: 'linear' }
 const fromSettings = s => ({
   technique: s.technique || '', columnId: s.column_id || '', cv: s.column_cv_ml ?? '', vo: s.vo_ml ?? '',
   vt: s.vt_ml ?? '', path: s.path_cm ?? '', ph: s.buffer_ph ?? '', slope: s.calibration?.slope ?? '', intercept: s.calibration?.intercept ?? '',
-  smooth: s.params?.smooth_window ?? '', baseline: s.params?.baseline || 'linear', _p: s.params || {},
+  smooth: s.params?.smooth_window ?? '', smoothMethod: s.params?.smooth_method || 'savgol', baseline: s.params?.baseline || 'linear', _p: s.params || {},
 })
 const toSettings = v => ({
   technique: v.technique || null, column_id: v.columnId || null, column_cv_ml: num(v.cv), vo_ml: num(v.vo),
   vt_ml: num(v.vt), path_cm: num(v.path), buffer_ph: num(v.ph),
-  params: { ...(v._p || {}), smooth_window: num(v.smooth), baseline: v.baseline || 'linear' },
+  params: { ...(v._p || {}), smooth_window: num(v.smooth), smooth_method: v.smoothMethod || 'savgol', baseline: v.baseline || 'linear' },
   calibration: v.technique === 'SEC' && num(v.slope) != null && num(v.intercept) != null
     ? { slope: num(v.slope), intercept: num(v.intercept) } : null,
 })
@@ -79,6 +79,8 @@ function MethodFields({ v, set, cols }) {
       </div>
       {v._p && (  // only when editing a loaded run: both settings change the peak detection
         <div className="form-grid">
+          <Field label="Smoothing" hint="Savitzky-Golay keeps peak heights; median removes spikes"><select value={v.smoothMethod} onChange={e => patch({ smoothMethod: e.target.value })}>
+            <option value="savgol">Savitzky-Golay</option><option value="mean">Moving average</option><option value="median">Median</option><option value="gauss">Gaussian</option></select></Field>
           <Field label="Smoothing window (points)" hint="odd, 5 or more; empty = automatic. Used for peak detection, the drawn curve stays raw."><input type="number" step="2" min="5" value={v.smooth} onChange={e => patch({ smooth: e.target.value })} /></Field>
           <Field label="Baseline" hint="straight line from the run edges, or following the lowest values"><select value={v.baseline} onChange={e => patch({ baseline: e.target.value })}>
             <option value="linear">Straight line</option><option value="min">Lowest values</option></select></Field>

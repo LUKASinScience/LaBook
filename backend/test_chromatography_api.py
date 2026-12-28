@@ -159,6 +159,9 @@ def test_smoothing_and_baseline_settings():
     r = c.post(f"/api/chrom/runs/{run['id']}/reanalyze", json={"channel": "UV 280", "params": {"smooth_window": 21, "baseline": "min"}})
     assert r.status_code == 200 and r.json()["settings"]["params"] == {"smooth_window": 21, "baseline": "min"}
     assert len(r.json()["analysis"]["peaks"]) >= 2
+    g = c.post(f"/api/chrom/runs/{run['id']}/reanalyze", json={"channel": "UV 280", "params": {"smooth_method": "median"}})
+    assert g.status_code == 200 and g.json()["settings"]["params"]["smooth_method"] == "median"
+    assert c.post(f"/api/chrom/runs/{run['id']}/reanalyze", json={"channel": "UV 280", "params": {"smooth_method": "nope"}}).status_code == 422
 
 
 def test_rejects_bad_input():

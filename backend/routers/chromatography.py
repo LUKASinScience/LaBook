@@ -255,7 +255,8 @@ def reanalyze(rid: int, body: ChromSettings):
     if seq:
         try: protchem.clean_sequence(seq)
         except ValueError as e: raise HTTPException(400, str(e))
-    analysis = _analyze(run, settings, seq)
+    try: analysis = _analyze(run, settings, seq)
+    except ValueError as e: raise HTTPException(422, f"Could not analyse: {e}")
     comparison = {}
     if r["protocol_id"]:
         p = db.execute("SELECT fingerprint FROM chrom_protocols WHERE id=?", (r["protocol_id"],)).fetchone()

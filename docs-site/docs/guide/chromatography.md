@@ -25,7 +25,7 @@ All thresholds are standard chromatography conventions. Check them against your 
 - **Integration window:** type a start and end in ml, or zoom first and the range is taken over. You get area above the straight line between the ends, apex, height, FWHM, A260/A280 and, with sequence and UV path, the protein mass.
 - **A260/A280 curve:** tick it under the chart when the run has both UV channels (shown where A280 is above 5 mAU).
 - **Compare with another run:** pick a second run under the chart. It is drawn dashed on the same scale. Shift it along the volume by hand, or **Align tallest peaks**. With an integration window, the area of run B over the same (shifted) window and the B/A ratio are shown.
-- **Smoothing and baseline:** under *Column and analysis settings* of a loaded run, set the smoothing window (odd number of points, empty is automatic) and the baseline (straight line from the run edges, or following the lowest values). Both change the peak detection and areas; the drawn curve stays raw. Use them when LaBook's areas differ from the instrument software's peak table.
+- **Smoothing and baseline:** under *Column and analysis settings* of a loaded run, choose the smoothing (Savitzky-Golay keeps peak heights, moving average, median removes single-point spikes, Gaussian), set the window (odd number of points, empty is automatic) and the baseline (straight line from the run edges, or following the lowest values). Both change the peak detection and areas; the drawn curve stays raw. Use them when LaBook's areas differ from the instrument software's peak table.
 - **Export:** PNG and SVG of the chart, and the curves as CSV (up to 3000 points per curve, as shown).
 
 ## Protein link
