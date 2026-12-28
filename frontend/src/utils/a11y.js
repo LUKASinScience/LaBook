@@ -17,11 +17,12 @@ function linkLabels(root) {
 }
 
 function markDialogs(root) {
-  root.querySelectorAll('.modal:not([role])').forEach(m => {
-    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true')
+  root.querySelectorAll('.modal:not([data-lb-dlg])').forEach(m => {  // also dialogs that set their own role
+    m.dataset.lbDlg = '1'
+    if (!m.hasAttribute('role')) m.setAttribute('role', 'dialog')
+    if (!m.hasAttribute('aria-modal')) m.setAttribute('aria-modal', 'true')
     const t = m.querySelector('.modal-title, .modal-header strong, .modal-header h2, .modal-header h3, .modal-header > span')
-    if (t) { if (!t.id) t.id = `lb-t${++uid}`; m.setAttribute('aria-labelledby', t.id) }
-    m.dataset.opener = ''  // marker; the opener itself is kept below
+    if (t && !m.hasAttribute('aria-labelledby') && !m.hasAttribute('aria-label')) { if (!t.id) t.id = `lb-t${++uid}`; m.setAttribute('aria-labelledby', t.id) }
     opener.push(lastOutside && { el: lastOutside, text: lastOutside.textContent?.trim(), tag: lastOutside.tagName })  // what had focus before the dialog opened (an autofocused field would hide it)
     if (!m.contains(document.activeElement)) m.querySelector(CONTROL + ',button')?.focus()
   })

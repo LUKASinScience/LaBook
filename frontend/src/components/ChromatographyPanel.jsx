@@ -158,11 +158,11 @@ function ColumnMapper({ file, onMapping, toast }) {
                 <option value="ignore">Ignore</option><option value="axis">Volume / time axis</option><option value="curve">Curve</option><option value="fraction">Fraction names</option>
               </select>
               {cols[i]?.role === 'curve' && (<>
-                <input aria-label={`Name of column ${i + 1}`} style={{ width: '100%' }} value={cols[i].name} onChange={e => set(i, { name: e.target.value })} />
-                <input aria-label={`Unit of column ${i + 1}`} style={{ width: '100%' }} placeholder="unit, e.g. mAU" value={cols[i].unit} onChange={e => set(i, { unit: e.target.value })} />
+                <input className="lb-select" aria-label={`Name of column ${i + 1}`} style={{ width: '100%' }} value={cols[i].name} onChange={e => set(i, { name: e.target.value })} />
+                <input className="lb-select" aria-label={`Unit of column ${i + 1}`} style={{ width: '100%' }} placeholder="unit, e.g. mAU" value={cols[i].unit} onChange={e => set(i, { unit: e.target.value })} />
               </>)}
               {cols[i]?.role === 'axis' && (
-                <select aria-label="Unit of the axis" value={xunit} onChange={e => setXunit(e.target.value)}><option value="ml">ml</option><option value="min">min</option></select>
+                <select className="lb-select" aria-label="Unit of the axis" value={xunit} onChange={e => setXunit(e.target.value)}><option value="ml">ml</option><option value="min">min</option></select>
               )}
             </th>))}</tr></thead>
           <tbody>{pv.rows.slice(0, 8).map((r, ri) => (
@@ -170,7 +170,7 @@ function ColumnMapper({ file, onMapping, toast }) {
         </table>
       </div>
       <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>First data row
-        <input type="number" min="1" style={{ width: 70 }} value={first} onChange={e => setFirst(Math.max(1, Number(e.target.value) || 1))} />
+        <input className="lb-select" type="number" min="1" style={{ width: 70 }} value={first} onChange={e => setFirst(Math.max(1, Number(e.target.value) || 1))} />
         <span style={{ color: 'var(--text3)' }}>of {pv.n_rows}, grey rows are skipped</span>
       </label>
     </div>
@@ -661,7 +661,7 @@ export function ChromatographyTool({ toast, projectId }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                 <strong style={{ fontSize: 14 }}>{run.name}{run.settings.technique && cols ? ` · ${cols.techniques[run.settings.technique] || ''}` : ''}</strong>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <select aria-label="Channel" value={run.settings.channel} onChange={e => reanalyze({ channel: e.target.value })}>
+                  <select className="lb-select" aria-label="Channel" value={run.settings.channel} onChange={e => reanalyze({ channel: e.target.value })}>
                     {Object.keys(run.run.channels).map(n => <option key={n}>{n}</option>)}
                   </select>
                   <button className="btn btn-danger btn-sm" onClick={remove}><Trash2 size={12} /> Delete…</button>
@@ -673,7 +673,7 @@ export function ChromatographyTool({ toast, projectId }) {
                 <span style={{ color: 'var(--text3)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ZoomIn size={12} /> Drag on the chart to zoom, double-click to reset</span>
                 {view && <button className="btn btn-xs" onClick={() => zoomTo(null)}>Reset zoom</button>}
                 <label style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>Compare with
-                  <select aria-label="Compare with another run" value={runB?.id || ''} onChange={e => {
+                  <select className="lb-select" aria-label="Compare with another run" value={runB?.id || ''} onChange={e => {
                     setShift(0)
                     if (!e.target.value) return setRunB(null)
                     getChromRun(Number(e.target.value)).then(d => setRunB({ id: d.id, name: d.name, data: d })).catch(err => toast?.(errMsg(err), 'error'))
@@ -834,7 +834,7 @@ export function ChromatographyTool({ toast, projectId }) {
                 </div>
               )}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <select aria-label="Compare with protocol" value={run.protocol_id || ''} onChange={e => e.target.value && compareWith(e.target.value)}>
+                <select className="lb-select" aria-label="Compare with protocol" value={run.protocol_id || ''} onChange={e => e.target.value && compareWith(e.target.value)}>
                   <option value="">Compare with…</option>
                   {protocols.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
