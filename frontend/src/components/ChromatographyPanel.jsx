@@ -238,7 +238,9 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
     for (const y of ys) { if (y < lo) lo = y; if (y > hi) hi = y }
     for (const n of overlays) if (n.startsWith('Run B') && run.channels[n]) for (const y of run.channels[n].y) { if (y < lo) lo = y; if (y > hi) hi = y }  // Run B shares the scale, so it must fit
     const pad = (hi - lo) * 0.05 || 1
-    return { x0: view ? view.x0 : Math.min(...xs), x1: view ? view.x1 : Math.max(...xs), y0: lo - pad, y1: hi + pad }
+    let xmax = Math.max(...xs)
+    for (const n of overlays) if (n.startsWith('Run B') && run.channels[n]) xmax = Math.max(xmax, ...run.channels[n].x_ml)  // Run B may run longer than run A
+    return { x0: view ? view.x0 : Math.min(...xs), x1: view ? view.x1 : xmax, y0: lo - pad, y1: hi + pad }
   }, [ch, view, overlays, run])
   const pw = W - L - R
   const X = v => L + ((v - x0) / (x1 - x0 || 1)) * pw
@@ -532,7 +534,7 @@ export function ChromatographyTool({ toast, projectId }) {
       if (v != null && v !== '') fd.append(k, v)
     setBusy(true)
     try {
-      show(await uploadChromRun(projectId, fd)); setOverlays([]); setFile(null); setMapOpen(false); setMapping(null); load()
+      show(await uploadChromRun(projectId, fd)); setOverlays([]); setFile(null); setMapOpen(false); setMapping(null); setForm(f => ({ ...f, name: '' })); load()
       toast?.('Run analysed', 'success')
     } catch (e) { toast?.(errMsg(e), 'error') }
     setBusy(false)

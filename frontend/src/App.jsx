@@ -54,7 +54,11 @@ export default function App() {
 
   // Escape closes the topmost modal (every overlay closes on a backdrop click; dialogs with useDialog handle it themselves first).
   useEffect(() => {
-    const h = e => { if (e.key === 'Escape') [...document.querySelectorAll('.modal-overlay')].pop()?.click() }
+    const h = e => { if (e.key !== 'Escape') return
+      const top = [...document.querySelectorAll('.modal-overlay')].pop()
+      // a stacked dialog sits inside the one below: its own close button keeps the click from reaching the outer overlay
+      const x = top?.querySelector('.modal-header button, button[aria-label="Close"]')
+      if (x) x.click(); else top?.click() }
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h)
   }, [])
   // First start per user: show the short tour once.

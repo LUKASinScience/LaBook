@@ -229,8 +229,8 @@ function ProtocolCard({ p, username, entries, onSelectEntry, onEdit, onDelete, o
 
 function Field({ label, children, span }) {
   return (
-    <div style={{ gridColumn: span === 2 ? '1 / -1' : 'auto' }}>
-      <div style={{ fontSize:11, fontWeight:600, color:'var(--text3)',
+    <div data-lb-field style={{ gridColumn: span === 2 ? '1 / -1' : 'auto' }}>
+      <div className="lb-label" style={{ fontSize:11, fontWeight:600, color:'var(--text3)',
         textTransform:'uppercase', letterSpacing:'.5px', marginBottom:5 }}>
         {label}
       </div>

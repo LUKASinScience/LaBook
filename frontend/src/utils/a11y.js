@@ -5,24 +5,25 @@ let uid = 0
 const CONTROL = 'input:not([type=hidden]),select,textarea'
 
 function linkLabels(root) {
-  root.querySelectorAll('.form-group').forEach(g => {
-    const label = g.querySelector(':scope > label'), controls = g.querySelectorAll(CONTROL)
+  root.querySelectorAll('.form-group, [data-lb-field]').forEach(g => {
+    const label = g.querySelector(':scope > label, :scope > .lb-label'), controls = g.querySelectorAll(CONTROL)
     if (label?.textContent.includes('µ')) label.style.textTransform = 'none'  // uppercase would turn µm into the Greek capital Mu
-    if (!label || label.htmlFor || label.querySelector(CONTROL) || controls.length !== 1) return
+    if (!label || label.htmlFor || label.id.startsWith('lb-l') || label.querySelector(CONTROL) || !controls.length) return
     const c = controls[0]
-    if (!c.id) c.id = `lb-f${++uid}`
-    label.htmlFor = c.id
+    if (c.getAttribute('aria-label') || c.getAttribute('aria-labelledby') || (c.type === 'checkbox' && controls.length > 1)) return
+    if (label.tagName === 'LABEL') { if (!c.id) c.id = `lb-f${++uid}`; label.htmlFor = c.id }
+    else { label.id = label.id || `lb-l${++uid}`; c.setAttribute('aria-labelledby', label.id) }  // a div used as a label
   })
 }
 
 function markDialogs(root) {
   root.querySelectorAll('.modal:not([role])').forEach(m => {
     m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true')
-    const t = m.querySelector('.modal-title')
+    const t = m.querySelector('.modal-title, .modal-header strong, .modal-header h2, .modal-header h3, .modal-header > span')
     if (t) { if (!t.id) t.id = `lb-t${++uid}`; m.setAttribute('aria-labelledby', t.id) }
     m.dataset.opener = ''  // marker; the opener itself is kept below
-    if (!m.contains(document.activeElement)) { opener.push(document.activeElement); m.querySelector(CONTROL + ',button')?.focus() }
-    else opener.push(null)
+    opener.push(lastOutside)  // what had focus before the dialog opened (an autofocused field would hide it)
+    if (!m.contains(document.activeElement)) m.querySelector(CONTROL + ',button')?.focus()
   })
 }
 
@@ -37,7 +38,9 @@ function makeKeyboardClickable(root) {
 }
 
 const opener = []
+let lastOutside = null
 export function startA11y() {
+  document.addEventListener('focusin', e => { if (!e.target.closest?.('.modal')) lastOutside = e.target })
   document.addEventListener('keydown', e => {
     const el = e.target
     if ((e.key === 'Enter' || e.key === ' ') && el?.dataset?.lbKey && !e.defaultPrevented) { e.preventDefault(); el.click() }

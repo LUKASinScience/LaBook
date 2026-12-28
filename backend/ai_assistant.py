@@ -92,7 +92,9 @@ def chat(message: str, history: list = None) -> dict:
         try:
             reply, tool_calls, new_history, pending = _chat_anthropic(api_key, message, history)
         except anthropic.APIStatusError as e:
-            raise RuntimeError(f"Anthropic API error: {e.message}")
+            hint = {401: "The API key was rejected. Check it under Tools → Assistant.", 403: "This API key may not use that model.",
+                    429: "Too many requests or no credit left. Try again later.", 529: "The Anthropic API is overloaded. Try again in a moment."}
+            raise RuntimeError(hint.get(e.status_code) or f"Anthropic API error ({e.status_code}): {str(e.message)[:200]}")
         except anthropic.APIConnectionError:
             raise RuntimeError("Could not reach the Anthropic API — check your connection")
     elif provider == "openai":

@@ -663,7 +663,7 @@ export function CellLinesPanel({ projectId, protocols, toast }) {
                     <td style={{ padding: '6px 10px', color: 'var(--text3)' }}>{c.species}</td>
                     <td style={{ padding: '6px 10px', color: 'var(--text3)' }}>{c.current_passage}</td>
                     <td style={{ padding: '6px 10px', color: 'var(--text3)' }}>{c.storage_location}</td>
-                    <td style={{ padding: '6px 10px' }}>{c.status}</td>
+                    <td style={{ padding: '6px 10px' }}>{c.status ? c.status[0].toUpperCase() + c.status.slice(1) : ''}</td>
                     <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
                       <button className="btn btn-xs" onClick={() => { setEditing(c); setShowForm(true) }}><Pencil size={12} /> Edit</button>
                       {' '}
