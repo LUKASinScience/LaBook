@@ -103,6 +103,18 @@ def test_read_tools(pid):
     hit = ai_tools.search_papers(pid, "purification")
     assert hit and ai_tools.get_paper(pid, hit[0]["id"])["authors"] == "Doe"
     assert ai_tools.get_paper(pid, 99999)["error"]
+    assert ai_tools.get_paper(pid, hit[0]["id"])["methods_text"] == ""
+    # methods text: stored with the paper, left out of the list, read by the assistant, kept by an update that does not send it
+    pid_paper = c.post(f"/api/projects/{pid}/papers", json={"title": "Methods paper", "methods_text": "2.1 Lysis: ... 2.2 Purification: ..."}).json()
+    assert pid_paper["has_methods"] and pid_paper["methods_text"].startswith("2.1")
+    listed = [p for p in c.get(f"/api/projects/{pid}/papers").json() if p["id"] == pid_paper["id"]][0]
+    assert listed["methods_text"] == "" and listed["has_methods"]
+    assert ai_tools.get_paper(pid, pid_paper["id"])["methods_text"].startswith("2.1")
+    c.put(f"/api/papers/{pid_paper['id']}", json={"title": "Methods paper renamed"})
+    assert c.get(f"/api/papers/{pid_paper['id']}").json()["methods_text"].startswith("2.1")
+    c.put(f"/api/papers/{pid_paper['id']}", json={"title": "Methods paper renamed", "methods_text": ""})
+    assert c.get(f"/api/papers/{pid_paper['id']}").json()["methods_text"] == ""  # an explicit empty value clears it
+    assert "ask the user which one" in __import__("ai_assistant").SYSTEM
     assert ai_tools.search_samples(pid, "zzz") == [] and ai_tools.search_inventory("zzz") == []
     assert ai_tools.get_protocol("Andy", 99999)["error"]
 

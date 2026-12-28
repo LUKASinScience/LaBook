@@ -151,6 +151,7 @@ export const inventoryExportUrl = `${API}/inventory/export`
 
 // Papers
 export const getPapers        = (pid)           => req('GET',  `/projects/${pid}/papers`)
+export const getPaper        = (id)            => req('GET',  `/papers/${id}`)
 export const createPaper      = (pid, p)        => req('POST', `/projects/${pid}/papers`, p)
 export const updatePaper      = (id, p)         => req('PUT',  `/papers/${id}`, p)
 export const deletePaper      = (id)            => req('DELETE', `/papers/${id}`)

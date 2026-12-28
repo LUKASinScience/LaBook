@@ -474,7 +474,8 @@ def init_db_for_user(username: str):
     );
     """)
     # reference purification: a workflow can be marked as reference, new ones start from it
-    for tbl, col in (("purif_workflows", "is_reference INTEGER NOT NULL DEFAULT 0"),
+    for tbl, col in (("papers", "methods_text TEXT NOT NULL DEFAULT ''"),
+                     ("purif_workflows", "is_reference INTEGER NOT NULL DEFAULT 0"),
                      ("purif_workflows", "reference_id INTEGER"),
                      ("purif_workflows", "reference_protocol_id INTEGER"),
                      ("purif_steps", "ref_fingerprint TEXT NOT NULL DEFAULT ''"),

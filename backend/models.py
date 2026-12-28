@@ -58,6 +58,7 @@ class PaperCreate(BaseModel):
     doi: str = ""
     url: str = ""
     notes: str = ""
+    methods_text: str = ""  # pasted from the paper; the assistant drafts protocols from it
 
 class PaperOut(BaseModel):
     id: int
@@ -69,6 +70,8 @@ class PaperOut(BaseModel):
     doi: str = ""
     url: str = ""
     notes: str = ""
+    methods_text: str = ""  # only on a single paper, the list leaves it out
+    has_methods: bool = False
     created_at: str
 
 # ── Entries ───────────────────────────────────────────────────────────────────

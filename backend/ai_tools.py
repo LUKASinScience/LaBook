@@ -124,10 +124,13 @@ def search_papers(project_id: int, query: str) -> list:
 
 
 def get_paper(project_id: int, paper_id: int) -> dict:
-    """Read the stored details of one paper (citation, DOI, URL, the user's notes). LaBook stores no full text: the user pastes
-    the method text into the chat."""
-    from routers.papers import list_papers
-    return next((p for p in list_papers(project_id) if p["id"] == paper_id), {"error": "paper not found in this project"})
+    """Read one saved paper: citation, DOI, URL, the user's notes and the methods text the user pasted into the paper
+    (empty if none: then ask the user to paste it into the paper in the Literature tab or into the chat)."""
+    from routers.papers import list_papers, get_paper as _get
+    if not any(p["id"] == paper_id for p in list_papers(project_id)):
+        return {"error": "paper not found in this project"}
+    p = _get(paper_id)
+    return {**{k: p.get(k) for k in ("id", "title", "authors", "journal", "year", "doi", "url", "notes")}, "methods_text": p["methods_text"][:60000]}
 
 
 def get_protocol(username: str, protocol_id: int) -> dict:
