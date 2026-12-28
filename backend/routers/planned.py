@@ -71,6 +71,9 @@ def list_planned(pid: int):
 @router.post("/api/projects/{pid}/planned", response_model=PlannedOut)
 def create_planned(pid: int, p: PlannedCreate):
     db, _ = _db_for_project(pid)
+    if p.repeat_every_days and p.repeat_count:
+        try: date.fromisoformat(p.planned_date)
+        except ValueError: raise HTTPException(422, "A repeating experiment needs a date like 2026-12-31")
     now = datetime.utcnow().isoformat()
     cur = db.execute("""INSERT INTO planned_experiments
         (project_id,title,planned_date,notes,protocol_ids,cell_line_id,status,created_at,updated_at)

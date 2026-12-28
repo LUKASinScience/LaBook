@@ -230,6 +230,16 @@ def test_hardening_after_full_test():
     assert c.post(f"/api/projects/{pid}/samples", json={"name": "x", "parent_sample_id": 9999}).status_code >= 400
     assert c.post(f"/api/projects/{pid}/samples", json={"name": "y"}).status_code == 200  # the database is not left locked
     assert c.post("/api/inventory", content='{"name": "z", "quantity": NaN}', headers={"Content-Type": "application/json"}).status_code == 422
+    # long names, bad inventory CSV, bad repeat date, vault overwrite
+    eid2 = c.post(f"/api/projects/{pid}/entries", json={"title": "Files", "entry_date": "2026-11-22"}).json()["id"]
+    assert c.post(f"/api/entries/{eid2}/attachments", files={"file": ("x" * 300 + ".txt", b"a")}).status_code == 200
+    assert c.post("/api/inventory/import", files={"file": ("c.csv", b"\xff\xfe\x00bad")}).status_code == 400
+    assert c.post("/api/inventory/import", files={"file": ("c.csv", b"vendor,name\nonlyvendor\n")}).status_code == 200
+    assert c.post(f"/api/projects/{pid}/planned", json={"title": "p", "planned_date": "garbage", "repeat_every_days": 1, "repeat_count": 3}).status_code == 422
+    vid = c.get(f"/api/projects/{pid}/vaults").json()[0]["id"]
+    n1 = c.post(f"/api/vaults/{vid}/upload", files={"file": ("a.txt", b"first")}).json()["name"]
+    n2 = c.post(f"/api/vaults/{vid}/upload", files={"file": ("a.txt", b"second")}).json()["name"]
+    assert n1 == "a.txt" and n2 == "a_2.txt"
 
 
 if __name__ == "__main__":

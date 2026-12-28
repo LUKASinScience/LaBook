@@ -14,6 +14,9 @@ def safe_filename(name: str) -> str:
     n = Path((name or "").replace("\\", "/")).name.replace(" ", "_")
     if n in ("", ".", ".."):
         raise HTTPException(400, "Invalid file name")
+    if len(n) > 150:  # file systems refuse names near 255 bytes
+        stem, ext = os.path.splitext(n)
+        n = stem[:150 - len(ext[:20])] + ext[:20]
     return n
 
 # ── Config ────────────────────────────────────────────────────────────────────
