@@ -1,6 +1,6 @@
 name: Tauri build check
 
-# NOT TESTED LOCALLY ("nicht lokal getestet"): written without access to GitHub runners.
+# NOT TESTED LOCALLY: written without access to GitHub runners.
 # Compiles the desktop app on every pull request (and by hand) for macOS ARM, macOS Intel,
 # Windows and Ubuntu, to catch platform breakage early. Unlike desktop.yml it uploads
 # nothing and never creates a release.
