@@ -52,6 +52,7 @@ nav = [
   { "Computational & analysis" = [
     { "Computational Work & Samples" = "guide/computational-work.md" },
     { "Tools" = "guide/tools.md" },
+    { "AI Assistant" = "guide/ai-assistant.md" },
     { "Lab Calculators" = "guide/calculators.md" },
   ] },
   { "Reference" = [

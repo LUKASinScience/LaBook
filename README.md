@@ -24,6 +24,10 @@
 
 <p align="center"><img src="docs-site/docs/assets/tours/teaser.gif" alt="LaBook in 17 seconds: experiments, protocols, cell culture, inventory, analysis and phone scanning" width="720" /></p>
 
+> **New: Purification workflow.** Keep every step of one purification with its tests (SDS-PAGE, Western blot, DLS, melting curve, release tests). Each run is compared with a reference purification, and a deviation opens the matching test. Save the workflow as a protocol. [Read the guide](docs-site/docs/guide/purification-workflow.md)
+>
+> **New: AI assistant** (optional, your own API key). Ask about your experiments, explain a deviation, or draft a protocol from a paper's methods text. It asks which procedure you mean, lists what the paper does not state and saves an unverified draft only after you confirm. It cannot enter results, sign off or delete. [Read the guide](docs-site/docs/guide/ai-assistant.md)
+
 | <img src="docs-site/docs/assets/screenshots/dashboard.png" alt="Dashboard" /> | <img src="docs-site/docs/assets/screenshots/experiment.png" alt="Experiment with activities" /> |
 |:---:|:---:|
 | Dashboard | Experiments |
@@ -37,6 +41,7 @@
 - **A notebook that fits your field:** experiments and activities with smart fields, protocols, calendar, literature, PDF export
 - **Lab management:** materials and order lists, stock solutions, samples, device booking, cell lines, cryo-EM grids
 - **Purification workflow** (Wet lab → Purification): lysis method, tests after every step (SDS-PAGE, Western blot, DLS, melting curve), release tests (activity, sterility, endotoxin), and each run compared with a reference purification that opens a test when it deviates, and the whole workflow can be saved as a protocol with PDF/Markdown export ([guide](docs-site/docs/guide/purification-workflow.md))
+- **AI assistant** (optional): look things up, explain deviations, draft a protocol from a paper; it only proposes, you confirm ([guide](docs-site/docs/guide/ai-assistant.md))
 - **Computational record:** compute jobs, RELION import, chromatography, Methods draft from a RELION project
 - **For several people:** own notebook and optional PIN per person, shared inventory on the LAN
 - **Yours:** plain SQLite on your machine, one-click ZIP backup, SHA-256 sign-off

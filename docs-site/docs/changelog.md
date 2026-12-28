@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- AI assistant: reads experiments, papers, protocols, samples, inventory, chromatography runs and purification workflows; explains deviations; drafts a protocol from a paper (asks which procedure first, lists what the paper does not state, saved as an unverified draft after you confirm). It cannot enter results, sign off, lock or delete; every change is a proposal you confirm ([guide](guide/ai-assistant.md))
+- Papers: optional **Methods text**, stored with the paper
+- Accessibility: every form field is tied to its label, dialogs announce themselves and keep the keyboard focus inside, focus returns to the button that opened them, and clickable rows work with Enter and Space
+- Chromatography: chart legend, Run B shares the scale and the x-range, `;` and tab files with decimal commas are read, text columns are preselected as fraction names, server errors show their real reason
+- Fixes: a failed write no longer locks the database until restart; huge ids, unknown users, NaN and infinite numbers, over-long file names, bad inventory CSV files and repeat dates give a clear error instead of a crash; a run cannot be added to a signed-off entry; the vault no longer overwrites a file with the same name; user names that differ only in case are refused
 - New Wet lab → Purification tab; the workflow moved there from Chromatography
 - Cell Lysis activity (French press, sonication, freeze-thaw, bead beating, homogenizers, osmotic shock, detergent, enzymatic and more, with parameters) and a lysis method on the purification workflow, compared with the reference
 - Purification workflow: tests after every step (SDS-PAGE, Western blot, DLS, melting curve) with limits, results and attached files, plus release tests (activity, sterility, endotoxin) on the last step
