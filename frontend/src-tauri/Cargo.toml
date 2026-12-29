@@ -1,6 +1,6 @@
 [package]
 name = "labook"
-version = "0.8.0"
+version = "0.8.1"
 description = "A local lab notebook for experiments, protocols, samples and inventory. Your data stays on your machine."
 authors = ["Lukas W. Bauer"]
 license = "Apache-2.0"
