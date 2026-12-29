@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException, UploadFile, File
+import math
 from fastapi.responses import PlainTextResponse
 from datetime import datetime
 import csv, io, re
@@ -88,7 +89,8 @@ async def import_inventory(file: UploadFile = File(...)):
     Recognized headers: name, vendor, cat_number (or cat#/catalog number), quantity, unit."""
     raw = await file.read()
     if (file.filename or '').lower().endswith('.csv'):
-        text = raw.decode('utf-8-sig')
+        try: text = raw.decode('utf-8-sig')
+        except UnicodeDecodeError: raise HTTPException(400, "The CSV must be UTF-8 text (in Excel: Save as CSV UTF-8)")
         try: dialect = csv.Sniffer().sniff(text[:2048], delimiters=',;\t')  # German Excel writes ';'
         except csv.Error: dialect = csv.excel
         rows = list(csv.reader(io.StringIO(text), dialect))
@@ -119,6 +121,7 @@ async def import_inventory(file: UploadFile = File(...)):
     imported = 0
     for r in rows[1:]:
         if not r: continue
+        r = list(r) + [''] * (len(rows[0]) - len(r))  # short rows count as empty cells
         name = str(r[idx_name] or '').strip()
         if not name: continue
         vendor = str(r[idx_vendor] or '').strip() if idx_vendor is not None else ''
@@ -126,6 +129,7 @@ async def import_inventory(file: UploadFile = File(...)):
         unit = str(r[idx_unit] or '').strip() if idx_unit is not None else ''
         try:
             quantity = float(str(r[idx_qty]).replace(',', '.')) if idx_qty is not None and r[idx_qty] not in (None, '') else 0
+            if not math.isfinite(quantity): quantity = 0  # nan / inf would make the whole list unreadable
         except (TypeError, ValueError):
             quantity = 0
 

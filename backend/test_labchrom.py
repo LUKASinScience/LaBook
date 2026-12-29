@@ -7,6 +7,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # python -I drops the script dir
 from labchrom import analyze, compare, decimate, decimate_window, make_fingerprint, method_for_technique, parse_csv, parse_res
 from labchrom import analysis
+from labchrom.csv_import import decode_text, xlsx_to_text
 from labchrom.methods import mass_mg
 
 
@@ -44,6 +45,31 @@ def test_symmetric():
     assert 0.9 <= p["tailing_usp"] <= 1.2 and "symmetric" in p["flags"]
     assert abs(p["plates"] - 5.54 * (15 / 1.1774) ** 2) / p["plates"] < 0.05
     assert abs(p["pct_area"] - 100) < 1e-9
+
+
+def test_noisy_flat_top_is_one_peak():
+    # broad peak with a noisy top: the ripple maxima are not separate peaks; a real second peak still is
+    import random
+    rnd = random.Random(3)
+    x = xs()
+    broad = [v + rnd.gauss(0, 0.4) for v in gauss(x, 12.5, 0.6, 16)]
+    one = analyze(run_of(x, broad))
+    assert one["summary"]["n_peaks"] == 1 and abs(one["peaks"][0]["apex_ml"] - 12.5) < 0.3
+    two = analyze(run_of(x, [a + b + rnd.gauss(0, 0.4) for a, b in zip(gauss(x, 12.5, 0.6, 16), gauss(x, 16.5, 0.6, 12))]))
+    assert two["summary"]["n_peaks"] == 2
+
+
+def test_smoothing_methods():
+    # one-point spike on a clean peak: the median filter removes it, all methods keep the real peak
+    x = xs()
+    y = gauss(x, 15, 0.5, 100)
+    y[600] += 60
+    base = {m: analyze(run_of(x, y), params={"smooth_method": m, "smooth_window": 9}) for m in ("savgol", "mean", "median", "gauss")}
+    for m, a in base.items():
+        assert abs(a["peaks"][max(range(len(a["peaks"])), key=lambda i: a["peaks"][i]["height"])]["apex_ml"] - 15) < 0.2, m
+    assert base["median"]["summary"]["n_peaks"] == 1
+    try: analyze(run_of(x, y), params={"smooth_method": "nope"}); raise AssertionError("unknown method accepted")
+    except ValueError: pass
 
 
 def test_tailing():
@@ -112,6 +138,32 @@ def test_fingerprint_pass_warn_fail():
     assert agg["verdict"] == "fail" and any("new void peak" in a for a in agg["alerts"])
     gone = compare(analyze(run_of(x, gauss(x, 12, 0.4, 100)), vo_ml=8, vt_ml=24, column_cv_ml=24), fp)
     assert gone["verdict"] == "fail" and gone["missing"]
+
+
+def mock_rows(n=120):
+    """Invented SEC run laid out like a UNICORN table export (curve name row, unit row, data)."""
+    rows = [["Mock SEC run"], ["UV 1_280", "", "UV 2_260", "", "Cond", "", "Fraction", ""], ["ml", "mAU", "ml", "mAU", "ml", "mS/cm", "ml", ""]]
+    for i in range(n):
+        ml = i * 0.25
+        g = lambda mu, sg, h: h * math.exp(-0.5 * ((ml - mu) / sg) ** 2)
+        rows.append([ml, round(g(14, 0.8, 120) + g(20, 0.6, 30), 3), ml, round(0.55 * g(14, 0.8, 120), 3), ml, 15.5, ml, "F%d" % (i // 8) if i % 8 == 0 else ""])
+    return rows
+
+
+def test_utf16_and_xlsx_tables():
+    import io
+    from openpyxl import Workbook
+    rows = mock_rows()
+    tsv = "\n".join("\t".join(str(c) for c in r) for r in rows)
+    base = parse_csv(tsv)
+    assert base["channels"]["UV 1_280"]["unit"] == "mAU" and len(base["fractions"]) == 15
+    assert parse_csv(decode_text(tsv.encode("utf-16"))) == base  # UNICORN text export: UTF-16 with BOM
+    wb = Workbook(); ws = wb.active
+    for r in rows: ws.append(r)
+    buf = io.BytesIO(); wb.save(buf)
+    assert parse_csv(xlsx_to_text(buf.getvalue()))["channels"] == base["channels"]
+    try: xlsx_to_text(b"not a workbook"); raise AssertionError("garbage accepted")
+    except ValueError: pass
 
 
 def test_csv_decimal_comma():
@@ -289,7 +341,7 @@ def test_affinity_imac_step():
     hand = 400 * 0.5 * math.sqrt(2 * math.pi) / 1000 * 50000 / (50000 * 0.2)  # 2.5066 mg
     assert abs(r["yield_mg"] - hand) / hand < 0.03 and not r["uv_saturated"]
     n = analyze(imac_run(), method="affinity")["method_report"]
-    assert n["yield_mg"] is None and any("target mw_da" in w and "path_cm" in w for w in n["warnings"])
+    assert n["yield_mg"] is None and any("protein mass" in w and "path length" in w for w in n["warnings"])
     run = imac_run(el_h=900)
     run["channels"]["UV"]["y"] = [min(v, 500.0) for v in run["channels"]["UV"]["y"]]
     assert analyze(run, method="affinity")["method_report"]["uv_saturated"]

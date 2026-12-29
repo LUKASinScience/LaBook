@@ -13,7 +13,7 @@ def test_write_error_is_not_404():
     assert c.put("/api/projects/999", json={"name": "x"}).status_code == 404
     db = database.get_db("Andy")
     db.execute("CREATE TRIGGER full BEFORE UPDATE ON projects BEGIN SELECT RAISE(ABORT, 'disk full'); END"); db.commit(); db.close()
-    assert c.put(f"/api/projects/{pid}", json={"name": "x"}).status_code == 500
+    assert c.put(f"/api/projects/{pid}", json={"name": "x"}).status_code in (400, 500)  # an integrity error is a 400 now, never a 404
 
 if __name__ == "__main__":
     test_write_error_is_not_404(); print("ok")

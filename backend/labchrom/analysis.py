@@ -7,6 +7,7 @@ import re
 # Defaults are standard chromatography conventions (USP tailing, Kav, 5.54 plate formula, Rs=1.18*dV/(w1+w2)).
 # Verify thresholds against the instrument handbook (the Cytiva handbook could not be retrieved).
 DEFAULT_PARAMS = {
+    "smooth_method": "savgol",    # savgol, mean, median or gauss
     "smooth_window": None,        # odd points for Savitzky-Golay (quadratic); None = auto from n
     "baseline": "linear",         # "linear" (edge medians) or "min" (block-minimum envelope)
     "baseline_edge_frac": 0.02,
@@ -61,6 +62,23 @@ def _sg(y, w):
             j = i + k - m
             s += ck * y[0 if j < 0 else n - 1 if j >= n else j]
         out.append(s)
+    return out
+
+
+def _smooth(y, w, method):
+    """Smoothing for peak detection: savgol (default, keeps peak height), mean, median (removes spikes) or gauss."""
+    if method in (None, "savgol"):
+        return _sg(y, w)
+    if method not in ("mean", "median", "gauss"):
+        raise ValueError("unknown smoothing method %r" % (method,))
+    if w < 3 or len(y) < w:
+        return list(y)
+    m, n = (w - 1) // 2, len(y)
+    k = [math.exp(-0.5 * (i / (m / 3.0)) ** 2) for i in range(-m, m + 1)] if method == "gauss" else None
+    out = []
+    for i in range(n):
+        win = [y[min(max(i + j, 0), n - 1)] for j in range(-m, m + 1)]  # edges repeat the end value, as in _sg
+        out.append(_median(win) if method == "median" else sum(a * b for a, b in zip(win, k)) / sum(k) if k else sum(win) / w)
     return out
 
 
@@ -154,6 +172,22 @@ def method_for_technique(tech):
     return _TECH.get(tech)
 
 
+def validate_params(params):
+    """Only known settings with sane values; ValueError names the first bad one."""
+    out = {}
+    for k, v in (params or {}).items():
+        if k not in DEFAULT_PARAMS: raise ValueError(f"unknown setting {k}")
+        d = DEFAULT_PARAMS[k]
+        if k == "smooth_method" and v not in ("savgol", "mean", "median", "gauss"): raise ValueError("smooth_method")
+        if k == "baseline" and v not in ("linear", "min"): raise ValueError("baseline")
+        if k in ("smooth_method", "baseline"): out[k] = v; continue
+        if v is None and d is None: out[k] = None; continue
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or not (0 <= v < 1e6): raise ValueError(f"{k} must be a number")
+        if k == "smooth_window" and (int(v) != v or v < 5): raise ValueError("smooth_window must be a whole number, 5 or more")
+        out[k] = int(v) if isinstance(d, int) and not isinstance(d, bool) and int(v) == v else v
+    return out
+
+
 def analyze(run, channel="UV", vo_ml=None, vt_ml=None, column_cv_ml=None, params=None,
             method=None, target=None, path_cm=None, calibration=None):
     if method is not None and method not in METHODS:
@@ -175,7 +209,7 @@ def analyze(run, channel="UV", vo_ml=None, vt_ml=None, column_cv_ml=None, params
     w += 1 - w % 2
     bl, binfo = _baseline(x, y, P["baseline"], P["baseline_edge_frac"], P["baseline_blocks"])
     yc = [a - b for a, b in zip(y, bl)]
-    s = _sg(yc, w)
+    s = _smooth(yc, w, P["smooth_method"])
     d = [yc[i + 1] - yc[i] for i in range(n - 1)]
     md = _median(d)
     sigma = 1.4826 * _median([abs(v - md) for v in d]) / math.sqrt(2)
@@ -190,6 +224,13 @@ def analyze(run, channel="UV", vo_ml=None, vt_ml=None, column_cv_ml=None, params
         hi = _walk(s, a, 1, n - 1, P["end_frac"] * s[a], rt)
         if s[a] - max(s[lo], s[hi]) >= thr:
             raw.append((a, lo, hi))
+    # A maximum that no valley deeper than the re-rise tolerance separates from a higher one is noise ripple on that
+    # peak (a flat top gives several); without this a broad noisy peak is reported as 4-5 near-identical peaks.
+    def _ripple(a, b, tol):
+        return min(s[min(a, b):max(a, b) + 1]) > s[a] - tol
+    raw = [(a, lo, hi) for a, lo, hi in raw
+           if not any((s[b] > s[a] or (s[b] == s[a] and b < a)) and _ripple(a, b, max(P["rise_frac"] * s[a], 2 * sigma))
+                      for b, _, _ in raw if b != a)]
     k2 = max(2, (w * P["shoulder_window_mult"]) // 2)
     s2 = _sg(yc, w * P["shoulder_window_mult"] + 1)
     d2 = [0.0] * n

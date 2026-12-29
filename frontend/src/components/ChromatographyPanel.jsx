@@ -2,11 +2,10 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Upload, Trash2, FileText, Save, ZoomIn } from 'lucide-react'
 import {
-  getChromRuns, getChromRun, uploadChromRun, reanalyzeChromRun, compareChromRun, deleteChromRun,
+  uploadPeakTable, deletePeakTable, chromWindow, previewTable, getChromRuns, getChromRun, uploadChromRun, reanalyzeChromRun, compareChromRun, deleteChromRun,
   getChromProtocols, createChromProtocol, deleteChromProtocol, chromProtein, getChromColumns,
   saveChromPools, previewChromPool,
 } from '../utils/api.js'
-import { PurificationWorkflow } from './PurificationWorkflow.jsx'
 
 const VERDICT = { pass: 'var(--green)', warn: 'var(--amber)', fail: 'var(--red)' }
 const OVERLAY_COLORS = ['var(--amber)', 'var(--green)', 'var(--purple)']
@@ -17,14 +16,16 @@ const errMsg = e => { try { return JSON.parse(e.message).detail } catch { return
 const fracRange = n => (!n || n.length === 0 ? '–' : n.length === 1 ? n[0] : `${n[0]}–${n[n.length - 1]}`)
 
 const POOL_COLORS = ['var(--green)', 'var(--purple)', 'var(--amber)', 'var(--red)']
-const EMPTY = { technique: '', columnId: '', cv: '', vo: '', vt: '', path: '', ph: '', slope: '', intercept: '' }
+const EMPTY = { technique: '', columnId: '', cv: '', vo: '', vt: '', path: '', ph: '', slope: '', intercept: '', smooth: '', smoothMethod: 'savgol', baseline: 'linear' }
 const fromSettings = s => ({
   technique: s.technique || '', columnId: s.column_id || '', cv: s.column_cv_ml ?? '', vo: s.vo_ml ?? '',
   vt: s.vt_ml ?? '', path: s.path_cm ?? '', ph: s.buffer_ph ?? '', slope: s.calibration?.slope ?? '', intercept: s.calibration?.intercept ?? '',
+  smooth: s.params?.smooth_window ?? '', smoothMethod: s.params?.smooth_method || 'savgol', baseline: s.params?.baseline || 'linear', _p: s.params || {},
 })
 const toSettings = v => ({
   technique: v.technique || null, column_id: v.columnId || null, column_cv_ml: num(v.cv), vo_ml: num(v.vo),
   vt_ml: num(v.vt), path_cm: num(v.path), buffer_ph: num(v.ph),
+  params: { ...(v._p || {}), smooth_window: num(v.smooth), smooth_method: v.smoothMethod || 'savgol', baseline: v.baseline || 'linear' },
   calibration: v.technique === 'SEC' && num(v.slope) != null && num(v.intercept) != null
     ? { slope: num(v.slope), intercept: num(v.intercept) } : null,
 })
@@ -76,6 +77,15 @@ function MethodFields({ v, set, cols }) {
         <Field label="Vo (ml)"><input type="number" step="any" value={v.vo} onChange={e => patch({ vo: e.target.value })} /></Field>
         <Field label="Vt (ml)" hint={v.technique === 'SEC' ? 'usually ≈ column volume' : ''}><input type="number" step="any" value={v.vt} onChange={e => patch({ vt: e.target.value })} /></Field>
       </div>
+      {v._p && (  // only when editing a loaded run: both settings change the peak detection
+        <div className="form-grid">
+          <Field label="Smoothing" hint="Savitzky-Golay keeps peak heights; median removes spikes"><select value={v.smoothMethod} onChange={e => patch({ smoothMethod: e.target.value })}>
+            <option value="savgol">Savitzky-Golay</option><option value="mean">Moving average</option><option value="median">Median</option><option value="gauss">Gaussian</option></select></Field>
+          <Field label="Smoothing window (points)" hint="odd, 5 or more; empty = automatic. Used for peak detection, the drawn curve stays raw."><input type="number" step="2" min="5" value={v.smooth} onChange={e => patch({ smooth: e.target.value })} /></Field>
+          <Field label="Baseline" hint="straight line from the run edges, or following the lowest values"><select value={v.baseline} onChange={e => patch({ baseline: e.target.value })}>
+            <option value="linear">Straight line</option><option value="min">Lowest values</option></select></Field>
+        </div>
+      )}
       <Field label="Buffer pH" hint="with the sequence: net charge and ion-exchange binding check"><input type="number" step="any" value={v.ph} onChange={e => patch({ ph: e.target.value })} /></Field>
       {v.technique === 'SEC' && (
         <div className="form-grid">
@@ -108,6 +118,115 @@ function ChargeCurve({ curve, pi, ph }) {
   )
 }
 
+// Say which column is the volume axis, which are curves and which holds fraction names, for tables the automatic reader cannot place
+function ColumnMapper({ file, onMapping, toast }) {
+  const [pv, setPv] = useState(null)
+  const [first, setFirst] = useState(2)  // first data row, 1-based
+  const [cols, setCols] = useState({})   // index -> { role: 'ignore'|'axis'|'curve'|'fraction', name, unit }
+  const [xunit, setXunit] = useState('ml')
+  useEffect(() => {
+    setPv(null)
+    previewTable(file).then(d => {
+      setPv(d)
+      const hdr = d.rows.find((r, i) => i < d.rows.length - 1 && r.filter(Boolean).length === d.n_cols) || []
+      const below = d.rows[d.rows.indexOf(hdr) + 1] || [], isNum = v => /^-?\d+([.,]\d+)?(e[+-]?\d+)?$/i.test((v || '').trim())
+      let fracTaken = false  // a column whose first value is text holds fraction names (the first one) or is ignored
+      setCols(Object.fromEntries(hdr.map((h, i) => {
+        const text = i > 0 && below[i] && !isNum(below[i])
+        const role = i === 0 ? 'axis' : text ? (fracTaken ? 'ignore' : (fracTaken = true, 'fraction')) : 'curve'
+        return [i, { role, name: h || `Curve ${i}`, unit: '' }]
+      })))
+      setFirst(Math.max(d.rows.indexOf(hdr) + 2, 1))
+    }).catch(e => toast?.(errMsg(e), 'error'))
+  }, [file])  // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    const ids = Object.keys(cols)
+    const ax = ids.filter(i => cols[i].role === 'axis'), fr = ids.filter(i => cols[i].role === 'fraction')
+    const curves = ids.filter(i => cols[i].role === 'curve').map(i => ({ col: Number(i), name: cols[i].name, unit: cols[i].unit }))
+    onMapping(ax.length === 1 && curves.length ? { first_row: first - 1, x_col: Number(ax[0]), x_unit: xunit, fraction_col: fr.length ? Number(fr[0]) : null, curves } : null)
+  }, [cols, first, xunit])  // eslint-disable-line react-hooks/exhaustive-deps
+  if (!pv) return <div style={{ fontSize: 12, color: 'var(--text3)' }}>Reading the table…</div>
+  const set = (i, p) => setCols(c => ({ ...c, [i]: { ...c[i], ...p } }))
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 12 }}>
+      <div style={{ color: 'var(--text3)' }}>Choose what each column is. One volume or time axis, at least one curve.</div>
+      <div style={{ overflowX: 'auto' }}>
+        <table style={{ borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums' }}>
+          <thead><tr>{Array.from({ length: pv.n_cols }, (_, i) => (
+            <th key={i} style={{ padding: 4, verticalAlign: 'top', textAlign: 'left', minWidth: 110 }}>
+              <select className="lb-select" aria-label={`Role of column ${i + 1}`} value={cols[i]?.role || 'ignore'} onChange={e => set(i, { role: e.target.value, name: cols[i]?.name || `Curve ${i}`, unit: cols[i]?.unit || '' })}>
+                <option value="ignore">Ignore</option><option value="axis">Volume / time axis</option><option value="curve">Curve</option><option value="fraction">Fraction names</option>
+              </select>
+              {cols[i]?.role === 'curve' && (<>
+                <input className="lb-select" aria-label={`Name of column ${i + 1}`} style={{ width: '100%' }} value={cols[i].name} onChange={e => set(i, { name: e.target.value })} />
+                <input className="lb-select" aria-label={`Unit of column ${i + 1}`} style={{ width: '100%' }} placeholder="unit, e.g. mAU" value={cols[i].unit} onChange={e => set(i, { unit: e.target.value })} />
+              </>)}
+              {cols[i]?.role === 'axis' && (
+                <select className="lb-select" aria-label="Unit of the axis" value={xunit} onChange={e => setXunit(e.target.value)}><option value="ml">ml</option><option value="min">min</option></select>
+              )}
+            </th>))}</tr></thead>
+          <tbody>{pv.rows.slice(0, 8).map((r, ri) => (
+            <tr key={ri} style={{ color: ri + 1 < first ? 'var(--text4)' : 'var(--text)' }}>{r.map((c, ci) => <td key={ci} style={{ padding: '2px 6px', borderTop: '1px solid var(--border)', whiteSpace: 'nowrap', maxWidth: 140, overflow: 'hidden', textOverflow: 'ellipsis' }}>{c}</td>)}</tr>))}</tbody>
+        </table>
+      </div>
+      <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>First data row
+        <input className="lb-select" type="number" min="1" style={{ width: 70 }} value={first} onChange={e => setFirst(Math.max(1, Number(e.target.value) || 1))} />
+        <span style={{ color: 'var(--text3)' }}>of {pv.n_rows}, grey rows are skipped</span>
+      </label>
+    </div>
+  )
+}
+
+// A260/A280 over the volume as an extra curve, from the two UV channels when the run has both
+function withRatio(run, runB, shift = 0, channel = '') {
+  if (runB) {  // second run on the main curve's scale, shifted along x
+    const c = runB.channels[Object.keys(runB.channels).find(n => n === channel) || Object.keys(runB.channels).find(n => /uv/i.test(n)) || Object.keys(runB.channels)[0]]
+    run = { ...run, channels: { ...run.channels, 'Run B': { ...c, x_ml: c.x_ml.map(x => x + shift) } } }
+  }
+  const find = k => Object.entries(run.channels).find(([n, c]) => n.includes(k) && /uv/i.test(n) && c.x_ml.length > 1)
+  const a = find('260'), b = find('280')
+  if (!a || !b || run.channels['A260/A280']) return run
+  const at = (c, x) => {  // linear interpolation on a sorted x grid
+    let lo = 0, hi = c.x_ml.length - 1
+    if (x < c.x_ml[0] || x > c.x_ml[hi]) return null
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c.x_ml[m] <= x) lo = m; else hi = m }
+    const t = (x - c.x_ml[lo]) / ((c.x_ml[hi] - c.x_ml[lo]) || 1)
+    return c.y[lo] + t * (c.y[hi] - c.y[lo])
+  }
+  const x_ml = [], y = []
+  b[1].x_ml.forEach((x, i) => { const v = at(a[1], x); if (v != null && b[1].y[i] >= 5) { x_ml.push(x); y.push(v / b[1].y[i]) } })  // below 5 mAU the ratio is noise
+  return x_ml.length > 1 ? { ...run, channels: { ...run.channels, 'A260/A280': { unit: '', x_ml, x_min: null, y } } } : run
+}
+
+// Export the chart as SVG/PNG (colours resolved, white background) or the curves as CSV
+function download(name, blob) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); URL.revokeObjectURL(a.href)
+}
+function chartSvgText() {
+  const svg = document.querySelector('svg[aria-label$="chromatogram"]')
+  if (!svg) return null
+  const cs = getComputedStyle(document.documentElement)
+  const txt = new XMLSerializer().serializeToString(svg).replace(/var\((--[\w-]+)\)/g, (_, v) => cs.getPropertyValue(v).trim() || '#333')
+  return txt.replace('<svg ', '<svg style="background:#fff;font-family:sans-serif" ')
+}
+function exportChart(kind, name) {
+  const txt = chartSvgText(); if (!txt) return
+  if (kind === 'svg') return download(`${name}.svg`, new Blob([txt], { type: 'image/svg+xml' }))
+  const img = new Image(), vb = txt.match(/viewBox="0 0 (\d+) (\d+)"/), w = Number(vb[1]) * 2, h = Number(vb[2]) * 2
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h
+    const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.drawImage(img, 0, 0, w, h)
+    cv.toBlob(b => download(`${name}.png`, b))
+  }
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(txt)
+}
+function exportCsv(run, name) {
+  // shortcut: the curves as shown (at most 3000 points each), not the full-resolution raw data
+  const rows = [['channel', 'unit', 'ml', 'value']]
+  for (const [n, c] of Object.entries(run.channels)) c.x_ml.forEach((x, i) => rows.push([`"${n}"`, c.unit || '', x, c.y[i]]))
+  download(`${name}.csv`, new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' }))
+}
+
 function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, sel, pools, onToggle }) {
   const W = 900, H = 320, L = 52, R = 16, T = 12, B = 46
   const svgRef = useRef(null)
@@ -117,9 +236,12 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
     const ys = ch.y.length ? ch.y : [0, 1], xs = ch.x_ml.length ? ch.x_ml : [0, 1]
     let lo = ys[0], hi = ys[0]
     for (const y of ys) { if (y < lo) lo = y; if (y > hi) hi = y }
+    for (const n of overlays) if (n.startsWith('Run B') && run.channels[n]) for (const y of run.channels[n].y) { if (y < lo) lo = y; if (y > hi) hi = y }  // Run B shares the scale, so it must fit
     const pad = (hi - lo) * 0.05 || 1
-    return { x0: view ? view.x0 : Math.min(...xs), x1: view ? view.x1 : Math.max(...xs), y0: lo - pad, y1: hi + pad }
-  }, [ch, view])
+    let xmax = Math.max(...xs)
+    for (const n of overlays) if (n.startsWith('Run B') && run.channels[n]) xmax = Math.max(xmax, ...run.channels[n].x_ml)  // Run B may run longer than run A
+    return { x0: view ? view.x0 : Math.min(...xs), x1: view ? view.x1 : xmax, y0: lo - pad, y1: hi + pad }
+  }, [ch, view, overlays, run])
   const pw = W - L - R
   const X = v => L + ((v - x0) / (x1 - x0 || 1)) * pw
   const Y = v => T + (1 - (v - y0) / (y1 - y0 || 1)) * (H - T - B)
@@ -168,6 +290,7 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
           const c = run.channels[n]
           let lo = Infinity, hi = -Infinity
           for (const y of c.y) { if (y < lo) lo = y; if (y > hi) hi = y }
+          if (n.startsWith('Run B')) return <path key={n} d={path(c, y0, y1)} fill="none" stroke="var(--red)" strokeWidth="1.3" strokeDasharray="5 3" opacity="0.85" />  // same scale as the main curve
           return <path key={n} d={path(c, lo, hi)} fill="none" stroke={OVERLAY_COLORS[i % 3]} strokeWidth="1.2" opacity="0.75" />
         })}
         <path d={path(ch, y0, y1)} fill="none" stroke="var(--blue)" strokeWidth="1.5" />
@@ -178,6 +301,14 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
         <text x={L - 6} y={T + 8} fontSize="11" textAnchor="end" fill="var(--text3)">{fmt(y1, 0)}</text>
         <text x={L - 6} y={H - B} fontSize="11" textAnchor="end" fill="var(--text3)">{fmt(y0, 0)}</text>
         <text x={L - 6} y={T + (H - T - B) / 2} fontSize="11" textAnchor="end" fill="var(--text3)">{ch.unit}</text>
+        <g fontSize="11" fill="var(--text2)" aria-hidden="true">
+          {[{ n: channel, c: 'var(--blue)', d: '', note: '' }, ...overlays.map((n, i) => n.startsWith('Run B')
+            ? { n, c: 'var(--red)', d: '5 3', note: ' (same scale)' } : { n, c: OVERLAY_COLORS[i % 3], d: '', note: ' (own scale)' })].map((it, k) => (
+            <g key={it.n} transform={`translate(${W - R - 190}, ${T + 6 + k * 14})`}>
+              <line x1="0" x2="18" y1="0" y2="0" stroke={it.c} strokeWidth="2" strokeDasharray={it.d} />
+              <text x="24" y="4">{it.n}{it.note}</text>
+            </g>))}
+        </g>
         {showFractions && fr.map((f, k) => {
           const xa = Math.max(L, X(f.ml)), xb = Math.min(W - R, X(f.end)), pi = poolOf(f.i), chosen = (sel || []).includes(f.i)
           return (
@@ -196,6 +327,74 @@ function Chart({ run, analysis, channel, overlays, view, onZoom, showFractions, 
         })}
         {drag && <rect x={Math.min(drag.a, drag.b)} y={T} width={Math.abs(drag.b - drag.a)} height={H - T - B} fill="var(--blue)" opacity="0.15" />}
       </svg>
+    </div>
+  )
+}
+
+// Peak table exported from UNICORN (or any table with Retention and Area/Height) next to LaBook's own detection
+function PeakTableCard({ run, onRun, toast }) {
+  const pt = run.peak_table
+  const go = fn => fn().then(r => { onRun(r); toast?.('Peak table updated') }).catch(e => toast?.(errMsg(e), 'error'))
+  return (
+    <div className="card" style={{ overflowX: 'auto' }}>
+      <div className="card-header" style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between' }}>
+        <strong style={{ fontSize: 13 }}>Peak table from the instrument software</strong>
+        <span style={{ display: 'flex', gap: 6 }}>
+          <label className="btn btn-xs" style={{ cursor: 'pointer', position: 'relative' }}>
+            <Upload size={11} aria-hidden="true" /> {pt ? 'Replace table…' : 'Add table…'}
+            <input type="file" accept=".txt,.csv,.tsv,.xlsx" style={{ position: 'absolute', width: 1, height: 1, opacity: 0 }}
+              onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) go(() => uploadPeakTable(run.id, f)) }} />
+          </label>
+          {pt && <button className="btn btn-danger btn-xs" aria-label="Remove peak table" onClick={() => go(() => deletePeakTable(run.id))}><Trash2 size={11} /></button>}
+        </span>
+      </div>
+      {!pt && <div style={{ padding: '8px 10px', fontSize: 12, color: 'var(--text3)' }}>
+        Optional. Export the peak table as text or Excel (Retention, Area, Height) to check LaBook's own peaks against it. A different baseline or different peak limits show up as a difference.
+      </div>}
+      {pt && (
+        <div style={{ padding: '8px 10px', fontSize: 12, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ color: pt.ok ? 'var(--green)' : 'var(--amber)' }}>{pt.ok ? 'LaBook and the table agree.' : 'LaBook and the table differ:'}</div>
+          {pt.rows.map((r, i) => (
+            <div key={i} style={{ fontVariantNumeric: 'tabular-nums' }}>
+              {r.table.name || `Peak ${i + 1}`} at {fmt(r.table.retention)} ml{r.own ? `, LaBook ${fmt(r.own.apex_ml)} ml` : ''}
+              {r.alerts.map((t, j) => <div key={j} style={{ color: 'var(--amber)', marginLeft: 12 }}>{t}</div>)}
+            </div>
+          ))}
+          {pt.only_own.map((o, i) => <div key={i} style={{ color: 'var(--amber)' }}>Peak at {fmt(o.apex_ml)} ml: {o.alerts[0]}</div>)}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Hand-picked integration window; starts from the zoomed range
+function WindowCard({ run, view, runB, shift, toast }) {
+  const [x, setX] = useState({ a: '', b: '' })
+  const [res, setRes] = useState(null)
+  useEffect(() => { if (view) setX({ a: view.x0.toFixed(2), b: view.x1.toFixed(2) }) }, [view])
+  useEffect(() => { setRes(null) }, [run.id])
+  const go = () => Number(x.a) >= Number(x.b) ? toast?.('The window start must be smaller than its end', 'error') : Promise.all([chromWindow(run.id, Number(x.a), Number(x.b)),
+    runB ? chromWindow(runB.id, Number(x.a) - shift, Number(x.b) - shift) : null])
+    .then(([a, b]) => setRes({ ...a, b })).catch(e => { setRes(null); toast?.(errMsg(e), 'error') })
+  return (
+    <div className="card" style={{ padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
+      <strong style={{ fontSize: 13 }}>Integration window</strong>
+      <div style={{ fontSize: 12, color: 'var(--text3)' }}>Area above the straight line between the window ends. Drag on the chart to zoom, the range is taken over.</div>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' }}>
+        <div className="form-group"><label>Start (ml)</label><input aria-label="Window start (ml)" type="number" step="any" style={{ width: 90 }} value={x.a} onChange={e => setX({ ...x, a: e.target.value })} /></div>
+        <div className="form-group"><label>End (ml)</label><input aria-label="Window end (ml)" type="number" step="any" style={{ width: 90 }} value={x.b} onChange={e => setX({ ...x, b: e.target.value })} /></div>
+        <button className="btn btn-sm btn-primary" disabled={x.a === '' || x.b === ''} onClick={go}>Integrate</button>
+      </div>
+      {res && (
+        <div style={{ fontSize: 12, fontVariantNumeric: 'tabular-nums', display: 'flex', flexWrap: 'wrap', gap: '2px 16px' }}>
+          <span>Area {fmt(res.area)} {res.unit}·ml</span><span>Apex {fmt(res.apex_ml)} ml</span><span>Height {fmt(res.height)} {res.unit}</span>
+          <span>FWHM {fmt(res.fwhm_ml)} ml</span><span>Volume {fmt(res.volume_ml)} ml</span>
+          {res.a260_a280 != null && <span>A260/A280 {fmt(res.a260_a280)}</span>}
+          {res.mass_mg != null && <span>Protein {fmt(res.mass_mg)} mg ({fmt(res.conc_mg_ml)} mg/ml)</span>}
+          {res.b && <span>Run B area {fmt(res.b.area)} ({res.area ? `B/A ${fmt(res.b.area / res.area)}` : '–'})</span>}
+          {res.warnings.map((w, i) => <span key={i} style={{ color: 'var(--text3)', flexBasis: '100%' }}>{w}</span>)}
+        </div>
+      )}
     </div>
   )
 }
@@ -250,6 +449,10 @@ export function ChromatographyTool({ toast, projectId }) {
   const [edSeq, setEdSeq] = useState('')
   const [protein, setProtein] = useState(null)
   const [overlays, setOverlays] = useState([])
+  const [mapOpen, setMapOpen] = useState(false)
+  const [mapping, setMapping] = useState(null)
+  const [runB, setRunB] = useState(null)  // { id, name, data } second run drawn dashed on the same scale
+  const [shift, setShift] = useState(0)
   const [showFractions, setShowFractions] = useState(true)
   const [protoName, setProtoName] = useState('')
   const [sel, setSel] = useState([])
@@ -263,7 +466,7 @@ export function ChromatographyTool({ toast, projectId }) {
     getChromRuns(projectId).then(setRuns).catch(e => toast?.(errMsg(e), 'error'))
     getChromProtocols(projectId).then(setProtocols).catch(e => toast?.(errMsg(e), 'error'))
   }
-  useEffect(() => { setRun(null); setView(null); load() }, [projectId])
+  useEffect(() => { setRun(null); setView(null); setRunB(null); load() }, [projectId])
   useEffect(() => { getChromColumns().then(setCols).catch(() => setCols(null)) }, [])
 
   // Link to Protein-Purification: MW, pI, tags, strategy and suggested columns for the pasted sequence
@@ -274,7 +477,7 @@ export function ChromatographyTool({ toast, projectId }) {
     return () => clearTimeout(t)
   }, [form.seq])
 
-  const show = r => { setRun(r); setSel([]); setPreview(null); setView(null); setEd(fromSettings(r.settings)); setEdSeq(r.protein_seq || '') }
+  const show = r => { setRunB(null); setShift(0); setRun(r); setSel([]); setPreview(null); setView(null); setEd(fromSettings(r.settings)); setEdSeq(r.protein_seq || '') }
   const open = id => getChromRun(id).then(r => { show(r); setOverlays([]) }).catch(e => toast?.(errMsg(e), 'error'))
 
   // live statistics for the fractions currently selected on the chromatogram
@@ -324,20 +527,21 @@ export function ChromatographyTool({ toast, projectId }) {
     fd.append('file', file)
     fd.append('name', form.name.trim())
     fd.append('protein_seq', form.seq.trim())
+    if (mapOpen && mapping) fd.append('mapping', JSON.stringify(mapping))
     const s = toSettings(mf)
     for (const [k, v] of [['vo_ml', s.vo_ml], ['vt_ml', s.vt_ml], ['column_cv_ml', s.column_cv_ml], ['path_cm', s.path_cm], ['buffer_ph', s.buffer_ph],
       ['technique', s.technique], ['column_id', s.column_id], ['protocol_id', form.protocol]])
       if (v != null && v !== '') fd.append(k, v)
     setBusy(true)
     try {
-      show(await uploadChromRun(projectId, fd)); setOverlays([]); setFile(null); load()
+      show(await uploadChromRun(projectId, fd)); setOverlays([]); setFile(null); setMapOpen(false); setMapping(null); setForm(f => ({ ...f, name: '' })); load()
       toast?.('Run analysed', 'success')
     } catch (e) { toast?.(errMsg(e), 'error') }
     setBusy(false)
   }
 
   const reanalyze = async patch => {
-    try { show(await reanalyzeChromRun(run.id, { channel: run.settings.channel, params: run.settings.params || {}, ...toSettings(ed), protein_seq: edSeq.trim(), ...patch })); load() }
+    try { show(await reanalyzeChromRun(run.id, { channel: run.settings.channel, params: run.settings.params || {}, ...toSettings(ed), protein_seq: edSeq.trim(), ...patch })); load(); toast?.('Analysis updated') }
     catch (e) { toast?.(errMsg(e), 'error') }
   }
   const compareWith = async pid => {
@@ -368,7 +572,8 @@ export function ChromatographyTool({ toast, projectId }) {
   if (!projectId) return <div className="card" style={{ padding: 16, color: 'var(--text3)' }}>Open a project to analyse chromatograms.</div>
 
   const a = run?.analysis, cmp = run?.comparison
-  const others = run ? Object.keys(run.run.channels).filter(n => n !== run.settings.channel) : []
+  const rrun = run ? withRatio(run.run, runB?.data.run, shift, run.settings.channel) : null
+  const others = run ? Object.keys(rrun.channels).filter(n => n !== run.settings.channel && n !== 'Run B') : []
   const has = k => a?.peaks?.some(p => p[k] != null)
   const steps = protein?.strategy?.steps || []
 
@@ -378,9 +583,15 @@ export function ChromatographyTool({ toast, projectId }) {
         <div className="card chrom-form" style={{ padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <strong style={{ fontSize: 13 }}>New run</strong>
           <label className="btn" style={{ cursor: 'pointer' }}>
-            <Upload size={14} /> {file ? file.name : 'Choose .res or CSV export…'}
-            <input type="file" accept=".res,.csv,.txt,.tsv" onChange={e => setFile(e.target.files?.[0] || null)} style={{ display: 'none' }} />
+            <Upload size={14} /> {file ? file.name : 'Choose .res, CSV or Excel file…'}
+            <input type="file" accept=".res,.csv,.txt,.tsv,.xlsx" onChange={e => { setFile(e.target.files?.[0] || null); setMapOpen(false); setMapping(null) }} style={{ display: 'none' }} />
           </label>
+          {file && !/\.res$/i.test(file.name) && (
+            <label style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 12 }}>
+              <input type="checkbox" checked={mapOpen} onChange={e => { setMapOpen(e.target.checked); if (!e.target.checked) setMapping(null) }} /> Assign the columns myself
+            </label>
+          )}
+          {file && mapOpen && <ColumnMapper file={file} onMapping={setMapping} toast={toast} />}
           <Field label="Name"><input value={form.name} onChange={e => set('name', e.target.value)} placeholder="e.g. SEC pool 1" /></Field>
           <Field label="Target protein sequence (optional)">
             <textarea value={form.seq} onChange={e => set('seq', e.target.value)} className="input-mono" rows={3} placeholder="FASTA or plain sequence" />
@@ -411,7 +622,7 @@ export function ChromatographyTool({ toast, projectId }) {
               {protocols.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
           </Field>
-          <button className="btn btn-primary btn-full" disabled={!file || busy} onClick={upload}>
+          <button className="btn btn-primary btn-full" disabled={!file || busy || (mapOpen && !mapping)} onClick={upload}>
             {busy ? <span className="spinner" /> : <Upload size={14} />} Analyse…
           </button>
         </div>
@@ -425,7 +636,7 @@ export function ChromatographyTool({ toast, projectId }) {
               <span style={{ display: 'flex', alignItems: 'center', gap: 6, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                 <FileText size={13} /> {r.name}
               </span>
-              <span style={{ fontSize: 11, color: r.verdict ? VERDICT[r.verdict] : 'var(--text4)' }}>{r.verdict || `${r.n_peaks} peaks`}</span>
+              <span style={{ fontSize: 11, color: r.verdict ? VERDICT[r.verdict] : 'var(--text4)' }}>{r.verdict || `${r.n_peaks} ${r.n_peaks === 1 ? 'peak' : 'peaks'}`}</span>
             </button>
           ))}
         </div>
@@ -450,24 +661,52 @@ export function ChromatographyTool({ toast, projectId }) {
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                 <strong style={{ fontSize: 14 }}>{run.name}{run.settings.technique && cols ? ` · ${cols.techniques[run.settings.technique] || ''}` : ''}</strong>
                 <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <select aria-label="Channel" value={run.settings.channel} onChange={e => reanalyze({ channel: e.target.value })}>
+                  <select className="lb-select" aria-label="Channel" value={run.settings.channel} onChange={e => reanalyze({ channel: e.target.value })}>
                     {Object.keys(run.run.channels).map(n => <option key={n}>{n}</option>)}
                   </select>
                   <button className="btn btn-danger btn-sm" onClick={remove}><Trash2 size={12} /> Delete…</button>
                 </div>
               </div>
-              <Chart run={run.run} analysis={a} channel={run.settings.channel} overlays={overlays} view={view}
+              <Chart run={rrun} analysis={a} channel={run.settings.channel} overlays={runB ? [...overlays, 'Run B'] : overlays} view={view}
                 onZoom={zoomTo} showFractions={showFractions} sel={sel} pools={run.pools || []} onToggle={toggle} />
               <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, marginTop: 6, alignItems: 'center' }}>
                 <span style={{ color: 'var(--text3)', display: 'inline-flex', alignItems: 'center', gap: 4 }}><ZoomIn size={12} /> Drag on the chart to zoom, double-click to reset</span>
                 {view && <button className="btn btn-xs" onClick={() => zoomTo(null)}>Reset zoom</button>}
+                <label style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>Compare with
+                  <select className="lb-select" aria-label="Compare with another run" value={runB?.id || ''} onChange={e => {
+                    setShift(0)
+                    if (!e.target.value) return setRunB(null)
+                    getChromRun(Number(e.target.value)).then(d => setRunB({ id: d.id, name: d.name, data: d })).catch(err => toast?.(errMsg(err), 'error'))
+                  }}>
+                    <option value="">no run</option>
+                    {runs.filter(r => r.id !== run.id).map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                  </select>
+                </label>
+                {runB && (
+                  <span style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+                    <label style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>Shift B (ml)
+                      <input type="number" step="0.1" aria-label="Shift run B along the volume (ml)" style={{ width: 70 }} value={shift} onChange={e => setShift(Number(e.target.value) || 0)} />
+                    </label>
+                    <button className="btn btn-xs" title="Move B so its tallest peak lies on the tallest peak of this run" onClick={() => {
+                      const top = d => (d.analysis.peaks || []).reduce((m, p) => (!m || p.height > m.height ? p : m), null)
+                      const a1 = top(run), b1 = top(runB.data)
+                      if (a1 && b1) setShift(Number((a1.apex_ml - b1.apex_ml).toFixed(2)))
+                    }}>Align tallest peaks</button>
+                  </span>
+                )}
+                <span style={{ display: 'inline-flex', gap: 4 }}>
+                  <button className="btn btn-xs" onClick={() => exportChart('png', run.name)}>PNG</button>
+                  <button className="btn btn-xs" onClick={() => exportChart('svg', run.name)}>SVG</button>
+                  <button className="btn btn-xs" onClick={() => exportCsv(rrun, run.name)}>CSV</button>
+                </span>
                 <label style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
                   <input type="checkbox" checked={showFractions} onChange={e => setShowFractions(e.target.checked)} /> Fractions
                 </label>
                 {others.map(n => (
                   <label key={n} style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
                     <input type="checkbox" checked={overlays.includes(n)}
-                      onChange={e => setOverlays(o => e.target.checked ? [...o, n] : o.filter(x => x !== n))} /> {n}
+                      onChange={e => setOverlays(o => e.target.checked ? [...o, n] : o.filter(x => x !== n))} />
+                    <span aria-hidden="true" style={{ width: 12, height: 3, background: OVERLAY_COLORS[overlays.indexOf(n) % 3] || 'var(--text4)', opacity: overlays.includes(n) ? 1 : 0.3 }} /> {n}
                   </label>
                 ))}
               </div>
@@ -543,6 +782,10 @@ export function ChromatographyTool({ toast, projectId }) {
 
             <MethodReport report={a.method_report} />
 
+            <WindowCard run={run} view={view} runB={runB} shift={shift} toast={toast} />
+
+            <PeakTableCard run={run} onRun={r => { setRun(r) }} toast={toast} />
+
             <div className="card" style={{ overflowX: 'auto' }}>
               <div className="card-header"><strong style={{ fontSize: 13 }}>Peaks</strong></div>
               <table style={{ width: '100%', fontSize: 12, borderCollapse: 'collapse', fontVariantNumeric: 'tabular-nums' }}>
@@ -591,7 +834,7 @@ export function ChromatographyTool({ toast, projectId }) {
                 </div>
               )}
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                <select aria-label="Compare with protocol" value={run.protocol_id || ''} onChange={e => e.target.value && compareWith(e.target.value)}>
+                <select className="lb-select" aria-label="Compare with protocol" value={run.protocol_id || ''} onChange={e => e.target.value && compareWith(e.target.value)}>
                   <option value="">Compare with…</option>
                   {protocols.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
                 </select>
@@ -602,8 +845,8 @@ export function ChromatographyTool({ toast, projectId }) {
           </>
         )}
       </div>
-      <div style={{ flex: '1 1 100%', minWidth: 0 }}>
-        <PurificationWorkflow toast={toast} projectId={projectId} runs={runs} />
+      <div style={{ flex: '1 1 100%', minWidth: 0, fontSize: 12, color: 'var(--text3)' }}>
+        Purification steps, tests and the reference comparison are in Wet lab → Purification.
       </div>
     </div>
   )

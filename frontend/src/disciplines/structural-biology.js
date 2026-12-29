@@ -1,3 +1,4 @@
+import { LYSIS_FIELDS, LYSIS_OPTIONS } from './lysis.js'
 // ── Structural Biology / Cryo-EM discipline pack ──────────────────────────────
 const ACTIVITY_CATEGORIES = [
   {
@@ -18,7 +19,7 @@ const ACTIVITY_CATEGORIES = [
     color: '#1e3a8a',
     light: '#dbeafe',
     activities: [
-      'Protein Purification', 'Protein Expression in E. coli',
+      'Cell Lysis', 'Protein Purification', 'Protein Expression in E. coli',
       'Protein Expression in Insect Cells', 'Protein Concentration or Buffer Exchange',
       'Protein Quantification (BCA/Bradford)',
     ],
@@ -74,6 +75,8 @@ const FIELD_OPTIONS = {
   "Instrument":   ["BD LSRFortessa", "BD FACSAria III", "BD FACSCanto II", "Cytek Aurora", "Sony SH800", "Beckman Coulter CytoFLEX"],
   "Software":     ["FlowJo v10", "BD FACSDiva", "Cytek SpectroFlo", "Kaluza"],
   "Antibodies / Markers": ["CD3-FITC", "CD4-PE", "CD8-APC", "DAPI", "PI", "Annexin V-FITC", "BrdU-APC", "Ki67-PE", "GFP (no stain)", "mCherry (no stain)"],
+
+  ...LYSIS_OPTIONS,
 
   // Purification
   "Column Group": ["Affinity", "Size Exclusion (SEC)", "Ion Exchange (IEX)", "Hydrophobic Interaction (HIC)", "Reversed Phase", "Gel Filtration"],
@@ -240,6 +243,7 @@ const ACTIVITY_DEFAULTS = {
     "Organism": "", "Strain": "", "Medium": "", "Growth Condition": "",
     "OD600": "", "Storage": "", ...BASE,
   },
+  "Cell Lysis": { ...LYSIS_FIELDS, ...BASE },
   "Protein Purification": {
     "Column Group": "", "Column": "", "Binding Buffer": "", "Elution Buffer": "",
     "Flow Rate (ml/min)": "", "Peak Fraction (ml)": "", "Protein Concentration (mg/ml)": "",

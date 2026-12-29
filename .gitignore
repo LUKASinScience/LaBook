@@ -1,0 +1,25 @@
+# build output, environments and local data
+backend/labook_env/
+__pycache__/
+*.pyc
+frontend/node_modules/
+frontend/dist/
+frontend/src-tauri/target/
+frontend/src-tauri/binaries/
+frontend/src-tauri/gen/
+docs-site/site/
+docs-site/.venv/
+docs-site/.cache/
+*.db
+backend/labook.config.json
+.DS_Store
+
+# private notes and real instrument data never go into the repository
+*.res
+test-files/
+.claude/
+CLAUDE.md
+CLAUDE_shared.md
+CLAUDE.local.md
+claude_*.md
+PLAN_*.md

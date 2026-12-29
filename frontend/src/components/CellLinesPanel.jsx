@@ -88,7 +88,7 @@ function CellLineFormModal({ initial, cellLines, onSave, onClose }) {
             <div className="form-group">
               <label>Status</label>
               <select value={form.status} onChange={e => set('status', e.target.value)}>
-                {STATUSES.map(s => <option key={s} value={s}>{s}</option>)}
+                {STATUSES.map(s => <option key={s} value={s}>{s[0].toUpperCase() + s.slice(1)}</option>)}
               </select>
             </div>
           </div>
@@ -663,7 +663,7 @@ export function CellLinesPanel({ projectId, protocols, toast }) {
                     <td style={{ padding: '6px 10px', color: 'var(--text3)' }}>{c.species}</td>
                     <td style={{ padding: '6px 10px', color: 'var(--text3)' }}>{c.current_passage}</td>
                     <td style={{ padding: '6px 10px', color: 'var(--text3)' }}>{c.storage_location}</td>
-                    <td style={{ padding: '6px 10px' }}>{c.status}</td>
+                    <td style={{ padding: '6px 10px' }}>{c.status ? c.status[0].toUpperCase() + c.status.slice(1) : ''}</td>
                     <td style={{ padding: '6px 10px', whiteSpace: 'nowrap' }} onClick={e => e.stopPropagation()}>
                       <button className="btn btn-xs" onClick={() => { setEditing(c); setShowForm(true) }}><Pencil size={12} /> Edit</button>
                       {' '}

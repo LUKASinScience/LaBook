@@ -48,7 +48,6 @@ export function templateActivities(name, date) {
     .map(type => ({ type, date, details: { ...ACTIVITY_DEFAULTS[type] }, files: [], paper_ids: [], status: 'planned' }))
 }
 
-export const LAB_PEOPLE = ["Lukas"]
 
 export const PROJECT_COLORS = [
   "#0f766e", "#0369a1", "#b45309", "#9f1239",

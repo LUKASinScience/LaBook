@@ -422,7 +422,7 @@ function AssistantTool({ toast }) {
       setMessages(m => [...m, { role: 'assistant', text: result.reply, toolCalls: result.tool_calls, pending: result.pending }])
     } catch (e) {
       toast?.(e.message, 'error')
-      setMessages(m => [...m, { role: 'assistant', text: `(error: ${e.message})` }])
+      setMessages(m => [...m, { role: 'assistant', text: `Could not get a reply. ${e.message}` }])
     } finally { setSending(false) }
   }
 
@@ -465,7 +465,7 @@ function AssistantTool({ toast }) {
       <div style={{ flex: 1, overflowY: 'auto', padding: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {messages.length === 0 && (
           <div style={{ fontSize: 12, color: 'var(--text4)', fontStyle: 'italic' }}>
-            Ask it to create an experiment, search protocols, or just help write/improve some text.
+            Ask it to look up entries, papers, samples or the inventory, explain a chromatography or purification deviation, write a methods section, or draft a protocol from a method text you paste in. It only proposes changes; you confirm each one.
           </div>
         )}
         {messages.map((m, i) => (
@@ -492,7 +492,7 @@ function AssistantTool({ toast }) {
       <div style={{ display: 'flex', gap: 6, padding: 10, borderTop: '1px solid var(--border)' }}>
         <input aria-label="Message" value={input} onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') send() }}
-          placeholder="Message the assistant..." disabled={sending}
+          placeholder="Message the assistant…" disabled={sending}
           style={{ flex: 1, padding: '7px 10px', fontSize: 13, border: '1px solid var(--border)', borderRadius: 6 }} />
         <button className="btn btn-primary btn-sm" disabled={sending || !input.trim()} onClick={send}>
           <Send size={13} />

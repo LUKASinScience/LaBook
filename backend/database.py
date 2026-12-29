@@ -14,6 +14,9 @@ def safe_filename(name: str) -> str:
     n = Path((name or "").replace("\\", "/")).name.replace(" ", "_")
     if n in ("", ".", ".."):
         raise HTTPException(400, "Invalid file name")
+    if len(n) > 150:  # file systems refuse names near 255 bytes
+        stem, ext = os.path.splitext(n)
+        n = stem[:150 - len(ext[:20])] + ext[:20]
     return n
 
 # ── Config ────────────────────────────────────────────────────────────────────
@@ -109,7 +112,7 @@ def get_vault_dir(username: str, project_id: int, vault_id: int = None, is_defau
 
 def get_db(username: str):
     path = get_db_path(username)
-    conn = sqlite3.connect(str(path))
+    conn = sqlite3.connect(str(path), check_same_thread=False)  # the request thread opens it, the event loop closes it
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     conns = request_conns.get()
@@ -451,7 +454,40 @@ def init_db_for_user(username: str):
         note               TEXT DEFAULT '',
         created_at         TEXT NOT NULL
     );
+    -- test after a purification step (SDS-PAGE, DLS, endotoxin ...); status open/pass/fail/skipped
+    CREATE TABLE IF NOT EXISTS purif_checks (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        step_id     INTEGER NOT NULL REFERENCES purif_steps(id) ON DELETE CASCADE,
+        kind        TEXT NOT NULL,
+        status      TEXT NOT NULL DEFAULT 'open',
+        value       REAL,
+        unit        TEXT DEFAULT '',
+        limit_min   REAL,
+        limit_max   REAL,
+        note        TEXT DEFAULT '',
+        trigger     TEXT DEFAULT '',
+        required    INTEGER NOT NULL DEFAULT 0,
+        skip_reason TEXT DEFAULT '',
+        skipped_by  TEXT DEFAULT '',
+        skipped_at  TEXT DEFAULT '',
+        file_name   TEXT DEFAULT '',
+        file_path   TEXT DEFAULT '',
+        file_sha256 TEXT DEFAULT '',
+        created_at  TEXT NOT NULL
+    );
     """)
+    # reference purification: a workflow can be marked as reference, new ones start from it
+    for tbl, col in (("papers", "methods_text TEXT NOT NULL DEFAULT ''"),
+                     ("purif_workflows", "is_reference INTEGER NOT NULL DEFAULT 0"),
+                     ("purif_workflows", "reference_id INTEGER"),
+                     ("purif_workflows", "reference_protocol_id INTEGER"),
+                     ("purif_steps", "ref_fingerprint TEXT NOT NULL DEFAULT ''"),
+                     ("protocols", "purif_spec TEXT NOT NULL DEFAULT ''"),
+                     ("purif_workflows", "lysis_method TEXT NOT NULL DEFAULT ''"),
+                     ("purif_workflows", "lysis_note TEXT NOT NULL DEFAULT ''"),
+                     ("purif_steps", "ref_step_id INTEGER")):
+        try: db.execute(f"ALTER TABLE {tbl} ADD COLUMN {col}")
+        except Exception: pass
     # Add columns if missing (migration for existing DBs)
     for col, defval in [
         ('protocol_ids', '[]'),
@@ -692,7 +728,9 @@ def list_known_users() -> list[dict]:
 
 # ── Shared route helpers (used by multiple routers) ─────────────────────────
 def _get_user_db_and_id(username: str):
-    db = get_db(username)
+    try: db = get_db(username)
+    except ValueError: raise HTTPException(404, f"User '{username}' not found")
+    
     row = db.execute("SELECT id FROM users WHERE name=?", (username,)).fetchone()
     if not row: raise HTTPException(404, f"User '{username}' not found in database")
     return db, row["id"]
@@ -705,7 +743,7 @@ def _db_for(table: str, rid: int, detail: str = None):
             db = get_db(username)
             if db.execute(f"SELECT 1 FROM {table} WHERE id=?", (rid,)).fetchone():
                 return db, username
-        except (sqlite3.Error, OSError, ValueError): continue
+        except (sqlite3.Error, OSError, ValueError, OverflowError): continue  # OverflowError: an id beyond 64 bit
     raise HTTPException(404, detail)
 
 def _db_for_project(pid: int):

@@ -166,6 +166,10 @@ async def upload_vault_file(vid: int, file: UploadFile = File(...)):
     files_dir = _vault_dir_for_row(username, row) / "files"
     files_dir.mkdir(parents=True, exist_ok=True)
     fname = safe_filename(file.filename)
+    stem, ext = os.path.splitext(fname)
+    k = 2
+    while (files_dir / fname).exists():  # never overwrite: a_2.txt, a_3.txt
+        fname = f"{stem}_{k}{ext}"; k += 1
     dest = files_dir / fname
     with open(dest, "wb") as f: shutil.copyfileobj(file.file, f)
     return {"name": fname, "size": dest.stat().st_size, "type": file.content_type or "application/octet-stream"}

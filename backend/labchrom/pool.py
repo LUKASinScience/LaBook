@@ -80,7 +80,7 @@ def pool_stats(run, analysis, idxs, target=None, path_cm=None):
         st["uv_share_pct"] = 100.0 * main["area_in_pool"] / tot_in if tot_in else None
         st["warnings"].append("UV share is the main peak's share of the UV area in the pool, not a measured purity (check by SDS-PAGE)")
         tg = target or {}
-        miss = [n for n, v in (("target mw_da", tg.get("mw_da")), ("target eps280", tg.get("eps280")), ("path_cm", path_cm)) if not v]
+        miss = [n for n, v in (("protein mass (enter a sequence)", tg.get("mw_da")), ("extinction coefficient (enter a sequence)", tg.get("eps280")), ("path length", path_cm)) if not v]
         if miss:
             st["warnings"].append("mass and concentration not calculated: missing " + ", ".join(miss))
         else:
@@ -94,3 +94,40 @@ def pool_stats(run, analysis, idxs, target=None, path_cm=None):
     if a260 is not None and a280:
         st["a260_a280"] = a260 / a280
     return st
+
+
+def window_stats(run, analysis, x0, x1, target=None, path_cm=None):
+    """Hand-picked integration window [x0, x1] ml: area above the straight line between the window ends, apex,
+    height, width at half height, mean A260/A280, and protein mass when MW, extinction and path length are known."""
+    if not x1 > x0: raise ValueError("the end of the window must be after its start")
+    ch = run["channels"][analysis["channel"]]
+    xs, ys = ch["x_ml"], ch["y"]
+    if x1 < xs[0] or x0 > xs[-1]: raise ValueError("the window is outside the run")
+    x0, x1 = max(x0, xs[0]), min(x1, xs[-1])
+    y0, y1 = _y_at(xs, ys, x0), _y_at(xs, ys, x1)
+    line = lambda x: y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    net = lambda x, y: max(0.0, y - line(x))
+    pts = [x0] + [x for x in xs if x0 < x < x1] + [x1]
+    apex = max(pts, key=lambda x: net(x, _y_at(xs, ys, x)))
+    h = net(apex, _y_at(xs, ys, apex))
+    nv = [net(x, _y_at(xs, ys, x)) for x in pts]
+    ia = next(i for i, v in enumerate(nv) if v >= h / 2) if h > 0 else 0
+    ib = max(i for i, v in enumerate(nv) if v >= h / 2) if h > 0 else 0
+
+    def cross(i, j):  # linear interpolation of the half-height crossing between points i (below) and j (above)
+        return pts[i] + (pts[j] - pts[i]) * (h / 2 - nv[i]) / ((nv[j] - nv[i]) or 1.0) if 0 <= i < len(pts) else pts[j]
+    fwhm = cross(ib + 1, ib) - cross(ia - 1, ia) if ib + 1 < len(pts) and ia > 0 else None
+    area = _integrate(xs, ys, x0, x1, net)
+    out = {"x0": x0, "x1": x1, "volume_ml": x1 - x0, "unit": ch.get("unit", ""), "area": area, "apex_ml": apex, "height": h,
+           "fwhm_ml": fwhm if h > 0 else None, "mass_mg": None, "conc_mg_ml": None, "a260_a280": None, "warnings": []}
+    tg = target or {}
+    miss = [n for n, v in (("protein mass (enter a sequence)", tg.get("mw_da")), ("extinction coefficient (enter a sequence)", tg.get("eps280")), ("path length", path_cm)) if not v]
+    if miss:
+        out["warnings"].append("mass not calculated: missing " + ", ".join(miss))
+    else:
+        u = ch.get("unit", "").lower().replace(" ", "")
+        out["mass_mg"] = mass_mg(area * (1000.0 if u == "au" else 1.0), tg["mw_da"], tg["eps280"], path_cm)
+        out["conc_mg_ml"] = out["mass_mg"] / (x1 - x0)
+    a260, a280 = _mean(run, "260", [(x0, x1)], x1 - x0), _mean(run, "280", [(x0, x1)], x1 - x0)
+    if a260 is not None and a280: out["a260_a280"] = a260 / a280
+    return out

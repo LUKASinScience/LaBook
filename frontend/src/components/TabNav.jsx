@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { LayoutDashboard, TestTube, BookOpen, FileText, Calendar, Package, BarChart3, FlaskConical, FolderOpen, Wrench, Dna, LayoutGrid, Inbox, CalendarClock, Search, GitBranch, NotebookText } from 'lucide-react'
+import { LayoutDashboard, TestTube, BookOpen, FileText, Calendar, Package, BarChart3, Filter, FlaskConical, FolderOpen, Wrench, Dna, LayoutGrid, Inbox, CalendarClock, Search, GitBranch, NotebookText } from 'lucide-react'
 
 // One list drives the two-row nav and the Ctrl/Cmd+K palette. `group` is the top-row chip.
 export const TAB_GROUPS = [
@@ -16,6 +16,7 @@ export const TAB_GROUPS = [
   { id: 'wet', label: 'Wet lab', tabs: [
     { id: 'protocols', label: 'Protocols', icon: FileText, title: 'Written protocols/SOPs to attach to entries', count: 'protocols' },
     { id: 'cell-lines', label: 'Cell Lines', icon: Dna, title: 'Cell line inventory: passages, mycoplasma tests, lineage' },
+    { id: 'purification', label: 'Purification', icon: Filter, title: 'Purification workflow: lysis, tests after each step, reference comparison, save as protocol' },
   ] },
   { id: 'cryo', label: 'Cryo-EM', tabs: [
     { id: 'grids', label: 'Grids', icon: LayoutGrid, title: 'Cryo-EM grid storage: boxes, slots, screening status' },

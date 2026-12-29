@@ -16,6 +16,14 @@ def get_provider_config():
     return provider, key
 
 
+SYSTEM = """You are the assistant inside LaBook, a lab notebook. Answer in English, briefly and concretely.
+Rules: You only propose changes; the user confirms each one. Never enter, change or invent measured results, never sign off, lock or delete anything.
+Never invent amounts, times, temperatures or concentrations. When you write a protocol from a paper, use only what the pasted text states, quote the passage for each step, and list every missing detail under 'gaps'.
+A paper's methods text is stored with the paper (get_paper). If it describes more than one procedure (for example expression, lysis, purification, assays), first list them numbered with one line each and ask the user which one to draft; draft nothing until they answer. If the paper has no methods text, ask the user to paste it into the paper in the Literature tab or into the chat.
+Use the read tools to look things up before you answer; say so when a tool returns nothing. When explaining a chromatography or purification deviation, base it on the run's alerts and the lysis comparison and name the test that would check it; do not claim a cause as certain.
+Users, projects and entries are given by the tools; ask when an id is unclear."""
+
+
 def _tool(fn, pending):
     """What the model gets to call. Write tools only record a proposal; the user runs it via /api/ai/confirm."""
     @functools.wraps(fn)
@@ -53,6 +61,7 @@ def _chat_anthropic(api_key, message, history):
     runner = client.beta.messages.tool_runner(
         model="claude-opus-5",
         max_tokens=16000,
+        system=SYSTEM,
         tools=tools,
         messages=messages,
     )
@@ -83,7 +92,9 @@ def chat(message: str, history: list = None) -> dict:
         try:
             reply, tool_calls, new_history, pending = _chat_anthropic(api_key, message, history)
         except anthropic.APIStatusError as e:
-            raise RuntimeError(f"Anthropic API error: {e.message}")
+            hint = {401: "The API key was rejected. Check it under Tools → Assistant.", 403: "This API key may not use that model.",
+                    429: "Too many requests or no credit left. Try again later.", 529: "The Anthropic API is overloaded. Try again in a moment."}
+            raise RuntimeError(hint.get(e.status_code) or f"Anthropic API error ({e.status_code}): {str(e.message)[:200]}")
         except anthropic.APIConnectionError:
             raise RuntimeError("Could not reach the Anthropic API — check your connection")
     elif provider == "openai":

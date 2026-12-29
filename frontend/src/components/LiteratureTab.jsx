@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { X, Pencil, Trash2 } from 'lucide-react'
-import { createPaper, updatePaper, deletePaper } from '../utils/api.js'
+import { createPaper, updatePaper, deletePaper, getPaper } from '../utils/api.js'
 
 function PaperModal({ initial, projectId, onSave, onClose }) {
   const [form, setForm] = useState({
@@ -11,8 +11,11 @@ function PaperModal({ initial, projectId, onSave, onClose }) {
     doi: initial?.doi || '',
     url: initial?.url || '',
     notes: initial?.notes || '',
+    methods_text: initial?.methods_text || '',
   })
   const [saving, setSaving] = useState(false)
+  const [loaded, setLoaded] = useState(!initial?.id)  // the list leaves out the long methods text; until it is loaded the save does not send the field, so it cannot be erased
+  useEffect(() => { if (initial?.id) getPaper(initial.id).then(p => { setForm(f => ({ ...f, methods_text: p.methods_text || '' })); setLoaded(true) }).catch(() => {}) }, [initial?.id])
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }))
 
   const save = async () => {
@@ -20,7 +23,7 @@ function PaperModal({ initial, projectId, onSave, onClose }) {
     setSaving(true)
     try {
       const result = initial
-        ? await updatePaper(initial.id, form)
+        ? await updatePaper(initial.id, loaded ? form : { ...form, methods_text: undefined })  // undefined is dropped from the JSON: stored text stays
         : await createPaper(projectId, form)
       onSave(result)
     } catch (e) { console.error(e) }
@@ -65,6 +68,10 @@ function PaperModal({ initial, projectId, onSave, onClose }) {
           <div className="form-group">
             <label>Notes</label>
             <textarea value={form.notes} onChange={e => set('notes', e.target.value)} rows={2} />
+          </div>
+          <div className="form-group">
+            <label>Methods text (optional)</label>
+            <textarea className="input-mono" disabled={!loaded} value={form.methods_text} onChange={e => set('methods_text', e.target.value)} rows={5} placeholder={loaded ? 'Paste the methods section. The assistant can draft a protocol from it.' : 'Loading…'} />
           </div>
         </div>
         <div className="modal-footer">

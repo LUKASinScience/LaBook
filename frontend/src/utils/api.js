@@ -9,10 +9,10 @@ async function apiError(r) {
   const raw = await r.text()
   let d = raw
   try { const j = JSON.parse(raw); d = typeof j.detail === 'string' ? j.detail : (j.detail ? 'Some fields are invalid.' : raw) } catch { /* not JSON */ }
-  if (/locked|address already in use|EADDRINUSE/i.test(d)) return hint('The database or port is busy.', 'Close other LaBook windows or copies and try again.')
+  if (/database is locked|address already in use|EADDRINUSE/i.test(d)) return hint('The database or port is busy.', 'Close other LaBook windows or copies and try again.')
   if (r.status === 413 || /too large/i.test(d)) return hint('That file is too large.', 'Use a smaller file or split it.')
   if (r.status === 409) return hint(d.length < 120 ? d : 'This conflicts with existing data.', 'Reload the page and check for a duplicate.')
-  if (r.status === 422) return hint('Some input is missing or invalid.', 'Check the highlighted fields and try again.')
+  if (r.status === 422) return /^[A-Za-z]/.test(d) && d.length < 300 && !d.startsWith('Some fields') ? new Error(d) : hint('Some input is missing or invalid.', 'Check the highlighted fields and try again.')
   if (r.status >= 500) return hint('Something went wrong inside LaBook.', 'Try again; if it repeats, restart the app.')
   return new Error(d)
 }
@@ -151,6 +151,7 @@ export const inventoryExportUrl = `${API}/inventory/export`
 
 // Papers
 export const getPapers        = (pid)           => req('GET',  `/projects/${pid}/papers`)
+export const getPaper        = (id)            => req('GET',  `/papers/${id}`)
 export const createPaper      = (pid, p)        => req('POST', `/projects/${pid}/papers`, p)
 export const updatePaper      = (id, p)         => req('PUT',  `/papers/${id}`, p)
 export const deletePaper      = (id)            => req('DELETE', `/papers/${id}`)
@@ -210,6 +211,10 @@ export function exportEntryAsMarkdown(entry, projectName = '') {
       if (act.category) lines.push(`**Category:** ${act.category}`)
       for (const [k, v] of Object.entries(act)) {
         if (['type','name','category','id'].includes(k) || !v) continue
+        if (k === 'details' && typeof v === 'object' && !Array.isArray(v)) {  // fields of the activity form
+          for (const [dk, dv] of Object.entries(v)) if (dv) lines.push(`**${dk}:** ${Array.isArray(dv) ? dv.join(', ') : dv}`)
+          continue
+        }
         lines.push(`**${k}:** ${Array.isArray(v) ? v.join(', ') : v}`)
       }
     }
@@ -382,6 +387,18 @@ export const getChromColumns = () => req('GET', '/chrom/columns')
 export const uploadChromRun = (pid, fd) =>
   fetch(`${API}/projects/${pid}/chrom/runs`, { method: 'POST', body: fd })
     .then(async r => { if (!r.ok) throw await apiError(r); return r.json() })
+export const uploadPeakTable = (rid, file) => {
+  const fd = new FormData(); fd.append('file', file)
+  return fetch(`${API}/chrom/runs/${rid}/peak-table`, { method: 'POST', body: fd })
+    .then(async r => { if (!r.ok) throw await apiError(r); return r.json() })
+}
+export const previewTable = (file) => {
+  const fd = new FormData(); fd.append('file', file)
+  return fetch(`${API}/chrom/table-preview`, { method: 'POST', body: fd })
+    .then(async r => { if (!r.ok) throw await apiError(r); return r.json() })
+}
+export const chromWindow = (rid, x0, x1) => req('POST', `/chrom/runs/${rid}/window`, { x0, x1 })
+export const deletePeakTable = (rid) => req('DELETE', `/chrom/runs/${rid}/peak-table`)
 export const reanalyzeChromRun = (rid, settings) => req('POST', `/chrom/runs/${rid}/reanalyze`, settings)
 export const compareChromRun = (rid, protocol_id) => req('POST', `/chrom/runs/${rid}/compare`, { protocol_id })
 export const deleteChromRun = (rid) => req('DELETE', `/chrom/runs/${rid}`)
@@ -391,9 +408,24 @@ export const deleteChromProtocol = (id) => req('DELETE', `/chrom/protocols/${id}
 export const saveChromPools = (rid, pools) => req('PUT', `/chrom/runs/${rid}/pools`, { pools })
 export const previewChromPool = (rid, fractions) => req('POST', `/chrom/runs/${rid}/pool-preview`, { fractions })
 export const getPurifWorkflows = (pid) => req('GET', `/projects/${pid}/purif/workflows`)
+export const getPurifReferenceProtocols = (pid) => req('GET', `/projects/${pid}/purif/reference-protocols`)
 export const createPurifWorkflow = (pid, body) => req('POST', `/projects/${pid}/purif/workflows`, body)
 export const getPurifWorkflow = (wid) => req('GET', `/purif/workflows/${wid}`)
+export const updatePurifWorkflow = (wid, body) => req('PUT', `/purif/workflows/${wid}`, body)
 export const deletePurifWorkflow = (wid) => req('DELETE', `/purif/workflows/${wid}`)
 export const addPurifStep = (wid, body) => req('POST', `/purif/workflows/${wid}/steps`, body)
 export const deletePurifStep = (sid) => req('DELETE', `/purif/steps/${sid}`)
 export const getPurifTable = (wid) => req('GET', `/purif/workflows/${wid}/table`)
+export const purifToProtocol = (wid) => req('POST', `/purif/workflows/${wid}/protocol`)
+export const setPurifReference = (wid, is_reference) => req('PUT', `/purif/workflows/${wid}/reference`, { is_reference })
+export const addPurifCheck = (sid, body) => req('POST', `/purif/steps/${sid}/checks`, body)
+export const updatePurifCheck = (cid, body) => req('PUT', `/purif/checks/${cid}`, body)
+export const deletePurifCheck = (cid) => req('DELETE', `/purif/checks/${cid}`)
+export const skipPurifCheck = (cid, reason) => req('POST', `/purif/checks/${cid}/skip`, { reason })
+export const purifCheckFileUrl = (cid) => `${API}/purif/checks/${cid}/file`
+export const uploadPurifCheckFile = (cid, file) => {
+  const fd = new FormData()
+  fd.append('file', file)
+  return fetch(`${API}/purif/checks/${cid}/file`, { method: 'POST', body: fd })
+    .then(async r => { if (!r.ok) throw await apiError(r); return r.json() })
+}

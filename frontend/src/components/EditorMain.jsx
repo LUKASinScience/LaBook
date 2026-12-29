@@ -1,5 +1,5 @@
 import { localDate } from '../utils/constants.js'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, Fragment } from 'react'
 import { FileText, Calendar, Package, FlaskConical, Check, XCircle, Minus, AlertTriangle, NotebookText, Menu, Image, Paperclip, Download, Trash2, ScrollText, Receipt, ClipboardList, FolderOpen, Folder, Pencil, Copy } from 'lucide-react'
 import { GridsPanel } from './GridsPanel.jsx'
 import { InboxPanel } from './InboxPanel.jsx'
@@ -18,6 +18,7 @@ import { MaterialsPanel } from './MaterialsPanel.jsx'
 import { AnalysisPanel } from './AnalysisPanel.jsx'
 import { SamplesPanel } from './SamplesPanel.jsx'
 import { CellLinesPanel } from './CellLinesPanel.jsx'
+import { PurificationWorkflow } from './PurificationWorkflow.jsx'
 import { DashboardPanel } from './DashboardPanel.jsx'
 import { ToolsPanel } from './ToolsPanel.jsx'
 import { MemoryPanel } from './MemoryPanel.jsx'
@@ -97,8 +98,8 @@ function ActivityBlock({ act, idx, total, entryId, others, onEdit, onDelete, onM
           {reg.length > 0 && (
             <div className="act-fields">
               {reg.map(([k, v]) => (
-                <><span className="act-field-key" key={k+'k'}>{k}</span>
-                <span className="act-field-val" key={k+'v'}>{v}</span></>
+                <Fragment key={k}><span className="act-field-key">{k}</span>
+                <span className="act-field-val">{v}</span></Fragment>
               ))}
             </div>
           )}
@@ -198,6 +199,8 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
         ? <SamplesPanel projectId={projectId} entries={entries||[]} onSelectEntry={onSelectEntry} toast={toast} />
         : tab === 'cell-lines'
         ? <CellLinesPanel projectId={projectId} protocols={protocols||[]} toast={toast} />
+        : tab === 'purification'
+        ? <div className="ed-body"><PurificationWorkflow toast={toast} projectId={projectId} onProtocolsChange={onProtocolsChange} /></div>
         : tab === 'grids'
         ? <GridsPanel projectId={projectId} toast={toast} />
         : tab === 'inbox'
@@ -350,6 +353,8 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
           ? <SamplesPanel projectId={projectId} entries={entries||[]} onSelectEntry={onSelectEntry} toast={toast} />
           : tab === 'cell-lines'
           ? <CellLinesPanel projectId={projectId} protocols={protocols||[]} toast={toast} />
+          : tab === 'purification'
+          ? <div className="ed-body"><PurificationWorkflow toast={toast} projectId={projectId} onProtocolsChange={onProtocolsChange} /></div>
           : tab === 'grids'
           ? <GridsPanel projectId={projectId} toast={toast} />
           : tab === 'inbox'

@@ -1,3 +1,4 @@
+import { LYSIS_FIELDS, LYSIS_OPTIONS } from './lysis.js'
 // ── Generic discipline pack — science-neutral defaults ────────────────────────
 const ACTIVITY_CATEGORIES = [
   {
@@ -12,7 +13,7 @@ const ACTIVITY_CATEGORIES = [
     label: 'Molecular / Cell Biology',
     color: '#0f766e',
     light: '#ccfbf1',
-    activities: ['PCR', 'qPCR', 'Cloning', 'Western Blot', 'SDS-PAGE', 'Agarose Gel', 'Cell Culture', 'Buffer Preparation', 'Protein Purification'],
+    activities: ['PCR', 'qPCR', 'Cloning', 'Western Blot', 'SDS-PAGE', 'Agarose Gel', 'Cell Culture', 'Buffer Preparation', 'Cell Lysis', 'Protein Purification'],
   },
   {
     id: 'analysis',
@@ -81,6 +82,7 @@ const ACTIVITY_DEFAULTS = {
   "Buffer Preparation": {
     "Buffer Name": "", "Composition": "", "Volume (L)": "", "pH": "", ...BASE,
   },
+  "Cell Lysis": { ...LYSIS_FIELDS, ...BASE },
   "Protein Purification": {
     "Method": "", "Column": "", "Binding Buffer": "", "Elution Buffer": "",
     "Protein Concentration (mg/ml)": "", ...BASE,
@@ -103,7 +105,7 @@ export default {
   id: 'generic',
   label: 'Generic — any science',
   categories: ACTIVITY_CATEGORIES,
-  fieldOptions: {},
+  fieldOptions: LYSIS_OPTIONS,
   activityDefaults: ACTIVITY_DEFAULTS,
   chimeraxPlugins: [],
 }

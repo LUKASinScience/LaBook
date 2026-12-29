@@ -1,25 +1,26 @@
-# Screenshots: was fotografiert werden muss
+# Screenshots: what still needs to be taken
 
-Bilder in `docs-site/docs/assets/screenshots/` ablegen (PNG, 1500x900), Name genau wie unten. Danach in den Seiten den Hinweis „Screenshot fehlt“ wieder durch `![Alt](pfad)` ersetzen oder `python3 scripts/guide_screenshots.py` mit Playwright laufen lassen.
+Put the images in `docs-site/docs/assets/screenshots/` (PNG, 1500x900), named exactly as below. Then replace the "screenshot missing" note in the pages with `![Alt](path)`, or run `python3 scripts/guide_screenshots.py` with Playwright.
 
-**Regeln:** nur erfundene Demo-Daten, Nutzer „Lukas“ ist ok. Keine echten Pfade (`/Users/...`), keine Cluster-Namen, keine IPs, keine Fremd-PDFs, keine echten Probennamen.
+**Rules:** invented demo data only, the user "Lukas" is fine. No real paths (`/Users/...`), cluster names, IPs, third-party PDFs or real sample names.
 
-| Datei | Was zeigen | Vorkommen |
+| File | What to show | Used in |
 |---|---|---|
-| `activity-modal-computational.png` | Aktivitäts-Auswahl mit der Rubrik „Computational“ sichtbar. | guide/experiments-activities.md |
-| `activity-modal-picker.png` | Aktivitäts-Auswahl (alle Rubriken) beim Hinzufügen. | tutorials/first-experiment.md |
-| `analysis.png` | Analysis-Tab eines Projekts mit mehreren Compute-Jobs (erfundene Jobnamen). | guide/computational-work.md, tutorials/purification-run.md |
-| `dashboard.png` | Dashboard-Tab eines Demo-Projekts: Projektname, Kennzahlen/Karten, ein paar Aktivitäten. Nur erfundene Daten. | README.md, guide/computational-work.md, index.md, tutorials/first-experiment.md |
-| `experiment.png` | Experiment-Tab mit mehreren Aktivitäten. | README.md, tutorials/first-experiment.md |
-| `follow-protocol.png` | Ein Protokoll in „Follow“-Ansicht. Nur das Beispiel-Protokoll Example_Protocol verwenden, kein Fremd-PDF. | guide/experiments-activities.md, guide/protocols.md |
-| `help-modal.png` | Hilfe-Fenster (Fragezeichen-Symbol) geöffnet. | installation.md |
-| `inventory-scan-button.png` | Inventar-Werkzeugleiste mit dem Scan-Button, daneben ein paar erfundene Einträge. | guide/materials-inventory.md |
-| `inventory-scan-fullscreen.png` | Vollbild-Scanner mit dem manuellen Aufnahme-Knopf; Kamerabild neutral oder leer. | guide/materials-inventory.md |
-| `literature.png` | Literature-Tab mit 2–3 öffentlichen Papers (Titel/DOI). | guide/literature.md |
-| `login-screen.png` | Login-Bildschirm mit Namensfeld und Datenordner-Feld. Als Ordner nur den Platzhalter (z. B. ~/LaBook-Data) zeigen, nie einen echten Pfad. | installation.md |
-| `new-project-modal.png` | Dialog „Neues Projekt“ mit erfundenem Namen (z. B. „Demo-Projekt“). | installation.md, tutorials/first-experiment.md |
-| `samples.png` | Samples-Tab mit 2–3 erfundenen Proben. | guide/computational-work.md, tutorials/cryoem-project.md |
-| `sidebar-qr-code.png` | Unterer Rand der Seitenleiste mit dem QR-Code für den Handy-Zugriff. Adresse/IP unkenntlich machen. | installation.md |
-| `storage-files.png` | Storage & Files-Browser. Der Pfad oben muss ein Demo-Ordner sein, keinen echten Pfad zeigen. | README.md, guide/computational-work.md |
-| `templates-modal.png` | Fenster mit Aktivitäts-Vorlagen (Templates). | guide/experiments-activities.md |
-| `tutorial-modal.png` | Tutorial-Fenster beim ersten Start. Keine Cluster-Pfade oder Hostnamen sichtbar. | installation.md |
+| `activity-modal-computational.png` | Activity picker with the "Computational" category visible. | guide/experiments-activities.md |
+| `activity-modal-picker.png` | Activity picker (all categories) when adding an activity. | tutorials/first-experiment.md |
+| `analysis.png` | Analysis tab of a project with several compute jobs (invented job names). | guide/computational-work.md, tutorials/purification-run.md |
+| `dashboard.png` | Dashboard tab of a demo project: project name, key figures/cards, a few activities. Invented data only. | README.md, guide/computational-work.md, index.md, tutorials/first-experiment.md |
+| `experiment.png` | Experiment tab with several activities. | README.md, tutorials/first-experiment.md |
+| `follow-protocol.png` | A protocol in "Follow" view. Use only the example protocol Example_Protocol, no third-party PDF. | guide/experiments-activities.md, guide/protocols.md |
+| `help-modal.png` | Help window (question-mark icon) open. | installation.md |
+| `inventory-scan-button.png` | Inventory toolbar with the scan button and a few invented items. | guide/materials-inventory.md |
+| `inventory-scan-fullscreen.png` | Full-screen scanner with the manual capture button; camera image neutral or empty. | guide/materials-inventory.md |
+| `literature.png` | Literature tab with 2-3 public papers (title/DOI). | guide/literature.md |
+| `login-screen.png` | Login screen with the name field and the data folder field. Show only the placeholder folder (e.g. ~/LaBook-Data), never a real path. | installation.md |
+| `new-project-modal.png` | "New project" dialog with an invented name (e.g. "Demo project"). | installation.md, tutorials/first-experiment.md |
+| `purification-workflow.png` | Purification workflow with a reference: one step with "significant deviation", one open required test, the "Release tests" block. Invented demo data. | guide/purification-workflow.md |
+| `samples.png` | Samples tab with 2-3 invented samples. | guide/computational-work.md, tutorials/cryoem-project.md |
+| `sidebar-qr-code.png` | Bottom of the sidebar with the QR code for phone access. Blur the address/IP. | installation.md |
+| `storage-files.png` | Storage & Files browser. The path at the top must be a demo folder, not a real path. | README.md, guide/computational-work.md |
+| `templates-modal.png` | Window with activity templates. | guide/experiments-activities.md |
+| `tutorial-modal.png` | Tutorial window on first start. No cluster paths or host names visible. | installation.md |

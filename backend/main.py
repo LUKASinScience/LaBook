@@ -1,5 +1,6 @@
-import os, secrets
+import os, secrets, sqlite3
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -122,6 +123,16 @@ async def per_request_db_scope(request: Request, call_next):
         return await call_next(request)
     finally:
         close_request_conns(conns)
+
+@app.exception_handler(RequestValidationError)
+async def invalid_input(request: Request, exc: RequestValidationError):
+    """422 without echoing the input back (a NaN in it cannot be written as JSON)."""
+    return JSONResponse({"detail": [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]}, status_code=422)
+
+@app.exception_handler(sqlite3.IntegrityError)
+async def integrity_error(request: Request, exc: sqlite3.IntegrityError):
+    """A reference to a row that does not exist, or a duplicate: a clear 400 instead of a crash (the open transaction is rolled back)."""
+    return JSONResponse({"detail": "This refers to something that does not exist, or it duplicates an existing entry."}, status_code=400)
 
 app.include_router(auth.router)
 app.include_router(setup.router)

@@ -56,11 +56,8 @@ fetches the sequence from UniProt's public API and computes both locally.
 
 ## Assistant
 
-An AI chat assistant that can act on your LaBook data — create
-experiments, search protocols/experiments, and write or improve text.
+An optional AI chat that reads your LaBook data and proposes changes, which you confirm one by one.
 Claude (Anthropic) is the only provider so far. Paste your own Anthropic API key; LaBook
 stores it locally and never sends it anywhere except to Anthropic.
-
-Every action the assistant actually takes is shown under its reply (e.g.
-"→ created experiment 'X'") so you always see what happened, not just what
-it said.
+It can look things up, explain deviations, write a methods section and draft a protocol from a paper.
+It cannot enter results, sign off or delete. See [AI Assistant](ai-assistant.md).

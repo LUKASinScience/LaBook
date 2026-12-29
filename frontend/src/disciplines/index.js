@@ -12,7 +12,7 @@ export const EXPERIMENT_TEMPLATES = {
   'Blank': [],
   'PCR': ['PCR', 'Agarose Gel'],
   'Western Blot': ['SDS-PAGE', 'Western Blot'],
-  'Protein purification': ['Buffer Preparation', 'Protein Purification', 'SDS-PAGE'],
+  'Protein purification': ['Buffer Preparation', 'Cell Lysis', 'Protein Purification', 'SDS-PAGE'],
   'Cell culture': ['Cell Culture'],
 }
 

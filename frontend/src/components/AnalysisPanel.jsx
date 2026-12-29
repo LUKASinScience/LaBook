@@ -456,7 +456,7 @@ export function AnalysisPanel({ entries, protocols = [], projectId, onEntryChang
 
   return (
     <div className="ed-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <div style={{ display: 'flex', gap: 6 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         <button onClick={() => setSubTab('compute')}
           style={{ padding: '5px 12px', fontSize: 12, fontWeight: subTab === 'compute' ? 600 : 400,
             border: subTab === 'compute' ? 'none' : '1px solid var(--border)', borderRadius: 5, cursor: 'pointer',

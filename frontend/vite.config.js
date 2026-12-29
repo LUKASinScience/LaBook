@@ -23,7 +23,7 @@ export default defineConfig({
     host: process.env.LABOOK_LAN ? true : 'localhost', // LABOOK_LAN=1: reachable from a phone on the same WiFi. The proxy makes every request look local to the backend, so off by default.
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8080', // Zielt jetzt auf 8080
+        target: 'http://127.0.0.1:8080', // the backend
         changeOrigin: true,
         secure: false,
       }

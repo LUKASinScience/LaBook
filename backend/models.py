@@ -1,5 +1,5 @@
 import json
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel, model_validator, Field
 
 # ── Auth ──────────────────────────────────────────────────────────────────────
 class UserCreate(BaseModel):
@@ -58,6 +58,7 @@ class PaperCreate(BaseModel):
     doi: str = ""
     url: str = ""
     notes: str = ""
+    methods_text: str = ""  # pasted from the paper; the assistant drafts protocols from it
 
 class PaperOut(BaseModel):
     id: int
@@ -69,6 +70,8 @@ class PaperOut(BaseModel):
     doi: str = ""
     url: str = ""
     notes: str = ""
+    methods_text: str = ""  # only on a single paper, the list leaves it out
+    has_methods: bool = False
     created_at: str
 
 # ── Entries ───────────────────────────────────────────────────────────────────
@@ -178,7 +181,7 @@ class InventoryCreate(BaseModel):
     name: str
     vendor: str = ""
     cat_number: str = ""
-    quantity: float = 0
+    quantity: float = Field(0, allow_inf_nan=False)
     unit: str = ""
     notes: str = ""
     barcode: str = ""
@@ -188,7 +191,7 @@ class InventoryOut(BaseModel):
     name: str
     vendor: str = ""
     cat_number: str = ""
-    quantity: float = 0
+    quantity: float = Field(0, allow_inf_nan=False)
     unit: str = ""
     notes: str = ""
     barcode: str = ""
@@ -361,8 +364,8 @@ class MediaStockCreate(BaseModel):
     storage_location: str = ""
     prepared_date: str = ""
     expiry_date: str = ""
-    volume_total_ml: float = 0
-    volume_remaining_ml: float = 0
+    volume_total_ml: float = Field(0, allow_inf_nan=False)
+    volume_remaining_ml: float = Field(0, allow_inf_nan=False)
     status: str = "available"
     notes: str = ""
     additives: list[MediaAdditive] = []
@@ -375,8 +378,8 @@ class MediaStockOut(BaseModel):
     storage_location: str = ""
     prepared_date: str = ""
     expiry_date: str = ""
-    volume_total_ml: float = 0
-    volume_remaining_ml: float = 0
+    volume_total_ml: float = Field(0, allow_inf_nan=False)
+    volume_remaining_ml: float = Field(0, allow_inf_nan=False)
     status: str = "available"
     notes: str = ""
     created_at: str
@@ -475,6 +478,10 @@ class ChromSettings(BaseModel):
 class ChromPools(BaseModel):
     pools: list[dict] = []
 
+class ChromWindow(BaseModel):
+    x0: float
+    x1: float
+
 class ChromPoolPreview(BaseModel):
     fractions: list[int]
 
@@ -495,10 +502,14 @@ class PurifWorkflowIn(BaseModel):
     entry_id: int
     name: str = ""
     protein_seq: str = ""
+    reference_id: int | None = None  # start from this reference purification
+    reference_protocol_id: int | None = None  # or from a protocol saved from a workflow
 
 class PurifWorkflowUpdate(BaseModel):
     name: str | None = None
     protein_seq: str | None = None
+    lysis_method: str | None = None  # free text; the app offers a list
+    lysis_note: str | None = None
 
 class PurifStepIn(BaseModel):
     position: int | None = None
@@ -512,3 +523,18 @@ class PurifStepIn(BaseModel):
     specific_activity: float | None = None
     sds_purity_pct: float | None = None
     note: str = ""
+
+class PurifCheckIn(BaseModel):
+    kind: str
+    status: str = "open"
+    value: float | None = None
+    unit: str = ""
+    limit_min: float | None = None
+    limit_max: float | None = None
+    note: str = ""
+
+class PurifSkip(BaseModel):
+    reason: str
+
+class PurifReference(BaseModel):
+    is_reference: bool

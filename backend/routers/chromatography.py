@@ -1,17 +1,19 @@
 # Script by Lukas W. Bauer and Claude (Anthropic), 2026. No success guaranteed.
 from fastapi import APIRouter, HTTPException, UploadFile, File, Form
 from datetime import datetime
-import json, re
+import json, re, math
 from pathlib import Path
 from models import *
 from database import *
 from database import _db_for
 from database import _db_for_project
+from routers.entries import _assert_unlocked
 import protchem
 from labchrom.res import parse_res
-from labchrom.csv_import import parse_csv
-from labchrom.analysis import analyze, decimate_window, method_for_technique
-from labchrom.pool import pool_stats
+from labchrom.peaktable import parse_peak_table, compare_table
+from labchrom.csv_import import parse_csv, decode_text, xlsx_to_text, read_table, parse_mapped, normalise_run
+from labchrom.analysis import analyze, decimate_window, method_for_technique, validate_params
+from labchrom.pool import pool_stats, window_stats
 from labchrom.protocol import make_fingerprint, compare
 
 router = APIRouter()
@@ -149,14 +151,21 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
                      vo_ml: float | None = Form(None), vt_ml: float | None = Form(None),
                      column_cv_ml: float | None = Form(None), technique: str = Form(""),
                      column_id: str = Form(""), path_cm: float | None = Form(None),
-                     buffer_ph: float | None = Form(None)):
+                     buffer_ph: float | None = Form(None), mapping: str = Form("")):
     db, _ = _db_for_project(pid)
+    if any(v is not None and not math.isfinite(v) for v in (vo_ml, vt_ml, column_cv_ml, path_cm, buffer_ph)):
+        raise HTTPException(422, "Volumes, path length and pH must be finite numbers")
     raw = file.file.read(MAX_UPLOAD + 1)
     if len(raw) > MAX_UPLOAD: raise HTTPException(413, "File too large (max 50 MB)")
     fname = safe_filename(file.filename)
     try:
-        run = parse_res(raw) if fname.lower().endswith(".res") else parse_csv(raw.decode("utf-8-sig", "replace"))
-    except ValueError as e:
+        low = fname.lower()
+        if mapping:  # columns assigned by the user in the mapping dialog
+            run = parse_mapped(*read_table(raw, fname), json.loads(mapping))
+        else:
+            run = parse_res(raw) if low.endswith(".res") else parse_csv(xlsx_to_text(raw) if low.endswith(".xlsx") else decode_text(raw))
+        run = normalise_run(run)
+    except ValueError as e:  # includes bad mapping JSON
         raise HTTPException(422, f"Could not read chromatogram: {e}")
     if not run.get("channels"): raise HTTPException(422, "No data channels found")
     if protein_seq:
@@ -164,6 +173,7 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
         except ValueError as e: raise HTTPException(400, str(e))
     if entry_id is not None and not db.execute("SELECT id FROM entries WHERE id=? AND project_id=?", (entry_id, pid)).fetchone():
         raise HTTPException(404, "Entry not found in this project")
+    if entry_id is not None: _assert_unlocked(db, entry_id)  # a signed-off entry takes no new data
     prot = None
     if protocol_id is not None:
         prot = db.execute("SELECT * FROM chrom_protocols WHERE id=? AND project_id=?", (protocol_id, pid)).fetchone()
@@ -172,7 +182,8 @@ def upload_run(pid: int, file: UploadFile = File(...), name: str = Form(""),
                 "column_cv_ml": column_cv_ml, "params": {}, "technique": technique or None,
                 "column_id": column_id or None, "path_cm": path_cm, "calibration": None,
                 "buffer_ph": buffer_ph, "pools": []}
-    analysis = _analyze(run, settings, protein_seq.strip())
+    try: analysis = _analyze(run, settings, protein_seq.strip())
+    except ValueError as e: raise HTTPException(422, f"Could not analyse: {e}")
     comparison = compare(analysis, _j(prot["fingerprint"])) if prot else {}
     cur = db.execute(
         "INSERT INTO chrom_runs (project_id,entry_id,protocol_id,name,source_name,protein_seq,settings,run,analysis,comparison,created_at)"
@@ -198,9 +209,57 @@ def get_run(rid: int, x0: float | None = None, x1: float | None = None):
     pools = _pool_view(run, analysis, settings, r["protein_seq"])
     run["channels"] = {n: decimate_window(c, x0, x1) for n, c in run["channels"].items()}
     out = _summary(r)
-    out.update(protein_seq=r["protein_seq"], settings=settings, run=run, analysis=analysis,
+    pt = settings.get("peak_table")
+    out.update(peak_table=pt and compare_table(analysis.get("peaks", []), pt), protein_seq=r["protein_seq"], settings=settings, run=run, analysis=analysis,
                comparison=_j(r["comparison"]), target=_target_info(r["protein_seq"], settings), pools=pools)
     return out
+
+
+@router.post("/api/chrom/table-preview")
+def table_preview(file: UploadFile = File(...)):
+    """First rows of a table file so the user can say which column is which."""
+    raw = file.file.read(MAX_UPLOAD + 1)
+    if len(raw) > MAX_UPLOAD: raise HTTPException(413, "File too large (max 50 MB)")
+    try: rows, comma = read_table(raw, safe_filename(file.filename))
+    except ValueError as e: raise HTTPException(422, f"Could not read table: {e}")
+    width = max(len(r) for r in rows)
+    return {"rows": [r + [""] * (width - len(r)) for r in rows[:30]], "n_cols": width, "n_rows": len(rows), "decimal_comma": comma}
+
+
+@router.post("/api/chrom/runs/{rid}/peak-table")
+def upload_peak_table(rid: int, file: UploadFile = File(...)):
+    """Peak table exported from UNICORN (or any table with Retention and Area/Height), compared with LaBook's own detection."""
+    db, _ = _db_for("chrom_runs", rid)
+    raw = file.file.read(MAX_UPLOAD + 1)
+    if len(raw) > MAX_UPLOAD: raise HTTPException(413, "File too large (max 50 MB)")
+    try:
+        text = xlsx_to_text(raw) if safe_filename(file.filename).lower().endswith(".xlsx") else decode_text(raw)
+        table = parse_peak_table(text)
+    except ValueError as e:
+        raise HTTPException(422, f"Could not read peak table: {e}")
+    settings = _j(db.execute("SELECT settings FROM chrom_runs WHERE id=?", (rid,)).fetchone()["settings"])
+    settings["peak_table"] = table
+    db.execute("UPDATE chrom_runs SET settings=? WHERE id=?", (json.dumps(settings), rid)); db.commit()
+    return get_run(rid)
+
+
+@router.delete("/api/chrom/runs/{rid}/peak-table")
+def delete_peak_table(rid: int):
+    db, _ = _db_for("chrom_runs", rid)
+    settings = _j(db.execute("SELECT settings FROM chrom_runs WHERE id=?", (rid,)).fetchone()["settings"])
+    settings.pop("peak_table", None)
+    db.execute("UPDATE chrom_runs SET settings=? WHERE id=?", (json.dumps(settings), rid)); db.commit()
+    return get_run(rid)
+
+
+@router.post("/api/chrom/runs/{rid}/window")
+def window(rid: int, body: ChromWindow):
+    """Hand-picked integration window (area, apex, FWHM, mass); not stored, the view recalculates it."""
+    db, _ = _db_for("chrom_runs", rid)
+    r = db.execute("SELECT * FROM chrom_runs WHERE id=?", (rid,)).fetchone()
+    settings = _j(r["settings"])
+    try: return window_stats(_j(r["run"]), _j(r["analysis"]), body.x0, body.x1, _target(r["protein_seq"], settings), settings.get("path_cm"))
+    except (ValueError, KeyError) as e: raise HTTPException(422, f"Could not integrate: {e}")
 
 
 @router.post("/api/chrom/runs/{rid}/reanalyze")
@@ -210,12 +269,16 @@ def reanalyze(rid: int, body: ChromSettings):
     run = _j(r["run"])
     if body.channel not in run["channels"]: raise HTTPException(400, f"Unknown channel {body.channel}")
     settings = body.model_dump(exclude={"protein_seq"})
+    try: settings["params"] = validate_params(body.params)
+    except ValueError as e: raise HTTPException(422, f"Invalid analysis setting: {e}")
     settings["pools"] = _j(r["settings"]).get("pools", [])
+    if _j(r["settings"]).get("peak_table"): settings["peak_table"] = _j(r["settings"])["peak_table"]
     seq = r["protein_seq"] if body.protein_seq is None else body.protein_seq.strip()
     if seq:
         try: protchem.clean_sequence(seq)
         except ValueError as e: raise HTTPException(400, str(e))
-    analysis = _analyze(run, settings, seq)
+    try: analysis = _analyze(run, settings, seq)
+    except ValueError as e: raise HTTPException(422, f"Could not analyse: {e}")
     comparison = {}
     if r["protocol_id"]:
         p = db.execute("SELECT fingerprint FROM chrom_protocols WHERE id=?", (r["protocol_id"],)).fetchone()
@@ -229,7 +292,8 @@ def reanalyze(rid: int, body: ChromSettings):
 def _clean_pools(pools, n_fractions):
     out = []
     for pl in pools:
-        idx = sorted({int(i) for i in pl.get("fractions", [])})
+        try: idx = sorted({int(i) for i in pl.get("fractions", [])})
+        except (TypeError, ValueError, AttributeError, OverflowError): raise HTTPException(400, "Pools need whole fraction numbers")
         if not idx or idx[0] < 0 or idx[-1] >= n_fractions:
             raise HTTPException(400, "Pool refers to fractions that do not exist in this run")
         out.append({"name": str(pl.get("name", "")).strip()[:60] or "Pool", "fractions": idx})
