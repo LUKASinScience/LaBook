@@ -24,6 +24,9 @@ Paste your own Anthropic API key under **Tools → Assistant**. LaBook stores it
 4. It proposes numbered steps with the exact amounts, times and temperatures of the source and the passage each step comes from. Everything the source does not state is listed under **Not stated in the source**. It never fills a gap with a guess.
 5. Click **Allow** to save. The draft is tagged `ai-draft`, carries the source citation and starts as *AI draft, not verified*. Check every number against the paper, then verify it like any other protocol.
 
+![The assistant asks which procedure, then proposes a draft with Allow](../assets/screenshots/assistant.png)
+*Demo data: the assistant lists what the paper does not state and waits for Allow.*
+
 ## What it cannot do
 
 These limits are built into the app, not only into the prompt:

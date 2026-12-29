@@ -2,6 +2,9 @@
 
 A purification rarely ends with a chromatogram. The **purification workflow** keeps every step of one purification together with the tests you run after it, and compares each new run with a purification that went well. You find it under **Wet lab → Purification**. Load the chromatography runs first (**Computational & analysis → Analysis → Chromatography**), then link them to the steps here.
 
+![Purification 2 against the reference: the shifted peak opens an SDS-PAGE test](../assets/screenshots/purification.png)
+*Demo data: the second run elutes later than the reference, so the matching test opens by itself.*
+
 ## What it does
 
 - **Lysis:** record how the cells were opened (French press, sonication, freeze-thaw cycles, bead beating, homogenizers, osmotic shock, detergents, enzymes and more) and the details. A reference purification passes its lysis on to new workflows, and if yours differs, the workflow says so: the lysis changes DNA/RNA, aggregates and yield before the first column, so it is a likely cause of a deviation further down.

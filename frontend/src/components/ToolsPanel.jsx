@@ -476,9 +476,10 @@ function AssistantTool({ toast }) {
             {m.toolCalls?.length > 0 && (
               <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {m.toolCalls.map((tc, ti) => (
-                  <div key={ti} style={{ fontSize: 10, color: 'var(--text4)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                    <Wrench size={10} /> {tc.name}({Object.values(tc.input || {}).join(', ')})
-                  </div>
+                  <details key={ti} style={{ fontSize: 10, color: 'var(--text4)' }}>
+                    <summary style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 4 }}><Wrench size={10} /> {tc.name}</summary>
+                    <div style={{ overflowWrap: 'anywhere', paddingLeft: 14 }}>({Object.values(tc.input || {}).join(', ')})</div>
+                  </details>
                 ))}
               </div>
             )}

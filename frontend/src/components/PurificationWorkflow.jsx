@@ -249,40 +249,6 @@ export function PurificationWorkflow({ toast, projectId, onProtocolsChange }) {
               </ul>
             )}
 
-          <div className="chrom-form" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
-            <strong style={{ fontSize: 12 }}>New step</strong>
-            <div className="form-grid">
-              <Field label="Strategy step">
-                <select value={st.strategy_step} onChange={e => set('strategy_step', e.target.value)}>
-                  <option value="">Other</option>
-                  {wf.checklist.map(c => <option key={c.stage} value={c.stage}>{c.stage}</option>)}
-                </select>
-              </Field>
-              <Field label="Column"><input value={st.column_name} onChange={e => set('column_name', e.target.value)} /></Field>
-              <Field label="Buffer"><input value={st.buffer} onChange={e => set('buffer', e.target.value)} /></Field>
-              <Field label="Run">
-                <select value={st.run} onChange={e => setSt(s => ({ ...s, run: e.target.value, pool: '' }))}>
-                  <option value="">No run</option>
-                  {runs.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                </select>
-              </Field>
-              <Field label="Pool" hint={st.run && pools.length === 0 ? 'this run has no saved pools' : ''}>
-                <select value={st.pool} disabled={!st.run || pools.length === 0} onChange={e => set('pool', e.target.value)}>
-                  <option value="">No pool</option>
-                  {pools.map((p, i) => <option key={i} value={i}>{p.name}{p.stats?.mass_mg != null ? ` · ${fmt(p.stats.mass_mg, 2)} mg` : ''}</option>)}
-                </select>
-              </Field>
-              <Field label="Volume (ml)" hint="empty: from pool"><input type="number" step="any" value={st.volume} onChange={e => set('volume', e.target.value)} /></Field>
-              <Field label="Protein (mg)" hint="empty: from pool A280"><input type="number" step="any" value={st.mg} onChange={e => set('mg', e.target.value)} /></Field>
-              <Field label="Specific activity (U/mg)" hint="measured, optional"><input type="number" step="any" value={st.act} onChange={e => set('act', e.target.value)} /></Field>
-              <Field label="SDS-PAGE purity (%)" hint="estimated from the gel, optional"><input type="number" step="any" value={st.purity} onChange={e => set('purity', e.target.value)} /></Field>
-            </div>
-            <Field label="Note"><input value={st.note} onChange={e => set('note', e.target.value)} /></Field>
-            <button className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={addStep}>
-              {busy ? <span className="spinner" /> : <Plus size={12} />} Add step
-            </button>
-          </div>
-
           <div style={{ borderTop: '1px solid var(--border)', paddingTop: 10, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <strong style={{ fontSize: 12 }}>Steps and tests</strong>
             {wf.steps.length === 0 && <div style={{ fontSize: 12, color: 'var(--text3)' }}>Add a step first. Each step can carry tests such as SDS-PAGE, Western blot or DLS.</div>}
@@ -321,6 +287,40 @@ export function PurificationWorkflow({ toast, projectId, onProtocolsChange }) {
                 <AddCheck kinds={wf.release_kinds} onAdd={b => act(() => addPurifCheck(lastId, b))} />
               </div>
             )}
+          </div>
+
+          <div className="chrom-form" style={{ display: 'flex', flexDirection: 'column', gap: 8, borderTop: '1px solid var(--border)', paddingTop: 10 }}>
+            <strong style={{ fontSize: 12 }}>New step</strong>
+            <div className="form-grid">
+              <Field label="Strategy step">
+                <select value={st.strategy_step} onChange={e => set('strategy_step', e.target.value)}>
+                  <option value="">Other</option>
+                  {wf.checklist.map(c => <option key={c.stage} value={c.stage}>{c.stage}</option>)}
+                </select>
+              </Field>
+              <Field label="Column"><input value={st.column_name} onChange={e => set('column_name', e.target.value)} /></Field>
+              <Field label="Buffer"><input value={st.buffer} onChange={e => set('buffer', e.target.value)} /></Field>
+              <Field label="Run">
+                <select value={st.run} onChange={e => setSt(s => ({ ...s, run: e.target.value, pool: '' }))}>
+                  <option value="">No run</option>
+                  {runs.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+                </select>
+              </Field>
+              <Field label="Pool" hint={st.run && pools.length === 0 ? 'this run has no saved pools' : ''}>
+                <select value={st.pool} disabled={!st.run || pools.length === 0} onChange={e => set('pool', e.target.value)}>
+                  <option value="">No pool</option>
+                  {pools.map((p, i) => <option key={i} value={i}>{p.name}{p.stats?.mass_mg != null ? ` · ${fmt(p.stats.mass_mg, 2)} mg` : ''}</option>)}
+                </select>
+              </Field>
+              <Field label="Volume (ml)" hint="empty: from pool"><input type="number" step="any" value={st.volume} onChange={e => set('volume', e.target.value)} /></Field>
+              <Field label="Protein (mg)" hint="empty: from pool A280"><input type="number" step="any" value={st.mg} onChange={e => set('mg', e.target.value)} /></Field>
+              <Field label="Specific activity (U/mg)" hint="measured, optional"><input type="number" step="any" value={st.act} onChange={e => set('act', e.target.value)} /></Field>
+              <Field label="SDS-PAGE purity (%)" hint="estimated from the gel, optional"><input type="number" step="any" value={st.purity} onChange={e => set('purity', e.target.value)} /></Field>
+            </div>
+            <Field label="Note"><input value={st.note} onChange={e => set('note', e.target.value)} /></Field>
+            <button className="btn btn-primary btn-sm" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={addStep}>
+              {busy ? <span className="spinner" /> : <Plus size={12} />} Add step
+            </button>
           </div>
 
           <div style={{ overflowX: 'auto', borderTop: '1px solid var(--border)', paddingTop: 10 }}>
