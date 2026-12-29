@@ -20,6 +20,8 @@ several people see [Lab Management](guide/lab-management.md).
 - **Materials & Inventory** — shared lab inventory, order lists, gap analysis, camera barcode scanning (GS1-128 and EAN/UPC aware)
 - **Calendar** — plan future experiments, convert them into real entries
 - **Dashboard** — one-glance overview per project: today's plans, expiring samples, missing materials, recent compute jobs, search
+- **Purification workflow** — lysis, a test after every step, release tests and a comparison with a reference purification that opens a test when a run deviates ([guide](guide/purification-workflow.md))
+- **AI assistant** — optional, your own API key: look things up, explain a deviation, draft a protocol from a paper; it only proposes and you confirm ([guide](guide/ai-assistant.md))
 - **Computational Record** — script/log/output upload, data/scripts/results locations, on any computational activity
 - **Samples** — track physical samples (proteins, grids, plasmids, ...) separately from the digital record, with printable labels
 - **Storage & Files** — see exactly where everything is saved on disk, and how much space it takes up, per project

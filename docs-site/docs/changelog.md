@@ -2,6 +2,7 @@
 
 ## v0.8.0
 
+- Purification: the steps and tests are listed above the **New step** form; assistant: the tool calls under an answer are collapsed
 - AI assistant: reads experiments, papers, protocols, samples, inventory, chromatography runs and purification workflows; explains deviations; drafts a protocol from a paper (asks which procedure first, lists what the paper does not state, saved as an unverified draft after you confirm). It cannot enter results, sign off, lock or delete; every change is a proposal you confirm ([guide](guide/ai-assistant.md))
 - Papers: optional **Methods text**, stored with the paper
 - Accessibility: every form field is tied to its label, dialogs announce themselves and keep the keyboard focus inside, focus returns to the button that opened them, and clickable rows work with Enter and Space
