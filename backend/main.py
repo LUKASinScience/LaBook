@@ -16,7 +16,7 @@ from routers import (
     entry_extras, relion_import, inbox, booking, memory, provenance, chromatography, purification,
 )
 
-app = FastAPI(title="LaBook API", version="0.7.0", description="Local API of the LaBook lab notebook")
+app = FastAPI(title="LaBook API", version="0.8.0", description="Local API of the LaBook lab notebook")
 
 @app.on_event("startup")
 def _migrate_known_users():

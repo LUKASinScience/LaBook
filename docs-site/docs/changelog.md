@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.8.0
 
 - AI assistant: reads experiments, papers, protocols, samples, inventory, chromatography runs and purification workflows; explains deviations; drafts a protocol from a paper (asks which procedure first, lists what the paper does not state, saved as an unverified draft after you confirm). It cannot enter results, sign off, lock or delete; every change is a proposal you confirm ([guide](guide/ai-assistant.md))
 - Papers: optional **Methods text**, stored with the paper
