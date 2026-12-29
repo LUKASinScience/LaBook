@@ -22,7 +22,7 @@
 </p>
 <p align="center">macOS · Windows · Linux · <a href="#installation">run from source</a> · <a href="docs-site/docs/changelog.md">changelog</a></p>
 
-<p align="center"><img src="docs-site/docs/assets/tours/teaser.gif" alt="LaBook in 22 seconds: purification workflow, AI assistant, experiments, protocols, cell culture and analysis" width="720" /></p>
+<p align="center"><img src="docs-site/docs/assets/tours/teaser.gif" alt="LaBook in 41 seconds: experiments, protocols, cell culture, inventory, analysis and phone scanning, then the purification workflow step by step and the AI assistant" width="720" /></p>
 
 > **New: Purification workflow.** Keep every step of one purification with its tests (SDS-PAGE, Western blot, DLS, melting curve, release tests). Each run is compared with a reference purification, and a deviation opens the matching test. Save the workflow as a protocol. [Read the guide](docs-site/docs/guide/purification-workflow.md)
 >
