@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.2
+
+- Phone: start page with tiles for notes and logs, inbox, protocols, purification and materials; the first-start tour and the other areas are not shown on small screens; at most three buttons per row
+- Phone access: the QR code uses the Wi-Fi address (not the VPN address); optional secure mode where the phone talks only to LaBook's own server; saving and signing in work again through the phone link
+- Barcode scan: also finds items by catalog number and suggests a name for unknown products from public databases (UPCitemdb, Open Food Facts; only the barcode number is sent)
+
 ## v0.8.1
 
 - Purification: the steps and tests are listed above the **New step** form, so the results stay in view

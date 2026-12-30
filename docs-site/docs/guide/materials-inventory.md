@@ -50,14 +50,18 @@ across different bottles/lots of the same product) and matches it against
 your inventory:
 
 - **Known barcode** → opens the item pre-filled, ready to bump the quantity
-- **New barcode** → opens a blank item with the barcode already filled in;
-  name it once and every future scan of that product recognizes it — no
-  need to look anything up, LaBook remembers it from here on
+- **New barcode** → LaBook first looks in your inventory (also by catalog
+  number), then asks two public databases for the product name and brand
+  (UPCitemdb and Open Food Facts; only the barcode number is sent). A hit
+  opens the item pre-filled and says where the name came from. No hit opens
+  a blank item with the barcode filled in; name it once and every future scan
+  of that product recognizes it.
 
-There's no universal barcode-to-product-name database for lab reagents
-(unlike consumer goods) — this is a deliberate design choice rather than a
-gap: LaBook builds up its own product/barcode mapping as you scan, seeded
-by whatever you already have in Inventory.
+There's no universal barcode-to-product-name database for lab reagents:
+Thermo, Sigma, NEB and similar items are usually **not** in the public
+databases, so expect the blank form for them. LaBook builds up its own
+product/barcode mapping as you scan, seeded by whatever you already have in
+Inventory.
 
 ## Stocks
 

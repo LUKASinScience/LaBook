@@ -199,10 +199,22 @@ export default mergeConfig(base, {{
 
             page.goto(APP)  # fresh page: no dialog left over
             page.get_by_text("Demo Project", exact=False).first.wait_for(timeout=20000)
+            if "--phone-only" in sys.argv:
+                TAB_SHOTS[:] = []
             for name, group, tab in TAB_SHOTS:
                 page.get_by_role("tab", name=group, exact=True).click()
                 page.get_by_role("button", name=re.compile("^" + re.escape(tab))).first.click()
                 shoot(page, name)
+
+            # Phone start page (390x844, 2x): the tile overview
+            phone = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True).new_page()
+            phone.add_init_script(f"sessionStorage.setItem('labook_user', {json.dumps(json.dumps(user))})")
+            phone.add_init_script(f"localStorage.setItem('labook_tour_{USER}', '1')")
+            phone.goto(APP)
+            phone.get_by_role("button", name="Open menu").or_(phone.locator(".mobile-topbar-btn").first).first.click()
+            phone.get_by_text("Demo Project", exact=False).first.click()
+            phone.get_by_text("Timestamps & Logs", exact=False).first.wait_for(timeout=15000)
+            shoot(phone, "phone-home")
             browser.close()
     finally:
         for proc in procs:
