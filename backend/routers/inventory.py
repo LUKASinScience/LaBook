@@ -69,7 +69,34 @@ def scan_inventory_barcode(code: str):
     key = parsed.get('gtin', code)
     db = get_lab_db()
     row = db.execute("SELECT * FROM inventory_items WHERE barcode=?", (key,)).fetchone()
-    return {"match": dict(row) if row else None, "barcode": key, "parsed": parsed}
+    if not row:  # a catalog-number barcode, or the same code without leading zeros (EAN-13 vs UPC-A)
+        row = db.execute("SELECT * FROM inventory_items WHERE cat_number=? OR ltrim(barcode,'0')=ltrim(?,'0')",
+                         (key, key)).fetchone()
+    return {"match": dict(row) if row else None, "barcode": key, "parsed": parsed,
+            "suggestion": None if row else _lookup_product(key)}
+
+def _lookup_product(code: str):
+    """Name/brand of an unknown product from public barcode databases (only the number is sent).
+    Lab reagents are often not listed: then None and the user fills the form by hand."""
+    if not code.isdigit() or not 8 <= len(code) <= 14:
+        return None
+    import httpx
+    try:
+        r = httpx.get("https://api.upcitemdb.com/prod/trial/lookup", params={"upc": code}, timeout=4.0)
+        item = (r.json().get("items") or [None])[0] if r.status_code == 200 else None
+        if item and item.get("title"):
+            return {"name": item["title"][:200], "vendor": item.get("brand") or "", "source": "UPCitemdb"}
+    except Exception:
+        pass
+    try:
+        r = httpx.get(f"https://world.openfoodfacts.org/api/v2/product/{code}.json",
+                      params={"fields": "product_name,brands"}, timeout=4.0)
+        prod = r.json().get("product") if r.status_code == 200 else None
+        if prod and prod.get("product_name"):
+            return {"name": prod["product_name"][:200], "vendor": (prod.get("brands") or "").split(",")[0].strip(), "source": "Open Food Facts"}
+    except Exception:
+        pass
+    return None
 
 @router.get("/api/inventory/export", response_class=PlainTextResponse)
 def export_inventory():

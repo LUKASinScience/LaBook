@@ -116,10 +116,13 @@ export function MaterialsPanel({ user, toast }) {
 
   const handleScan = async (code) => {
     try {
-      const { match, barcode } = await scanInventoryBarcode(code)
+      const { match, barcode, suggestion } = await scanInventoryBarcode(code)
       if (match) {
         toast(`Found "${match.name}" — update its quantity`)
         setEditing(match)
+      } else if (suggestion) {
+        toast(`Not in your inventory. Found online (${suggestion.source}): "${suggestion.name}" — check the details`)
+        setEditing({ barcode, name: suggestion.name, vendor: suggestion.vendor })
       } else {
         toast('New barcode — fill in the product details')
         setEditing({ barcode })
@@ -243,10 +246,10 @@ export function MaterialsPanel({ user, toast }) {
             <div style={{ display: 'flex', gap: 6 }}>
               <input ref={fileRef} type="file" accept=".xlsx,.csv" style={{ display: 'none' }} onChange={handleImport} />
               <BarcodeScanButton onScan={handleScan} />
-              <a className="btn btn-sm" href={inventoryExportUrl}>
+              <a className="btn btn-sm hide-phone" href={inventoryExportUrl}>
                 <Download size={13} /> Export .csv
               </a>
-              <button className="btn btn-sm" disabled={importing} onClick={() => fileRef.current?.click()}>
+              <button className="btn btn-sm hide-phone" disabled={importing} onClick={() => fileRef.current?.click()}>
                 {importing ? <span className="spinner" /> : <><Upload size={13} /> Import .csv/.xlsx</>}
               </button>
               <button className="btn btn-sm btn-primary" onClick={() => { setEditing(null); setShowForm(true) }}>+ Add item</button>
