@@ -29,13 +29,33 @@ fi
 
 echo "  Using: $($PYTHON_VENV --version)"
 
+MOBILE_SCANNING=$("$PYTHON_VENV" -c "
+import json, os
+from pathlib import Path
+p = Path(os.environ.get('LABOOK_HOME') or '$BACKEND') / 'labook.config.json'
+print('1' if p.exists() and json.loads(p.read_text()).get('mobile_scanning_enabled') else '0')
+" 2>/dev/null || echo "0")
+# Secure mode (sidebar checkbox): the phone talks to the backend itself (HTTPS 8443) instead of the dev server.
+SECURE=$("$PYTHON_VENV" -c "
+import json, os
+from pathlib import Path
+p = Path(os.environ.get('LABOOK_HOME') or '$BACKEND') / 'labook.config.json'
+print('1' if p.exists() and json.loads(p.read_text()).get('phone_secure') else '0')
+" 2>/dev/null || echo "0")
+
 cd "$BACKEND"
 # Bound to all interfaces so Shared Inventory (host/client roles) can reach
 # this backend over the LAN. The wider bind alone doesn't expose anything:
 # every route still rejects non-loopback requests in-app (see main.py's
 # lan_lockdown_middleware), except /api/inventory*/api/stocks* when you've
 # explicitly turned on Shared Inventory hosting (backend/lab_share.py).
-"$PYTHON_VENV" -m uvicorn main:app --host 0.0.0.0 --port 8080 --reload &
+if [ "$MOBILE_SCANNING" = "1" ] && [ "$SECURE" = "1" ]; then
+  # Secure mode: the backend serves the built UI and the phone listener itself (no auto-reload).
+  (cd "$FRONTEND" && { [ -d node_modules ] || npm install --silent; } && npm run build)
+  "$PYTHON_VENV" main.py &
+else
+  "$PYTHON_VENV" -m uvicorn main:app --host 0.0.0.0 --port 8080 --reload &
+fi
 BACKEND_PID=$!
 sleep 2
 kill -0 $BACKEND_PID 2>/dev/null || { echo "  Backend failed to start (see message above)"; exit 1; }
@@ -54,17 +74,14 @@ LAN_IP=$(ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/nul
 # default so LaBook never touches HTTPS/certificates unless you actually want
 # phone access. Toggle it in the Sidebar under "Shared Inventory"; the change
 # takes effect on the next start.sh run.
-MOBILE_SCANNING=$("$PYTHON_VENV" -c "
-import json
-from pathlib import Path
-p = Path('$BACKEND/labook.config.json')
-print('1' if p.exists() and json.loads(p.read_text()).get('mobile_scanning_enabled') else '0')
-" 2>/dev/null || echo "0")
-
 echo ""
 echo "  Frontend: http://localhost:5173"
 echo "  Backend:  http://localhost:8080"
-if [ "$MOBILE_SCANNING" = "1" ] && [ -n "$LAN_IP" ]; then
+if [ "$MOBILE_SCANNING" = "1" ] && [ "$SECURE" = "1" ]; then
+  echo ""
+  echo "  Phone (secure mode): scan the QR code in the sidebar (same WiFi)."
+  echo "  macOS: Python must be allowed in the firewall (Allow incoming connections)."
+elif [ "$MOBILE_SCANNING" = "1" ] && [ -n "$LAN_IP" ]; then
   echo ""
   echo "  On your phone (same WiFi): https://$LAN_IP:5174"
   echo "  (accept the one-time self-signed certificate warning — needed"
@@ -77,7 +94,7 @@ fi
 echo "  Ctrl+C to stop"
 echo ""
 
-if [ "$MOBILE_SCANNING" = "1" ]; then
+if [ "$MOBILE_SCANNING" = "1" ] && [ "$SECURE" != "1" ]; then
   # Two frontend instances: plain HTTP on 5173 for localhost (no cert, no
   # warning — browsers already trust localhost), self-signed HTTPS on 5174
   # for LAN/phone access (needed for camera access). See vite.config.js.

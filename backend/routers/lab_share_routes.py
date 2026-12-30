@@ -64,4 +64,5 @@ def lab_share_client_disconnect():
 def get_lan_ip_route():
     import phone_tls
     return {**get_lan_ip(), "token": _load_config().get("phone_token"),
-            "tls_port": phone_tls.TLS_PORT if phone_tls.running else None}
+            "tls_port": phone_tls.TLS_PORT if phone_tls.running else None,
+            "secure": _load_config().get("phone_secure", False)}

@@ -1,4 +1,4 @@
-import sqlite3, json, os, hashlib, hmac, socket, contextvars
+import sqlite3, json, os, hashlib, hmac, socket, contextvars, sys
 from urllib.parse import quote
 from pathlib import Path
 from datetime import datetime
@@ -762,6 +762,16 @@ def get_lan_ip() -> dict:
     """This machine's LAN IP, for the sidebar QR code — lets a phone on the
     same WiFi open LaBook without typing an address. Works without an actual
     connection: UDP sockets don't send packets until you write to them."""
+    if sys.platform == "darwin":
+        # With a VPN on, the default route is the tunnel; the phone needs the WiFi/Ethernet address.
+        import subprocess
+        for iface in ("en0", "en1"):
+            try:
+                ip = subprocess.run(["ipconfig", "getifaddr", iface], capture_output=True, text=True, timeout=2).stdout.strip()
+            except Exception:
+                ip = ""
+            if ip:
+                return {"ip": ip}
     s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     try:
         s.connect(("8.8.8.8", 80))

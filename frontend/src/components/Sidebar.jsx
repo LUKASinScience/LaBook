@@ -27,6 +27,7 @@ export function Sidebar({ user, projects, activeProject, dataDir, onSelect, onPr
   const [sizes, setSizes] = useState({})
   const [lanUrl, setLanUrl] = useState(null)
   const [mobileScanning, setMobileScanningState] = useState(null)
+  const [phoneSecure, setPhoneSecure] = useState(false)
   const qrCanvasRef = useRef(null)
   const [shareStatus, setShareStatus] = useState(null)
   const [showShareForm, setShowShareForm] = useState(false)
@@ -68,7 +69,7 @@ export function Sidebar({ user, projects, activeProject, dataDir, onSelect, onPr
   }
 
   useEffect(() => {
-    getMobileScanning().then(({ enabled }) => setMobileScanningState(enabled)).catch(() => {})
+    getMobileScanning().then(({ enabled, secure }) => { setMobileScanningState(enabled); setPhoneSecure(!!secure) }).catch(() => {})
   }, [])
 
   const [restoring, setRestoring] = useState(false)
@@ -90,6 +91,14 @@ export function Sidebar({ user, projects, activeProject, dataDir, onSelect, onPr
     finally { setRestoring(false) }
   }
 
+  const toggleSecure = async () => {
+    try {
+      const { secure } = await setMobileScanning(undefined, !phoneSecure)
+      setPhoneSecure(!!secure)
+      toast('Mode changed — restart LaBook (start.sh) to apply')
+    } catch (e) { toast(e.message, 'error') }
+  }
+
   const toggleMobileScanning = async () => {
     try {
       const { enabled } = await setMobileScanning(!mobileScanning)
@@ -101,7 +110,7 @@ export function Sidebar({ user, projects, activeProject, dataDir, onSelect, onPr
 
   useEffect(() => {
     if (!mobileScanning) { setLanUrl(null); return }
-    getLanIp().then(({ ip, token, tls_port }) => {
+    getLanIp().then(({ ip, token, tls_port, secure }) => {
       if (!ip) return
       // Desktop app: the backend itself serves the UI; the token in the QR
       // code pairs the phone. HTTPS (tls_port, self-signed) gives the phone camera access;
@@ -109,12 +118,14 @@ export function Sidebar({ user, projects, activeProject, dataDir, onSelect, onPr
       if (window.location.port !== '5173') {
         if (tls_port) { setLanUrl(`https://${ip}:${tls_port}/?t=${token}`); return }
         setLanUrl(`http://${ip}:${window.location.port || 80}/?t=${token}`); return }
+      // Secure mode: the phone talks to the backend itself (needs the restart + firewall OK, see the toggle below).
+      if (secure) { setLanUrl(tls_port ? `https://${ip}:${tls_port}/?t=${token}` : null); return }
       // HTTPS on 5174 — the dedicated LAN instance (see vite.config.js and
       // start.sh), only running when mobile scanning is on; camera access
       // for barcode scanning needs it.
       setLanUrl(`https://${ip}:5174`)
     }).catch(() => {})
-  }, [mobileScanning])
+  }, [mobileScanning, phoneSecure])
 
   useEffect(() => {
     if (!lanUrl || !qrCanvasRef.current) return
@@ -257,7 +268,7 @@ export function Sidebar({ user, projects, activeProject, dataDir, onSelect, onPr
             </>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'rgba(255,255,255,.5)', fontSize: 11, textAlign: 'center' }}>
-              <Smartphone size={13} /> Phone scanning is off
+              <Smartphone size={13} /> {mobileScanning ? 'Restart LaBook (start.sh) to show the QR code' : 'Phone scanning is off'}
             </div>
           )}
           {mobileScanning !== null && (
@@ -268,6 +279,12 @@ export function Sidebar({ user, projects, activeProject, dataDir, onSelect, onPr
               color: mobileScanning ? '#fca5a5' : '#fff' }}>
               {mobileScanning ? 'Turn off phone scanning' : 'Turn on phone scanning'}
             </button>
+          )}
+          {mobileScanning !== null && (
+            <label style={{ marginTop: 8, display: 'flex', gap: 6, alignItems: 'flex-start', fontSize: 10, color: 'rgba(255,255,255,.6)', maxWidth: 170, lineHeight: 1.4, cursor: 'pointer' }}>
+              <input type="checkbox" checked={phoneSecure} onChange={toggleSecure} style={{ marginTop: 2 }} />
+              <span>Secure mode (phone reaches only LaBook's own server). Needs a restart and, on macOS, "Allow incoming connections" for Python in the firewall; slower to start. Off = default, works without firewall changes but anyone on this WiFi can reach LaBook while phone scanning is on.</span>
+            </label>
           )}
         </div>
 

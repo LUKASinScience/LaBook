@@ -38,7 +38,7 @@ def serve_while_enabled(app):
         srv = None; cur_ip = None
         while True:
             try:
-                ip = get_lan_ip()["ip"] if _load_config().get("mobile_scanning_enabled") else None
+                ip = get_lan_ip()["ip"] if _load_config().get("mobile_scanning_enabled") and _load_config().get("phone_secure") else None
                 if srv and ip != cur_ip:  # turned off or IP changed
                     srv.should_exit = True; t.join(10); srv = None
                 if ip and not srv:

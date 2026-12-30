@@ -25,6 +25,9 @@ export default defineConfig({
       '/api': {
         target: 'http://127.0.0.1:8080', // the backend
         changeOrigin: true,
+        // The phone instance (LABOOK_LAN) is reached under the LAN address; the backend's cross-site check would
+        // refuse every write whose Origin differs from the rewritten Host, so present the page as the backend itself.
+        ...(process.env.LABOOK_LAN ? { headers: { origin: 'http://127.0.0.1:8080' } } : {}),
         secure: false,
       }
     }

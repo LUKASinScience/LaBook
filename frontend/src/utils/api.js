@@ -115,7 +115,7 @@ export const uploadVaultFile  = (vid, file) => {
 }
 export const getLanIp         = ()              => req('GET',  '/lan-ip')
 export const getMobileScanning = ()             => req('GET',  '/setup/mobile-scanning')
-export const setMobileScanning = (enabled)      => req('POST', '/setup/mobile-scanning', { enabled })
+export const setMobileScanning = (enabled, secure) => req('POST', '/setup/mobile-scanning', secure === undefined ? { enabled } : { enabled, secure })
 export const getAiStatus       = ()              => req('GET',  '/ai/status')
 export const setAiProvider     = (provider, api_key) => req('POST', '/ai/provider', { provider, api_key })
 export const sendAiChat        = (message, history) => req('POST', '/ai/chat', { message, history })

@@ -104,19 +104,24 @@ def list_users():
 # LaBook (start.sh reads this at launch).
 @router.get("/api/setup/mobile-scanning")
 def get_mobile_scanning():
-    return {"enabled": _load_config().get("mobile_scanning_enabled", False)}
+    cfg = _load_config()
+    return {"enabled": cfg.get("mobile_scanning_enabled", False), "secure": cfg.get("phone_secure", False)}
 
 @router.post("/api/setup/mobile-scanning")
 def set_mobile_scanning(body: dict):
     cfg = _load_config()
-    cfg["mobile_scanning_enabled"] = bool(body.get("enabled"))
+    if "secure" in body:  # mode only: False = Vite dev server on 5174 (default), True = backend HTTPS on 8443
+        cfg["phone_secure"] = bool(body["secure"])
+    if "enabled" in body:
+        cfg["mobile_scanning_enabled"] = bool(body["enabled"])
     # Pairing token for the QR code: new on every enable, gone on disable.
-    if cfg["mobile_scanning_enabled"]:
-        cfg["phone_token"] = secrets.token_urlsafe(24)
+    if cfg.get("mobile_scanning_enabled"):
+        if not cfg.get("phone_token") or "enabled" in body:
+            cfg["phone_token"] = secrets.token_urlsafe(24)
     else:
         cfg.pop("phone_token", None)
     _save_config(cfg)
-    return {"enabled": cfg["mobile_scanning_enabled"]}
+    return {"enabled": cfg.get("mobile_scanning_enabled", False), "secure": cfg.get("phone_secure", False)}
 
 
 # ── Backup ───────────────────────────────────────────────────────────────────
