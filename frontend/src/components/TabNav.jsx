@@ -32,6 +32,19 @@ export const TAB_GROUPS = [
     { id: 'tools', label: 'Tools', icon: Wrench, title: 'AI assistant and lab utilities' },
   ] },
 ]
+// On a phone only what is needed at the bench: notes/logs, inbox, protocols, purification workflow, and
+// Materials (barcode scanner). Everything else stays on the desktop.
+export const PHONE_TAB_IDS = ['log', 'inbox', 'protocols', 'purification', 'materials']
+export const PhoneHome = ({ setTab }) => (
+  <div className="ed-body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, alignItems: 'start', alignContent: 'start' }}>
+    {ALL_TABS.filter(t => PHONE_TAB_IDS.includes(t.id)).map(t => { const Icon = t.icon; return (
+      <button key={t.id} className="card" onClick={() => setTab(t.id)}
+        style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '22px 8px', cursor: 'pointer', fontSize: 13, fontWeight: 600, fontFamily: 'var(--font)', color: 'var(--text)' }}>
+        <Icon size={26} color="var(--blue)" /> {t.label}
+      </button>) })}
+  </div>
+)
+export const isPhone = () => window.matchMedia('(max-width: 700px)').matches
 export const ALL_TABS = TAB_GROUPS.flatMap(g => g.tabs.map(t => ({ ...t, group: g.id, groupLabel: g.label })))
 
 const chip = (active) => ({
@@ -43,9 +56,15 @@ const chip = (active) => ({
 
 export function TabNav({ tab, setTab, onOpenVault, counts }) {
   const cur = ALL_TABS.find(t => t.id === tab)
+  const [phone, setPhone] = useState(isPhone)
+  useEffect(() => {
+    const m = window.matchMedia('(max-width: 700px)'), h = () => setPhone(m.matches)
+    m.addEventListener('change', h); return () => m.removeEventListener('change', h)
+  }, [])
   const [grp, setGrp] = useState(cur?.group || 'lab')
   useEffect(() => { if (cur) setGrp(cur.group) }, [tab]) // eslint-disable-line react-hooks/exhaustive-deps
-  const group = TAB_GROUPS.find(g => g.id === grp) || TAB_GROUPS[0]
+  const group = phone ? { id: 'phone', tabs: ALL_TABS.filter(t => PHONE_TAB_IDS.includes(t.id)) }
+    : TAB_GROUPS.find(g => g.id === grp) || TAB_GROUPS[0]
   const [narrow, setNarrow] = useState(() => window.matchMedia('(max-width: 860px)').matches)
   const [open, setOpen] = useState(false)
   useEffect(() => {
@@ -53,6 +72,12 @@ export function TabNav({ tab, setTab, onOpenVault, counts }) {
     m.addEventListener('change', h); return () => m.removeEventListener('change', h)
   }, [])
   const go = (t) => { if (narrow) setOpen(false); t.action === 'vault' ? onOpenVault() : setTab(t.id) }
+  if (phone) return (
+    <div className="tabnav" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      {tab !== 'home' && <button className="btn btn-sm" onClick={() => setTab('home')}>‹ Home</button>}
+      <strong style={{ fontSize: 14 }}>{tab === 'home' ? 'LaBook' : cur?.label}</strong>
+    </div>
+  )
   return (
     <div className="tabnav" data-tour="tabs" style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, flex: '1 1 420px' }}>
       {narrow && (
@@ -61,13 +86,13 @@ export function TabNav({ tab, setTab, onOpenVault, counts }) {
         </button>
       )}
       {(!narrow || open) && <>
-      <div role="tablist" aria-label="Areas" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+      {!phone && <div role="tablist" aria-label="Areas" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
         {TAB_GROUPS.map(g => (
           <button key={g.id} role="tab" data-tour={`grp-${g.id}`} aria-selected={g.id === grp}
             onClick={() => { setGrp(g.id); if (!g.tabs.some(t => t.id === tab)) go(g.tabs[0]) }}
             style={{ ...chip(g.id === grp), fontWeight: 600 }}>{g.label}</button>
         ))}
-      </div>
+      </div>}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, alignItems: 'center' }}>
         {group.tabs.map(t => {
           const Icon = t.icon, active = t.id === tab
@@ -81,7 +106,7 @@ export function TabNav({ tab, setTab, onOpenVault, counts }) {
             </button>
           )
         })}
-        <span data-tour="palette" className="kbd-hint" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text3)' }}>Ctrl/⌘ K to jump anywhere</span>
+        {!phone && <span data-tour="palette" className="kbd-hint" style={{ marginLeft: 'auto', fontSize: 11, color: 'var(--text3)' }}>Ctrl/⌘ K to jump anywhere</span>}
       </div>
       </>}
     </div>

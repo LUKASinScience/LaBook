@@ -23,7 +23,7 @@ import { DashboardPanel } from './DashboardPanel.jsx'
 import { ToolsPanel } from './ToolsPanel.jsx'
 import { MemoryPanel } from './MemoryPanel.jsx'
 import { ProvenancePanel } from './ProvenancePanel.jsx'
-import { TabNav, CommandPalette } from './TabNav.jsx'
+import { TabNav, CommandPalette, isPhone, PhoneHome } from './TabNav.jsx'
 
 function fmtDate(d) {
   if (!d) return ''
@@ -136,7 +136,7 @@ function ActivityBlock({ act, idx, total, entryId, others, onEdit, onDelete, onM
 }
 
 export function EditorMain({ entry, entries, planned, papers, protocols, projectId, user, onEntryChange, onEntryDelete, onPapersChange, onProtocolsChange, onPlannedChange, onSelectEntry, onEntryListUpdate, pendingActivity, onPendingActivityHandled, onCreateEntry, onNewExperiment, onDuplicated, onOpenVault, toast }) {
-  const [tab, setTab] = useState('dashboard')
+  const [tab, setTab] = useState(() => (isPhone() ? 'home' : 'dashboard')) // phone: tile overview (see TabNav PHONE_TAB_IDS)
   const [palette, setPalette] = useState(false)
   useEffect(() => {
     if (!pendingActivity || entry?.id !== pendingActivity) return
@@ -183,7 +183,9 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
       <div style={{ minHeight: 'var(--top-h)', background: 'var(--surface)', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', flexWrap: 'wrap', padding: '6px 16px', gap: 6 }}>
         <TabNav tab={tab} setTab={setTab} onOpenVault={onOpenVault} counts={{ papers: (papers||[]).length, protocols: (protocols||[]).length }} />
       </div>
-      {tab === 'dashboard'
+      {tab === 'home'
+        ? <PhoneHome setTab={setTab} />
+        : tab === 'dashboard'
         ? <DashboardPanel entries={entries||[]} planned={planned||[]} protocols={protocols||[]} projectId={projectId} user={user} onNewExperiment={onNewExperiment} onSelectEntry={onSelectEntry} onSwitchTab={setTab} toast={toast} />
         : tab === 'protocols'
         ? <ProtocolsPanel user={user} protocols={protocols||[]} entries={entries||[]} onSelectEntry={onSelectEntry} onProtocolsChange={onProtocolsChange} toast={toast} />
@@ -337,7 +339,9 @@ export function EditorMain({ entry, entries, planned, papers, protocols, project
           )}
         </div>
 
-        {tab === 'dashboard'
+        {tab === 'home'
+          ? <PhoneHome setTab={setTab} />
+          : tab === 'dashboard'
           ? <DashboardPanel entries={entries||[]} planned={planned||[]} protocols={protocols||[]} projectId={projectId} user={user} onNewExperiment={onNewExperiment} onSelectEntry={onSelectEntry} onSwitchTab={setTab} toast={toast} />
           : tab === 'protocols'
           ? <ProtocolsPanel user={user} protocols={protocols||[]} entries={entries||[]} onSelectEntry={onSelectEntry} onProtocolsChange={onProtocolsChange} toast={toast} />

@@ -5,6 +5,7 @@ import { Sidebar } from './components/Sidebar.jsx'
 import { EntryPanel } from './components/EntryPanel.jsx'
 import { EditorMain } from './components/EditorMain.jsx'
 import { EntryEditorModal } from './components/EntryEditorModal.jsx'
+import { isPhone } from './components/TabNav.jsx'
 import { TourOverlay } from './components/TourOverlay.jsx'
 import { TourHub } from './components/TourHub.jsx'
 import { TutorialModal } from './components/TutorialModal.jsx'
@@ -64,6 +65,7 @@ export default function App() {
   // First start per user: show the short tour once.
   useEffect(() => {
     if (!user) return
+    if (isPhone()) return // no tour on the phone
     try { if (!localStorage.getItem(`labook_tour_${user.name}`)) { setTourKey('start'); setShowTour(true) } } catch { /* storage blocked: skip */ }
   }, [user])
   const closeTour = () => {

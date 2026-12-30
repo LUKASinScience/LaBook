@@ -279,6 +279,8 @@ a { color: var(--blue); text-decoration: none; }
 .mobile-topbar { display: none; }
 .sb-mobile-account { display: none; }
 
+@media (max-width: 700px) { .hide-phone { display: none !important; } }
+
 @media (max-width: 860px) {
   .mobile-topbar {
     display: flex; align-items: center; gap: 8px;
