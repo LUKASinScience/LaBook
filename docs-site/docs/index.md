@@ -1,42 +1,72 @@
 # LaBook
 
-![LaBook tour: all eight guided tours in one clip](assets/tours/trailer.gif)
-
-Lab notebook and lab management for any science, as a desktop app or in the browser.
-Your data stays on your own machine: no cloud, no sign-up. A few optional features do use the internet (AI
-assistant, UniProt lookup); see [Privacy](explanation/privacy.md).
-
-Track experiments, protocols, materials, and inventory in one place, whether
-you're doing cryo-EM, chemistry, physics, or field biology.
-
-New here? Start with [your first experiment](tutorials/first-experiment.md). For inventory, bookings and
-several people see [Lab Management](guide/lab-management.md).
-
-## What's inside
-
-- **Experiments** — projects, entries, activities with per-discipline smart fields, activity templates, PDF export
-- **Literature** — track papers per project, link them to experiments and activities
-- **Protocols** — structured Materials list per protocol, Markdown steps, PDF/Markdown export, versioning & verification
-- **Materials & Inventory** — shared lab inventory, order lists, gap analysis, camera barcode scanning (GS1-128 and EAN/UPC aware)
-- **Calendar** — plan future experiments, convert them into real entries
-- **Dashboard** — one-glance overview per project: today's plans, expiring samples, missing materials, recent compute jobs, search
-- **Purification workflow** — lysis, a test after every step, release tests and a comparison with a reference purification that opens a test when a run deviates ([guide](guide/purification-workflow.md))
-- **AI assistant** — optional, your own API key: look things up, explain a deviation, draft a protocol from a paper; it only proposes and you confirm ([guide](guide/ai-assistant.md))
-- **Computational Record** — script/log/output upload, data/scripts/results locations, on any computational activity
-- **Samples** — track physical samples (proteins, grids, plasmids, ...) separately from the digital record, with printable labels
-- **Storage & Files** — see exactly where everything is saved on disk, and how much space it takes up, per project
-- **Lab Calculators** — protein amount ↔ molarity, molarity/mass/volume, dilutions — built into the protocol editor
-- **Several people, one computer** — each person has their own notebook and an optional PIN; the PIN keeps casual snoopers out but is not encryption, see [Accounts](installation.md#accounts)
-- **Disciplines** — choose a science-neutral or structural-biology field-of-work pack at setup
-- **Lab Memory & Provenance** — search entries, samples, grids and RELION jobs in one place; build a Methods draft and a provenance record from a RELION project
-- **Mobile access** — scan a QR code in the sidebar to open LaBook on your phone over the same WiFi, with a tile start page and full-screen barcode scanning that also looks up unknown products ([guide](how-to/phone-scan.md))
+**Lab notebook and lab management for any science, as a desktop app or in the browser. Your data stays on your machine.**
 
 [Download the desktop app](https://github.com/LUKASinScience/LaBook/releases/latest){ .md-button .md-button--primary }
+[Your first experiment](tutorials/first-experiment.md){ .md-button }
 [Getting Started](installation.md){ .md-button }
 
-## How it works
+![LaBook tour: all eight guided tours in one clip](assets/tours/trailer.gif)
 
-Why things are built the way they are: [Data Model](explanation/data-model.md) · [Local vs LAN Mode](explanation/local-vs-lan.md) · [Privacy](explanation/privacy.md) · [Run Records](explanation/run-records.md)
+## Why LaBook
+
+- **Yours.** Plain SQLite on your own computer: no cloud, no sign-up, one-click ZIP backup. A few optional features use the internet, see [Privacy](explanation/privacy.md).
+- **Fits your field.** Choose a science-neutral or structural-biology pack at setup; activities get smart fields for your discipline.
+- **Catches problems early.** The [purification workflow](guide/purification-workflow.md) compares every run with a good one and opens the test that looks different.
+- **Works at the bench.** Scan a QR code and use LaBook on your phone: [tile start page and barcode scanner](how-to/phone-scan.md).
+- **An assistant that only proposes.** Optional, with your own API key: it explains and drafts, and nothing is saved until you confirm ([guide](guide/ai-assistant.md)).
+
+## See it
+
+<div class="grid cards" markdown>
+
+-   ![Dashboard](assets/screenshots/dashboard.png)
+
+    **Notebook and dashboard**: experiments, calendar and a one-glance overview per project. [Dashboard](guide/dashboard.md)
+
+-   ![Purification workflow](assets/screenshots/purification.png)
+
+    **Wet lab**: protocols, cell lines, chromatography and the purification workflow. [Purification](guide/purification-workflow.md)
+
+-   ![Materials](assets/screenshots/materials.png)
+
+    **Inventory**: materials, order lists, samples with labels, device booking. [Materials & Inventory](guide/materials-inventory.md)
+
+-   ![Phone start page](assets/screenshots/phone-home.png){ width="200" }
+
+    **On your phone**: tile start page and a full-screen barcode scanner. [Scan with your phone](how-to/phone-scan.md)
+
+-   ![Grids](assets/screenshots/grids.png)
+
+    **Cryo-EM**: grids, RELION import, Methods draft and provenance. [Grids](guide/grids.md)
+
+-   ![AI assistant](assets/screenshots/assistant.png)
+
+    **AI assistant**: look things up, explain a deviation, draft a protocol from a paper. [AI Assistant](guide/ai-assistant.md)
+
+</div>
+
+## Start here
+
+<div class="grid cards" markdown>
+
+-   **Learn by doing**
+
+    [First Experiment](tutorials/first-experiment.md) · [Purification Run](tutorials/purification-run.md) · [Cryo-EM Project](tutorials/cryoem-project.md)
+
+-   **Get things done**
+
+    [Back up](how-to/backup.md) · [Share inventory on the LAN](how-to/lab-share.md) · [Plan activities](how-to/planning-activities.md) · [Export](how-to/export.md)
+
+-   **How it works**
+
+    [Data Model](explanation/data-model.md) · [Local vs LAN](explanation/local-vs-lan.md) · [Privacy](explanation/privacy.md) · [Run Records](explanation/run-records.md)
+
+</div>
+
+## All features
+
+Experiments, literature, protocols, materials and inventory (GS1-128 and EAN/UPC aware), calendar, dashboard, purification workflow, AI assistant, computational record, samples, storage and files, lab calculators, several people on one computer (optional PIN, see [Accounts](installation.md#accounts)), disciplines, and [Lab Memory & Provenance](guide/lab-memory-provenance.md). The full list is in the navigation on the left.
 
 ## Quick start
 
@@ -45,9 +75,8 @@ cd LaBook   # the folder you cloned
 bash start.sh
 ```
 
-Then open [http://localhost:5173](http://localhost:5173). On Windows, or if you prefer an installer, see [Getting Started](installation.md). See [Getting Started](installation.md)
-for first-time setup.
+Then open [http://localhost:5173](http://localhost:5173). On Windows, or if you prefer an installer, see [Getting Started](installation.md).
 
 ## License
 
-LaBook is Apache-2.0 licensed — see [LICENSE](https://github.com/LUKASinScience/LaBook/blob/main/LICENSE).
+LaBook is Apache-2.0 licensed, see [LICENSE](https://github.com/LUKASinScience/LaBook/blob/main/LICENSE).

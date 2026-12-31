@@ -18,3 +18,6 @@
 .md-header, .md-header a, .md-header__title, .md-header__button, .md-tabs, .md-tabs__link {
   color: #fff;
 }
+
+/* Home page cards: keep screenshots inside their card */
+.md-typeset .grid.cards img { border-radius: .4rem; }
