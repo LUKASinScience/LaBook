@@ -24,6 +24,8 @@
 
 <p align="center"><img src="docs-site/docs/assets/tours/teaser.gif" alt="LaBook in 41 seconds: experiments, protocols, cell culture, inventory, analysis and phone scanning, then the purification workflow step by step and the AI assistant" width="720" /></p>
 
+> **New in 0.8.2: Phone scanner.** Open LaBook on your phone over the same WiFi (QR code in the sidebar). The phone shows a tile overview with Timestamps, Inbox, Protocols, Purification and Materials, and a full-screen barcode scanner. A scanned code is matched against your inventory (barcode or catalog number) and, if unknown, looked up online; only the number is sent. [Read the guide](docs-site/docs/how-to/phone-scan.md)
+>
 > **New in 0.8: Purification workflow.** Keep all steps of one protein purification in one place, with a test after each step (for example a gel). LaBook compares every new run with an earlier one that went well, and opens the matching test when something looks different. You can save the workflow as a protocol. [Read the guide](docs-site/docs/guide/purification-workflow.md)
 >
 > **New in 0.8: AI assistant** (optional, needs your own Anthropic API key). Ask questions about your own notebook, let it explain why a run deviates, or turn a paper's methods text into a protocol draft. It only makes suggestions: nothing is saved until you click Allow, and it cannot enter results, sign off or delete. [Read the guide](docs-site/docs/guide/ai-assistant.md)
@@ -35,6 +37,8 @@
 | Calendar | Samples and storage |
 | <img src="docs-site/docs/assets/screenshots/purification.png" alt="Purification workflow with reference comparison" /> | <img src="docs-site/docs/assets/screenshots/assistant.png" alt="AI assistant proposing a protocol draft" /> |
 | Purification workflow | AI assistant |
+| <img src="docs-site/docs/assets/screenshots/phone-home.png" alt="Phone start page with tiles" width="220" /> | <img src="docs-site/docs/assets/screenshots/materials.png" alt="Materials and inventory" /> |
+| Phone start page | Materials and inventory |
 
 ---
 
@@ -44,6 +48,7 @@
 - **Lab management:** materials and order lists, stock solutions, samples, device booking, cell lines, cryo-EM grids
 - **Purification workflow** (Wet lab → Purification): lysis method, tests after every step (SDS-PAGE, Western blot, DLS, melting curve), release tests (activity, sterility, endotoxin), each run compared with a reference purification that opens a test when it deviates, and the whole workflow saved as a protocol with PDF/Markdown export ([guide](docs-site/docs/guide/purification-workflow.md))
 - **AI assistant** (optional): look things up, explain deviations, draft a protocol from a paper; it only proposes, you confirm ([guide](docs-site/docs/guide/ai-assistant.md))
+- **Phone scanner:** scan a QR code in the sidebar, then use tiles for Timestamps, Inbox, Protocols, Purification and Materials, and scan barcodes with the phone camera; unknown codes are looked up online ([guide](docs-site/docs/how-to/phone-scan.md))
 - **Computational record:** compute jobs, RELION import, chromatography, Methods draft from a RELION project
 - **For several people:** own notebook and optional PIN per person, shared inventory on the LAN
 - **Yours:** plain SQLite on your machine, one-click ZIP backup, SHA-256 sign-off

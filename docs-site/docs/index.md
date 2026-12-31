@@ -29,10 +29,14 @@ several people see [Lab Management](guide/lab-management.md).
 - **Several people, one computer** — each person has their own notebook and an optional PIN; the PIN keeps casual snoopers out but is not encryption, see [Accounts](installation.md#accounts)
 - **Disciplines** — choose a science-neutral or structural-biology field-of-work pack at setup
 - **Lab Memory & Provenance** — search entries, samples, grids and RELION jobs in one place; build a Methods draft and a provenance record from a RELION project
-- **Mobile access** — scan a QR code in the sidebar to open LaBook on your phone over the same WiFi, with a responsive layout and full-screen barcode scanning
+- **Mobile access** — scan a QR code in the sidebar to open LaBook on your phone over the same WiFi, with a tile start page and full-screen barcode scanning that also looks up unknown products ([guide](how-to/phone-scan.md))
 
 [Download the desktop app](https://github.com/LUKASinScience/LaBook/releases/latest){ .md-button .md-button--primary }
 [Getting Started](installation.md){ .md-button }
+
+## How it works
+
+Why things are built the way they are: [Data Model](explanation/data-model.md) · [Local vs LAN Mode](explanation/local-vs-lan.md) · [Privacy](explanation/privacy.md) · [Run Records](explanation/run-records.md)
 
 ## Quick start
 
